@@ -710,6 +710,9 @@
   .conv:not(.aberta) > .chat, .conv > .detalhe { display: none; }
   .conv.aberta .conv-lista { flex: 0 0 340px; max-width: 340px; }
   .conv.aberta > .chat { flex: 1 1 auto; animation: entra-dir .28s ease-out both; }
+  .conv.aberta > .chat, .conv.aberta .conv-lista, .conv.det > .detalhe { height: max(520px, calc(100vh - 168px)); max-height: none; }
+  #tela-conversas:has(.conv.aberta) .cv-filtros { display: none; }
+  .conv.det > .detalhe { overflow-y: auto; }
   .conv.det > .detalhe { display: flex; flex: 0 0 300px; max-width: 300px; animation: entra-dir .32s ease-out both; }
   .conv.det .conv-lista { flex: 0 0 0px; max-width: 0; padding: 0; border-width: 0; opacity: 0; overflow: hidden; margin-right: -18px; }
   .ab-c { display: none; } .conv.aberta .cv-abas .ab-l { display: none; } .conv.aberta .cv-abas .ab-c { display: inline; } .conv.aberta .cv-abas button { white-space: nowrap; padding: 0 8px; font-size: 13px; }
