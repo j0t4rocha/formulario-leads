@@ -681,6 +681,145 @@
   @media (max-width:720px) { .q-cab { display:none; } .q-linha { grid-template-columns:1fr 1fr; } .q-fonte { grid-column:1 / -1; } .q-num { display:none; } }
   .mv-sug { display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:10px; background:rgba(16,185,129,.10); border:1px solid rgba(16,185,129,.35); font-size:13px; color:var(--tx); }
   .selo.alerta-leve { background:rgba(245,158,11,.0); border:1px dashed var(--tx3); color:var(--tx2); }
+
+  /* ===== Menu lateral recolhível ===== */
+  nav { transition: flex-basis .28s ease, max-width .28s ease, padding .28s ease; }
+  nav .logo { justify-content: space-between; }
+  nav .logo .logo-nome { display: flex; align-items: center; gap: 10px; }
+  .nav-recolher { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--line); color: var(--tx3); cursor: pointer; flex-shrink: 0; }
+  .nav-recolher:hover { color: var(--tx); border-color: var(--verde-bd); }
+  .nav-recolher .ic { transition: transform .28s ease; }
+  .nav-recolher span { font-size: inherit; font-weight: inherit; letter-spacing: 0; } .nav-recolher span::after { content: none; }
+  #app.menu-mini nav { flex: 0 0 76px; max-width: 76px; padding-left: 10px; padding-right: 10px; }
+  #app.menu-mini nav .logo { flex-direction: column; gap: 12px; }
+  #app.menu-mini nav .logo-nome > span, #app.menu-mini nav .mt, #app.menu-mini nav .menu .grupo, #app.menu-mini nav #saldo-creditos, #app.menu-mini nav .eu-txt, #app.menu-mini nav #bt-tema-txt { display: none; }
+  #app.menu-mini .nav-recolher .ic { transform: rotate(180deg); }
+  #app.menu-mini nav .menu button { justify-content: center; padding: 0; position: relative; }
+  #app.menu-mini nav .menu button .badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
+  #app.menu-mini nav .menu .grupo + button, #app.menu-mini nav .menu .grupo { margin-top: 6px; }
+  #app.menu-mini nav .eu { justify-content: center; padding: 0; }
+  #app.menu-mini nav .rodape-bts { flex-direction: column; align-items: center; }
+  #app.menu-mini nav .rodape-bts .bt-tema { flex: none; width: 40px; padding: 0; justify-content: center; }
+  nav .menu .mi-ia { color: var(--verde-claro); }
+
+  /* ===== Conversas: lista larga, conversa abre e recolhe ===== */
+  @keyframes entra-dir { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  .conv { flex-wrap: nowrap; }
+  .conv .conv-lista { transition: flex-basis .3s ease, max-width .3s ease, opacity .2s ease, padding .3s ease, margin .3s ease; }
+  .conv:not(.aberta) .conv-lista { flex: 1 1 100%; max-width: none; }
+  .conv:not(.aberta) > .chat, .conv > .detalhe { display: none; }
+  .conv.aberta .conv-lista { flex: 0 0 340px; max-width: 340px; }
+  .conv.aberta > .chat { flex: 1 1 auto; animation: entra-dir .28s ease-out both; }
+  .conv.det > .detalhe { display: flex; flex: 0 0 300px; max-width: 300px; animation: entra-dir .32s ease-out both; }
+  .conv.det .conv-lista { flex: 0 0 0px; max-width: 0; padding: 0; border-width: 0; opacity: 0; overflow: hidden; margin-right: -18px; }
+  .ab-c { display: none; } .conv.aberta .cv-abas .ab-l { display: none; } .conv.aberta .cv-abas .ab-c { display: inline; } .conv.aberta .cv-abas button { white-space: nowrap; padding: 0 8px; font-size: 13px; }
+  .ci-cols { display: none; }
+  .conv:not(.aberta) .ci-cols { display: flex; gap: 22px; flex-shrink: 0; }
+  .conv:not(.aberta) .ci-linha .ci-etapa { display: none; }
+  .ci-col { display: flex; flex-direction: column; gap: 3px; font-size: 12px; width: 150px; min-width: 0; }
+  .ci-col.largo { width: 200px; }
+  .ci-col small { color: var(--tx3); } .ci-col b { font-weight: 600; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bt-voltar-conv { width: 36px; height: 36px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .bt-olho { position: relative; width: 36px; height: 36px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--tx2); }
+  .bt-olho:hover, .bt-olho[aria-pressed="true"] { color: var(--verde-claro); border-color: var(--verde-bd); }
+  .bt-olho[aria-pressed="true"] { background: var(--verde-bg); }
+  .bt-olho::after { content: attr(data-dica); position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: var(--tx); color: var(--bg, #050607); opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
+  .bt-olho:hover::after, .bt-olho:focus-visible::after { opacity: 1; }
+  .chat-topo .espaco { flex: 1; }
+  .dt-topo { display: flex; align-items: center; justify-content: space-between; }
+  .dt-topo button { width: 30px; height: 30px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  @media (max-width: 900px) {
+    .conv { flex-wrap: wrap; }
+    .conv.aberta .conv-lista { display: none; }
+    .conv.aberta > .chat { flex-basis: 100%; }
+    .conv.det > .detalhe { flex-basis: 100%; max-width: none; }
+  }
+
+  /* ===== Coisas da IA (só o atendente vê) ===== */
+  .tag-ia { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #10B981; color: #04130C; white-space: nowrap; }
+  .tag-ia.contorno { background: transparent; color: var(--verde-claro); border: 1px solid var(--verde-bd); }
+  .ci-motivo { font-size: 11.5px; color: var(--verde-claro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-item.ia-passou:not(.ativo) { background: rgba(16,185,129,.05); border: 1px solid rgba(52,211,153,.2); }
+  .bolha.ia { background: rgba(16,185,129,.10); border: 1px dashed rgba(52,211,153,.55); }
+  .bolha .ia-rot { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--verde-claro); margin-bottom: 4px; }
+  .aviso-ia { align-self: center; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 6px 0; padding: 8px 14px; border-radius: 999px; background: var(--verde-bg); border: 1px dashed var(--verde-bd); color: var(--verde-claro); font-size: 12px; font-weight: 600; text-align: center; }
+  .aviso-ia span { color: var(--tx3); font-weight: 400; }
+  .resumo-ia { padding: 12px; border-radius: 12px; background: var(--verde-bg); border: 1px solid var(--verde-bd); display: flex; flex-direction: column; gap: 6px; }
+  .resumo-ia b { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--verde-claro); }
+  .resumo-ia p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--tx); }
+
+  /* ===== Atendente IA 24h: trilhas ===== */
+  #tela-ia:not(.oculto) { display: flex; flex-direction: column; gap: 16px; }
+  .ia-topo { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  .ia-topo h2 { margin: 0; font-size: 20px; } .ia-topo p { margin: 2px 0 0; color: var(--tx2); font-size: 13px; }
+  .chave { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 600; user-select: none; }
+  .chave input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chave .trilho { width: 42px; height: 24px; border-radius: 99px; background: var(--solido-2); border: 1px solid var(--line); position: relative; transition: background .2s; flex-shrink: 0; }
+  .chave .trilho::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--tx3); transition: transform .2s, background .2s; }
+  .chave input:checked + .trilho { background: var(--verde); border-color: var(--verde); }
+  .chave input:checked + .trilho::after { transform: translateX(18px); background: #04130C; }
+  .chave input:focus-visible + .trilho { outline: 2px solid var(--verde-claro); outline-offset: 2px; }
+  .ia-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .ia-nums > div { padding: 14px; border-radius: 14px; background: var(--solido); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .ia-nums small { font-size: 12px; color: var(--tx3); } .ia-nums b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; } .ia-nums span { font-size: 12px; color: var(--tx2); }
+  .trilhas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .trilha-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--solido); border: 1px solid var(--line); }
+  .trilha-card.ativa { border-color: var(--verde-bd); }
+  .trilha-card h3 { margin: 0; font-size: 16px; }
+  .trilha-card .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--solido-2); border: 1px solid var(--line); color: var(--tx2); }
+  .trilha-card .acoes { display: flex; gap: 8px; margin-top: auto; }
+  .trilha-nova { align-items: center; justify-content: center; min-height: 170px; border-style: dashed; color: var(--tx2); cursor: pointer; font: inherit; font-weight: 600; }
+  .trilha-nova:hover { color: var(--verde-claro); border-color: var(--verde-bd); }
+
+  .ed-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ed-barra input[type=text] { flex: 1 1 240px; max-width: 420px; font-weight: 600; }
+  .ed-barra .espaco { flex: 1; }
+  .ed { display: flex; gap: 14px; align-items: stretch; min-height: 640px; }
+  .ed-paleta { flex: 0 0 170px; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+  .ed-paleta button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 13px; }
+  .ed-paleta small { font-size: 11.5px; color: var(--tx3); line-height: 1.4; }
+  .ed-tela { flex: 1 1 auto; min-width: 0; position: relative; overflow: auto; border-radius: 16px; border: 1px solid var(--line); background-color: var(--solido-2);
+    background-image: radial-gradient(circle, rgba(127,140,133,.22) 1px, transparent 1px); background-size: 22px 22px; }
+  .ed-area { position: relative; width: 1800px; height: 1100px; }
+  .ed-area #ed-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .ed-area path.liga { fill: none; stroke: var(--verde-claro); stroke-width: 2; opacity: .85; }
+  .no { position: absolute; width: 230px; border-radius: 14px; background: var(--solido); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 13px; user-select: none; }
+  .no.sel { border-color: var(--verde); box-shadow: 0 0 0 2px var(--verde-bd), 0 8px 24px rgba(0,0,0,.2); }
+  .no.alvo { outline: 2px dashed var(--verde-claro); outline-offset: 3px; cursor: crosshair; }
+  .no-cab { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line2); cursor: grab; font-weight: 700; }
+  .no-cab:active { cursor: grabbing; }
+  .no-cab .tipo { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); font-weight: 600; margin-left: auto; }
+  .no-corpo { padding: 10px 12px; color: var(--tx2); line-height: 1.4; max-height: 86px; overflow: hidden; }
+  .no-saidas { display: flex; flex-direction: column; gap: 4px; padding: 0 12px 10px; }
+  .no-saida { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 5px 4px 5px 9px; border-radius: 8px; background: var(--solido-2); border: 1px solid var(--line2); color: var(--tx); }
+  .no-saida span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .porta { width: 18px; height: 18px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--verde-claro); background: var(--solido); cursor: pointer; flex-shrink: 0; }
+  .porta.ligada { background: var(--verde-claro); }
+  .porta.ligando { background: #FBBF24; border-color: #FBBF24; }
+  .no.inicio { width: 190px; border-color: var(--verde-bd); }
+  .no.inicio .no-cab { color: var(--verde-claro); }
+  .no.ia .no-cab { color: var(--verde-claro); }
+  .no.passar .no-cab { color: #FBBF24; }
+  .ed-aviso { position: sticky; top: 10px; left: 10px; z-index: 3; display: inline-flex; gap: 10px; align-items: center; margin: 10px; padding: 8px 12px; border-radius: 10px; background: #FBBF24; color: #1A1203; font-size: 13px; font-weight: 600; }
+  .ed-aviso button { min-height: 0; padding: 3px 9px; font-size: 12px; }
+  .ed-painel { flex: 0 0 330px; max-width: 330px; display: flex; flex-direction: column; gap: 14px; padding: 16px; overflow-y: auto; max-height: 82vh; }
+  .ed-painel h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .ed-painel textarea { min-height: 90px; resize: vertical; }
+  .ed-painel .ajuda { font-size: 12px; color: var(--tx3); line-height: 1.45; margin: 4px 0 0; }
+  .lib { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--solido-2); border: 1px solid var(--line); }
+  .lib button { flex: 1; min-height: 36px; padding: 0 6px; font-size: 12.5px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--tx2); cursor: pointer; font: inherit; font-size: 12.5px; }
+  .lib button[aria-pressed="true"] { background: var(--verde); color: #04130C; font-weight: 700; }
+  .origens { display: flex; flex-direction: column; gap: 6px; }
+  .origens label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tx); text-transform: none; letter-spacing: 0; margin: 0; }
+  .saida-ed { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--solido-2); }
+  .saida-ed .linha { display: flex; gap: 6px; align-items: center; } .saida-ed .linha input { flex: 1; }
+  .teste { display: flex; flex-direction: column; gap: 8px; min-height: 320px; max-height: 52vh; overflow-y: auto; padding: 12px; border-radius: 12px; background: var(--solido-2); border: 1px solid var(--line); }
+  .teste .bolha { max-width: 85%; }
+  .teste .bts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .teste .bts button { min-height: 32px; font-size: 12.5px; }
+  dialog.modal-teste { width: min(560px, 96vw); }
+  @media (max-width: 1100px) { .ed { flex-wrap: wrap; } .ed-paleta { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; } .ed-paleta small { display: none; } .ed-painel { flex-basis: 100%; max-width: none; max-height: none; } .ed-tela { flex-basis: 100%; min-height: 520px; } }
 </style>
 </head>
 <body>
@@ -700,7 +839,7 @@
 <!-- ============ APP ============ -->
 <div id="app" class="oculto">
   <nav aria-label="Menu principal">
-    <div class="logo"><div class="logo-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg></div><span>Radar</span></div>
+    <div class="logo"><div class="logo-nome"><div class="logo-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg></div><span>Radar</span></div><button type="button" class="nav-recolher" id="bt-menu" aria-label="Recolher menu" title="Recolher menu" aria-expanded="true"><span data-ic="voltar"></span></button></div>
     <div class="menu">
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
@@ -708,6 +847,7 @@
       <div class="grupo">Atendimento</div>
       <button data-tela="conversas"><span class="mi" data-ic="m_conversas"></span><span class="mt">Conversas</span><span class="badge oculto" id="badge-conv" title="Esperando resposta"></span></button>
       <button data-tela="crm"><span class="mi" data-ic="m_funil"></span><span class="mt">Funil</span></button>
+      <button data-tela="ia" id="menu-ia" class="oculto"><span class="mi mi-ia" data-ic="m_ia"></span><span class="mt">Atendente IA 24h</span></button>
       <div class="grupo">Ferramentas</div>
       <button data-tela="links"><span class="mi" data-ic="m_links"></span><span class="mt">Links rastreáveis</span></button>
       <button data-tela="modelos"><span class="mi" data-ic="m_mensagens"></span><span class="mt">Mensagens</span></button>
@@ -752,6 +892,7 @@
     <section id="tela-rotina" class="oculto"></section>
     <section id="tela-conversas" class="oculto"></section>
     <section id="tela-crm" class="oculto"></section>
+    <section id="tela-ia" class="oculto"></section>
     <section id="tela-links" class="oculto"></section>
     <section id="tela-modelos" class="oculto"></section>
     <section id="tela-config" class="oculto"></section>
@@ -910,12 +1051,12 @@ async function iniciar() {
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
 
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   const sel = $('sel-site');
   sel.innerHTML = (sites || []).map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   if (perfil.papel !== 'admin') $('bloco-cliente').classList.add('oculto');
-  else $('menu-config').classList.remove('oculto');
+  else { $('menu-config').classList.remove('oculto'); $('menu-ia').classList.remove('oculto'); }
   estado.site = perfil.papel === 'admin' ? (sites?.[0]?.id ?? null) : perfil.site_id;
   sel.value = estado.site || '';
 
@@ -1115,8 +1256,9 @@ function comFiltro(lista) {
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
 function desenhar() {
-  ['dashboard', 'rotina', 'conversas', 'crm', 'links', 'modelos', 'config'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações' }[estado.tela];
+  ['dashboard', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
+  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações' }[estado.tela];
+  aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
   document.querySelectorAll('[data-per]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.per === $('sel-periodo').value)));
@@ -1126,6 +1268,7 @@ function desenhar() {
   if (estado.tela === 'rotina') telaRotina();
   if (estado.tela === 'conversas') telaConversas();
   if (estado.tela === 'crm') telaCRM();
+  if (estado.tela === 'ia') telaIA();
   if (estado.tela === 'links') telaLinks();
   if (estado.tela === 'modelos') telaModelos();
   if (estado.tela === 'config') telaConfig();
@@ -1555,14 +1698,16 @@ function itemConversa(c) {
   const tempo = esperando(c)
     ? `<span class="ci-espera${min >= 60 ? ' forte' : ''}"><small>esperando</small><b>${duracaoCurta(Date.now() - new Date(desde))}</b></span>`
     : `<span class="ci-hora">${quando(c.ultima_msg_em || c.atualizado_em)}</span>`;
-  return `<button class="conv-item ${estado.aberto === c.id ? 'ativo' : ''}" data-contato="${c.id}">
+  return `<button class="conv-item ${estado.aberto === c.id ? 'ativo' : ''}${c.ia_estado === 'passou' ? ' ia-passou' : ''}" data-contato="${c.id}">
     <span class="ci-logo">${logoGrupo(g, 40)}${tb ? `<span class="ci-mini">${logoGrupo(grupoToque(tb), 20)}</span>` : ''}</span>
     <span class="meio">
       <b class="ci-tel">${esc(tel)}</b>
       <span class="ci-sub">${nome ? esc(nome) + ' · ' : ''}<span>${esc(origemTxt)}</span></span>
       ${tb ? `<span class="ci-base"><span class="eti-base">${toqueReativou(tb) ? 'Reativado' : 'Da base'}</span><span class="volta">voltou por ${esc(descToque(tb))}</span></span>` : ''}
-      <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${tag}</span>
+      <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
+      ${c.ia_estado === 'passou' && c.ia_motivo ? `<span class="ci-motivo">${esc(c.ia_motivo)}</span>` : ''}
     </span>
+    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b>${esc(etapaDe(c)?.nome || '—')}</b></span><span class="ci-col largo"><small>De onde veio</small><b>${esc(c.anuncio_titulo || c.campanha || origemTxt || '—')}</b></span></span>
     ${tempo}
   </button>`;
 }
@@ -1589,6 +1734,7 @@ function listaConversas(base) {
   const f = filtroConv();
   return base.filter((c) => {
     if (aba === 'sem' && !esperando(c)) return false;
+    if (aba === 'ia' && !c.ia_passou_em) return false;
     if (busca && !((c.nome || '').toLowerCase().includes(busca) || c.telefone.includes(busca.replace(/\D/g, '') || busca))) return false;
     if (!noPeriodoConv(c, f)) return false;
     const tqs = toquesDe(c);
@@ -1629,13 +1775,14 @@ function telaConversas() {
         <div style="display:flex; justify-content:flex-end"><button class="link-bt" id="cv-limpar" type="button">Limpar filtros</button></div>
       </div>` : ''}
     </div>
-    <div class="conv">
+    <div class="conv${estado.aberto ? ' aberta' : ''}${estado.aberto && estado.det ? ' det' : ''}">
     <div class="card conv-lista">
       <div class="pilulas cv-abas" role="tablist">
         <button role="tab" data-aba-conv="todas" aria-pressed="${aba === 'todas'}" aria-selected="${aba === 'todas'}">Todas · ${estado.contatos.length}</button>
-        <button role="tab" data-aba-conv="sem" aria-pressed="${aba === 'sem'}" aria-selected="${aba === 'sem'}">Sem resposta · ${nSem}</button>
+        <button role="tab" data-aba-conv="sem" aria-pressed="${aba === 'sem'}" aria-selected="${aba === 'sem'}"><span class="ab-l">Sem resposta</span><span class="ab-c">Sem resp.</span> · ${nSem}</button>
+        ${iaVisivel() ? `<button role="tab" data-aba-conv="ia" aria-pressed="${aba === 'ia'}" aria-selected="${aba === 'ia'}" title="Conversas que a Atendente IA passou pra equipe">✦ <span class="ab-l">Passadas pela IA</span><span class="ab-c">IA</span> · ${estado.contatos.filter((c) => c.ia_passou_em && !c.ia_visto).length || estado.contatos.filter((c) => c.ia_passou_em).length}</button>` : ''}
       </div>
-      <div class="itens">${lista.length ? lista.map(itemConversa).join('') : `<div class="vazio" style="padding:16px">${aba === 'sem' ? 'Ninguém esperando resposta.' : 'Nenhuma conversa com esses filtros.'}</div>`}</div>
+      <div class="itens">${lista.length ? lista.map(itemConversa).join('') : `<div class="vazio" style="padding:16px">${aba === 'sem' ? 'Ninguém esperando resposta.' : aba === 'ia' ? 'A IA ainda não passou nenhuma conversa.' : 'Nenhuma conversa com esses filtros.'}</div>`}</div>
     </div>
     <div class="card chat" id="chat"><div class="vazio" style="padding:24px">Escolha uma conversa à esquerda.</div></div>
     <aside class="card detalhe oculto" id="detalhe" aria-label="Detalhes do lead"></aside>
@@ -1658,10 +1805,14 @@ function comMarcadores(msgs, c) {
   const tqs = toquesDe(c).slice().reverse().filter((t) => Math.abs(new Date(t.criado_em) - new Date(c.criado_em)) >= 120000);
   let i = 0; let out = '';
   const marca = (t) => `<div class="marcador-toque">${logoGrupo(grupoToque(t), 18)}<span>${new Date(t.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${t.da_base ? 'cliente da base voltou' : 'voltou'} por <b>${esc(descToque(t))}</b></span></div>`;
+  const aviso = c.ia_passou_em ? `<div class="aviso-ia">${icone('m_ia', 13)} A IA passou a conversa pra você${c.ia_motivo ? ' · ' + esc(c.ia_motivo) : ''} <span>· só você vê isso</span></div>` : '';
+  let avisou = !aviso;
   for (const m of msgs) {
     while (i < tqs.length && new Date(tqs[i].criado_em) <= new Date(m.criado_em)) { if (msgs[0] && new Date(tqs[i].criado_em) >= new Date(msgs[0].criado_em)) out += marca(tqs[i]); i++; }
+    if (!avisou && new Date(m.criado_em) > new Date(c.ia_passou_em)) { if (new Date(c.ia_passou_em) >= new Date(msgs[0].criado_em)) out += aviso; avisou = true; }
     out += bolhaHTML(m);
   }
+  if (!avisou && msgs.length) out += aviso;
   return out;
 }
 function bolhaHTML(m) {
@@ -1674,6 +1825,7 @@ function bolhaHTML(m) {
     : '<b>Enviado pelo Radar</b> · 1 crédito';
   const midia = m.midia_path ? `<div class="midia" data-path="${esc(m.midia_path)}" data-mime="${esc(m.midia_mime || '')}" data-nome="${esc(m.midia_nome || '')}"><span style="font-size:12px; color:var(--tx3)">Carregando ${rotuloMidia(m)}…</span></div>` : '';
   const txt = m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
+  if (m.ia) return `<div class="bolha saida ia" data-msg="${m.id}"><span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>${midia}${txt}<small>${quando} · respondido pela IA · grátis</small></div>`;
   return `<div class="bolha ${m.direcao}${m.historico ? ' historico' : ''}" data-msg="${m.id}">${midia}${txt}<small>${quando} · ${rotulo}</small></div>`;
 }
 function rotuloMidia(m) { return { image: 'foto', video: 'vídeo', audio: 'áudio', document: 'arquivo', sticker: 'figurinha' }[m.tipo] || m.tipo || 'mídia'; }
@@ -1698,7 +1850,11 @@ async function carregarMidias() {
 }
 
 async function abrirConversa(id, semMarcar) {
+  if (estado.aberto !== id) estado.det = false;
   estado.aberto = id;
+  const cvEl = document.querySelector('.conv');
+  if (cvEl) { cvEl.classList.add('aberta'); cvEl.classList.toggle('det', !!estado.det); }
+  aplicarMenu();
   if (!semMarcar) document.querySelectorAll('.conv-item').forEach((b) => b.classList.toggle('ativo', Number(b.dataset.contato) === id));
   const c = estado.contatos.find((x) => x.id === id); if (!c) return;
 
@@ -1718,10 +1874,16 @@ async function abrirConversa(id, semMarcar) {
 
   const gC = grupoDe(c); const tbC = toqueBase(c);
   const esperaC = esperando(c) ? `<span class="ci-espera${(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em)) >= 3600000 ? ' forte' : ''}"><small>esperando há</small><b>${duracaoCurta(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em))}</b></span>` : '';
+  const iaTopo = c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 11)} IA passou pra você</span>`
+    : c.ia_estado === 'atendendo' ? `<button class="btn-sec" type="button" id="bt-assumir" title="A IA para de responder e a conversa fica com você">${icone('m_ia', 13)} Assumir conversa</button>` : '';
   $('chat').innerHTML = `<div class="chat-topo">
+      <button class="btn-sec bt-voltar-conv" type="button" id="bt-recolher-conv" aria-label="Recolher a conversa" title="Recolher a conversa">${icone('voltar', 16)}</button>
       <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
-      <div style="flex:1; min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : 'veio por ' + esc(gC.nome)}</div></div>
+      <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
+      <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
+      <span class="espaco"></span>
+      ${iaTopo}
     </div>
     <div class="chat-msgs" id="msgs">
       <div id="msgs-mais" style="text-align:center">${estado.chat.temMais ? '<button class="btn-sec" id="bt-mais">Carregar mensagens anteriores</button>' : ''}</div>
@@ -1739,6 +1901,10 @@ async function abrirConversa(id, semMarcar) {
     </form>
     <div style="padding:0 14px 10px; font-size:11px; color:var(--tx3)">Cada mensagem enviada pelo Radar usa 1 crédito. Responder pelo celular não gasta crédito.</div>`;
   $('resp-modelo').addEventListener('click', () => abrirEnvio(id, null));
+  $('bt-recolher-conv').addEventListener('click', fecharConversa);
+  $('bt-olho').addEventListener('click', alternarDetalhes);
+  if ($('bt-assumir')) $('bt-assumir').addEventListener('click', () => assumirConversa(id));
+  if (c.ia_estado === 'passou' && !c.ia_visto) { c.ia_visto = true; sb.rpc('ia_assumir', { p_contato: id }).then(() => {}); }
   estado.anexo = null;
   $('resp-anexar').addEventListener('click', () => $('resp-arquivo').click());
   $('resp-arquivo').addEventListener('change', async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) definirAnexo(await prepararArquivo(f)); });
@@ -1760,11 +1926,12 @@ async function abrirConversa(id, semMarcar) {
   const linha = (k, v) => v ? `<div class="dl"><span>${k}</span><span>${v}</span></div>` : '';
   const fmtD = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' ·');
   $('detalhe').innerHTML = `
-    <div class="dt-rot">De onde veio</div>
+    <div class="dt-topo"><span class="dt-rot">De onde veio</span><button class="btn-sec" type="button" id="dt-fechar" aria-label="Fechar detalhes" title="Fechar detalhes">${icone('fechar_x', 14)}</button></div>
     ${tbC ? `<div class="origem-box">${logoGrupo(gC, 34)}<span><b>${gC.k === 'organico' ? 'Cliente da base' : esc(gC.nome)}</b><small>${primeiraIda && primeiraIda.data < String(c.criado_em).slice(0, 10) ? 'cliente desde ' + primeiraIda.data.split('-').reverse().slice(1).join('/') : 'primeiro contato ' + fmtD(c.criado_em)}</small></span></div>
       <div class="origem-box volta">${logoGrupo(grupoToque(tbC), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(descToque(tbC))} · ${fmtD(tbC.criado_em)}</small></span></div>`
     : `<div class="origem-box ${gC.k === 'anuncio_meta' ? 'meta' : ''}">${logoGrupo(gC, 34)}<span><b>${esc(gC.nome)}</b><small>${c.lugar ? esc(c.lugar) : 'origem do primeiro contato'}</small></span></div>`}
     <div>${linha('Campanha', c.campanha ? esc(c.campanha) : '')}${linha('Anúncio', c.anuncio_titulo ? esc(c.anuncio_titulo) : '')}${linha('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${linha('Chegou em', `<span class="mono">${fmtD(c.criado_em)}</span>`)}</div>
+    ${c.ia_resumo ? `<div class="resumo-ia"><b>${icone('m_ia', 12)} Resumo da IA</b><p>${esc(c.ia_resumo)}</p></div>` : ''}
     ${c.auto_pausado ? `<div class="pausado-box">${icone('ajuda', 14)}<span>Pediu pra não receber mensagens automáticas.</span><button class="link-bt" type="button" id="ld-retomar">Retomar</button></div>` : ''}
     <div class="fat-box"><small>Total faturado</small><b>${brl(totalL).replace(',00', '')}</b><small>${veioL.length} ${veioL.length === 1 ? 'ida' : 'idas'}${ultimaIda ? ' · última em ' + ultimaIda : ''}${depoisToque != null ? ` · <span style="color:var(--verde-claro); font-weight:600">${brl(depoisToque).replace(',00', '')} depois do retorno</span>` : ''}</small></div>
     <div><label for="ld-etapa">Etapa</label><select id="ld-etapa">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
@@ -1773,6 +1940,7 @@ async function abrirConversa(id, semMarcar) {
     <button class="btn-sec ver-hist" id="ld-hist" type="button">${icone('ajuda', 16)} Ver histórico completo</button>`;
   $('ld-etapa').addEventListener('change', (ev2) => moverEtapa(c.id, Number(ev2.target.value)));
   $('ld-hist').addEventListener('click', () => abrirModalLead('origem'));
+  $('dt-fechar').addEventListener('click', alternarDetalhes);
   $('ld-ida').addEventListener('click', () => abrirModalLead('idas'));
   if ($('ld-retomar')) $('ld-retomar').addEventListener('click', async () => {
     if (!confirm('Voltar a mandar mensagens automáticas pra essa pessoa? Ela pediu pra parar. Só retome se ela pediu de novo.')) return;
@@ -2970,7 +3138,7 @@ async function conectarWhatsapp(siteId) {
     if (!r.ok) { st.textContent = r.erro || 'Erro ao conectar.'; st.style.color = 'var(--alerta)'; return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   })(); }, {
@@ -3632,7 +3800,7 @@ async function salvarCliente() {
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
   if (!r.ok) { $('cf-status').textContent = r.erro || 'Erro ao salvar.'; $('cf-status').style.color = 'var(--alerta)'; return false; }
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   estado.site = r.id; $('sel-site').value = r.id; estado.novoCliente = false;
@@ -3773,6 +3941,432 @@ function aplicarTema(t) {
 aplicarTema(document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro');
 document.getElementById('bt-tema').addEventListener('click', () => aplicarTema(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro'));
 
+
+// ================= ATENDENTE IA 24h =================
+const SV = (p, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+Object.assign(IC, {
+  m_ia: SV('<path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'),
+  olho: SV('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  voltar: SV('<path d="M15 6l-6 6 6 6"/>', 2.2),
+  fechar_x: SV('<path d="M6 6l12 12M18 6L6 18"/>', 2.2),
+  play: SV('<path d="M7 5l12 7-12 7z"/>'),
+  balao: SV('<path d="M4 5h16v11H8l-4 4z"/>'),
+  pessoa: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  bandeira: SV('<path d="M5 21V4h12l-2 4 2 4H5"/>'),
+  lixo: SV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+  mais: SV('<path d="M12 5v14M5 12h14"/>', 2.2),
+});
+const ORIGENS_IA = [['anuncio_meta', 'Anúncio da Meta (Instagram e Facebook)'], ['link', 'Links rastreáveis (bio do Instagram e outros)'], ['site', 'Site'], ['google', 'Google'], ['organico', 'Chamou direto no WhatsApp']];
+const NOME_ORIGEM_IA = Object.fromEntries(ORIGENS_IA.map(([k, t]) => [k, t.split(' (')[0]]));
+const LIBS = [['roteiro', 'Preso ao roteiro'], ['equilibrada', 'Equilibrada'], ['livre', 'Livre']];
+const LIB_AJUDA = {
+  roteiro: 'A IA segue só os passos da trilha e responde curto. Bom pra começar.',
+  equilibrada: 'Segue a trilha, mas tira dúvidas com as informações do negócio antes de voltar ao roteiro.',
+  livre: 'Conversa à vontade, contorna objeções e usa as informações do negócio pra convencer. Mais persuasiva.',
+};
+const TIPOS_NO = {
+  inicio: { nome: 'Início', ic: 'play' }, mensagem: { nome: 'Mensagem', ic: 'balao' }, ia: { nome: 'Agente IA', ic: 'm_ia' },
+  passar: { nome: 'Passar pro atendente', ic: 'pessoa' }, fim: { nome: 'Encerrar', ic: 'bandeira' },
+};
+function siteAtualObj() { return (estado.sites || []).find((x) => x.id === estado.site) || {}; }
+function iaVisivel() { return !!siteAtualObj().ia_ligada || (estado.contatos || []).some((c) => c.ia_passou_em || c.ia_estado); }
+const novoIdNo = () => 'n' + Math.random().toString(36).slice(2, 8);
+
+function trilhaPadrao() {
+  const nome = siteAtualObj().nome || 'a barbearia';
+  return {
+    id: null, nome: 'Clientes do anúncio', ativa: false, origens: ['anuncio_meta', 'link'],
+    agente: { nome: '', liberdade: 'equilibrada', prompt: '' },
+    nos: [
+      { id: 'inicio', tipo: 'inicio', x: 40, y: 200, para: 'm1' },
+      { id: 'm1', tipo: 'mensagem', x: 270, y: 150, titulo: 'Boas-vindas', texto: `Opa, tudo bem? 👋 Aqui é da ${nome}. Você quer saber os valores ou já quer agendar?`, botoes: [{ rot: 'Ver valores', para: 'ia1' }, { rot: 'Quero agendar', para: 'p1' }] },
+      { id: 'ia1', tipo: 'ia', x: 560, y: 40, titulo: 'Tirar dúvidas', objetivo: 'Responder as dúvidas de preço e serviços e convidar a pessoa pra agendar.', saidas: [] },
+      { id: 'p1', tipo: 'passar', x: 560, y: 330, titulo: 'Quer agendar', texto: 'Show! Já vou chamar o barbeiro pra ver o melhor horário pra você 🙂' },
+    ],
+  };
+}
+
+function saidasDoNo(n) {
+  if (n.tipo === 'inicio') return [{ k: 'para', rot: 'Começa aqui' }];
+  if (n.tipo === 'mensagem') return (n.botoes || []).length ? n.botoes.map((b, i) => ({ k: 'b' + i, rot: b.rot || 'Botão ' + (i + 1) })) : [{ k: 'para', rot: 'Depois' }];
+  if (n.tipo === 'ia') return (n.saidas || []).map((s, i) => ({ k: 's' + i, rot: s.quando || 'Condição ' + (i + 1) }));
+  return [];
+}
+function paraDe(n, k) { if (k === 'para') return n.para || null; const i = Number(k.slice(1)); return (k[0] === 'b' ? n.botoes?.[i]?.para : n.saidas?.[i]?.para) || null; }
+function ligarPara(n, k, alvo) { if (k === 'para') { n.para = alvo; return; } const i = Number(k.slice(1)); const l = k[0] === 'b' ? n.botoes : n.saidas; if (l && l[i]) l[i].para = alvo; }
+
+// ---------- lista de trilhas ----------
+async function telaIA() {
+  const el = $('tela-ia');
+  if (telaIA._ed) { desenharEditor(); return; }
+  if (!estado.trilhas || telaIA._site !== estado.site) el.innerHTML = '<div class="card vazio">Carregando as trilhas…</div>';
+  const { data, error } = await sb.from('trilhas').select('*').eq('site_id', estado.site).order('id');
+  if (estado.tela !== 'ia' || telaIA._ed) return;
+  if (error) { el.innerHTML = '<div class="card vazio">Não consegui carregar as trilhas.</div>'; return; }
+  estado.trilhas = data || []; telaIA._site = estado.site;
+  const { data: sv } = await sb.from('servicos').select('id').eq('site_id', estado.site);
+  estado.servicosIA = sv || [];
+  const site = siteAtualObj();
+  const atend = estado.contatos.filter((c) => c.ia_trilha_id);
+  const passadas = atend.filter((c) => c.ia_passou_em).length;
+  const comIA = atend.filter((c) => c.ia_estado === 'atendendo').length;
+  const deDezIA = (n, t) => (t ? `${n} de ${t}` : '0');
+  const ativas = estado.trilhas.filter((t) => t.ativa).length;
+  el.innerHTML = `
+    <div class="card vidro ia-topo">
+      <div><h2>Trilhas de atendimento</h2><p>A IA responde 24h quem chega pelas origens de cada trilha e passa a conversa pro atendente quando a pessoa quer agendar.</p></div>
+      <label class="chave"><input type="checkbox" id="ia-ligada" ${site.ia_ligada ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span>Atendente IA 24h ${site.ia_ligada ? 'ligada' : 'desligada'}</span></label>
+    </div>
+    ${site.ia_ligada && !ativas ? '<div class="card" style="border-color:var(--verde-bd)">A IA está ligada, mas nenhuma trilha está ativa. Ative uma trilha pra IA começar a responder.</div>' : ''}
+    <div class="ia-nums">
+      <div><small>Conversas atendidas pela IA</small><b>${atend.length}</b><span>desde que a IA foi ligada</span></div>
+      <div><small>Passadas pro atendente</small><b>${deDezIA(passadas, atend.length)}</b><span>${atend.length ? Math.round((passadas / atend.length) * 100) + '% das conversas da IA' : 'nenhuma ainda'}</span></div>
+      <div><small>Com a IA agora</small><b>${comIA}</b><span>conversas em andamento</span></div>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; gap:14px">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap"><h2 style="margin:0">Suas trilhas</h2><button class="btn" id="tr-nova" type="button">+ Criar trilha</button></div>
+      <div class="trilhas-lista">
+        ${estado.trilhas.map((t) => {
+          const nEt = (t.nos || []).filter((n) => n.tipo !== 'inicio').length;
+          const lib = LIBS.find(([k]) => k === (t.agente?.liberdade || 'equilibrada'))?.[1] || 'Equilibrada';
+          const nConv = atend.filter((c) => c.ia_trilha_id === t.id).length;
+          return `<article class="trilha-card ${t.ativa ? 'ativa' : ''}">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px"><h3>${esc(t.nome)}</h3>
+              <label class="chave" title="${t.ativa ? 'Desativar' : 'Ativar'} trilha"><input type="checkbox" data-tr-ativa="${t.id}" ${t.ativa ? 'checked' : ''} aria-label="Trilha ativa"><span class="trilho" aria-hidden="true"></span></label></div>
+            <div class="chips">${(t.origens || []).map((o) => `<span class="chip">${esc(NOME_ORIGEM_IA[o] || o)}</span>`).join('') || '<span class="chip">Nenhuma origem</span>'}</div>
+            <div style="font-size:13px; color:var(--tx2)">${nEt} ${nEt === 1 ? 'etapa' : 'etapas'} · Liberdade: ${esc(lib)} · ${nConv} ${nConv === 1 ? 'conversa' : 'conversas'}</div>
+            <div class="acoes"><button class="btn-sec" type="button" data-tr-ed="${t.id}">Editar trilha</button><button class="btn-sec bt-ic" type="button" data-tr-apagar="${t.id}" title="Apagar trilha" aria-label="Apagar trilha">${icone('lixo', 16)}</button></div>
+          </article>`;
+        }).join('')}
+        <button class="trilha-card trilha-nova" type="button" id="tr-nova2">${icone('mais', 20)} Criar trilha</button>
+      </div>
+    </div>`;
+  $('ia-ligada').addEventListener('change', async (ev) => {
+    const on = ev.target.checked;
+    const { error: e2 } = await sb.rpc('ligar_ia', { p_site: estado.site, p_ligada: on });
+    if (e2) { toast('Não consegui mudar: ' + e2.message); ev.target.checked = !on; return; }
+    site.ia_ligada = on; toast(on ? 'Atendente IA 24h ligada.' : 'Atendente IA 24h desligada.'); telaIA();
+  });
+  const abrirNova = () => { telaIA._ed = trilhaPadrao(); telaIA._sel = null; desenharEditor(); };
+  $('tr-nova').addEventListener('click', abrirNova); $('tr-nova2').addEventListener('click', abrirNova);
+  el.querySelectorAll('[data-tr-ed]').forEach((b) => b.addEventListener('click', () => {
+    const t = estado.trilhas.find((x) => x.id === Number(b.dataset.trEd)); if (!t) return;
+    telaIA._ed = JSON.parse(JSON.stringify({ id: t.id, nome: t.nome, ativa: t.ativa, origens: t.origens || [], agente: t.agente || {}, nos: t.nos || [] }));
+    if (!telaIA._ed.nos.some((n) => n.tipo === 'inicio')) telaIA._ed.nos.unshift({ id: 'inicio', tipo: 'inicio', x: 40, y: 200, para: null });
+    telaIA._sel = null; desenharEditor();
+  }));
+  el.querySelectorAll('[data-tr-ativa]').forEach((c) => c.addEventListener('change', async () => {
+    const { error: e2 } = await sb.rpc('salvar_trilha', { p_site: estado.site, p_id: Number(c.dataset.trAtiva), p_dados: { ativa: c.checked } });
+    if (e2) { toast('Não consegui mudar: ' + e2.message); c.checked = !c.checked; return; }
+    toast(c.checked ? 'Trilha ativada.' : 'Trilha desativada.'); telaIA();
+  }));
+  el.querySelectorAll('[data-tr-apagar]').forEach((b) => b.addEventListener('click', async () => {
+    const t = estado.trilhas.find((x) => x.id === Number(b.dataset.trApagar));
+    if (!t || !confirm(`Apagar a trilha "${t.nome}"? Isso não dá pra desfazer.`)) return;
+    const { error: e2 } = await sb.rpc('apagar_trilha', { p_id: t.id });
+    if (e2) { toast('Não consegui apagar: ' + e2.message); return; }
+    toast('Trilha apagada.'); telaIA();
+  }));
+}
+
+// ---------- editor de trilha ----------
+function noHTML(n, ed) {
+  const T = TIPOS_NO[n.tipo] || TIPOS_NO.mensagem;
+  const titulo = n.tipo === 'inicio' ? 'Início' : (n.titulo || T.nome);
+  const corpo = n.tipo === 'inicio' ? esc((ed.origens || []).map((o) => NOME_ORIGEM_IA[o] || o).join(', ') || 'Nenhuma origem marcada')
+    : n.tipo === 'ia' ? esc(n.objetivo || 'Defina o objetivo desta etapa')
+    : esc(n.texto || (n.tipo === 'fim' ? 'Encerra a trilha' : 'Escreva a mensagem'));
+  const lig = telaIA._ligando;
+  const saidas = saidasDoNo(n).map((s) => `<div class="no-saida"><span>${esc(s.rot)}</span><button type="button" class="porta ${paraDe(n, s.k) ? 'ligada' : ''} ${lig && lig.no === n.id && lig.k === s.k ? 'ligando' : ''}" data-porta="${n.id}|${s.k}" title="Ligar a próxima etapa" aria-label="Ligar “${esc(s.rot)}” a outra etapa"></button></div>`).join('');
+  const extra = n.tipo === 'ia' ? '<div class="no-saida" style="color:var(--tx3)"><span>Quer agendar → atendente</span></div>' : '';
+  return `<div class="no ${n.tipo} ${telaIA._sel === n.id ? 'sel' : ''} ${lig && lig.no !== n.id && n.tipo !== 'inicio' ? 'alvo' : ''}" data-no="${n.id}" style="left:${n.x || 0}px; top:${n.y || 0}px">
+    <div class="no-cab" data-arrasta="${n.id}">${icone(T.ic, 15)} <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${esc(titulo)}</span><span class="tipo">${esc(n.tipo === 'inicio' ? '' : T.nome)}</span></div>
+    <div class="no-corpo">${corpo}</div>
+    ${saidas || extra ? `<div class="no-saidas">${saidas}${extra}</div>` : ''}
+  </div>`;
+}
+
+function desenharLigacoes() {
+  const ed = telaIA._ed; const area = $('ed-area'); const svg = $('ed-svg'); if (!ed || !area || !svg) return;
+  const r0 = area.getBoundingClientRect();
+  let d = '';
+  ed.nos.forEach((n) => saidasDoNo(n).forEach((s) => {
+    const alvo = paraDe(n, s.k); if (!alvo) return;
+    const p = area.querySelector(`[data-porta="${n.id}|${s.k}"]`); const t = area.querySelector(`[data-no="${alvo}"]`); if (!p || !t) return;
+    const a = p.getBoundingClientRect(); const b = t.getBoundingClientRect();
+    const x1 = a.left + a.width / 2 - r0.left; const y1 = a.top + a.height / 2 - r0.top;
+    const x2 = b.left - r0.left; const y2 = b.top + 22 - r0.top;
+    const dx = Math.max(60, Math.abs(x2 - x1) / 2);
+    d += `<path class="liga" d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}"/><circle cx="${x2}" cy="${y2}" r="4" fill="var(--verde-claro)"/>`;
+  }));
+  svg.innerHTML = d;
+}
+
+function opcoesDestino(ed, atualId, valor) {
+  return '<option value="">— nenhuma —</option>' + ed.nos.filter((n) => n.tipo !== 'inicio' && n.id !== atualId)
+    .map((n) => `<option value="${n.id}" ${n.id === valor ? 'selected' : ''}>${esc(n.titulo || TIPOS_NO[n.tipo]?.nome || n.id)}</option>`).join('');
+}
+
+function painelHTML(ed) {
+  const n = ed.nos.find((x) => x.id === telaIA._sel);
+  if (!n) {
+    const ag = ed.agente || {}; const lib = ag.liberdade || 'equilibrada';
+    const nServ = (estado.servicosIA || []).length;
+    return `<h3>${icone('m_ia', 16)} Agente IA</h3>
+      <div><label for="ag-nome">Nome do atendente</label><input id="ag-nome" type="text" value="${esc(ag.nome || '')}" placeholder="Ex.: Léo, da Barbearia Avante"></div>
+      <div><label>Liberdade da IA</label><div class="lib" role="group" aria-label="Liberdade da IA">${LIBS.map(([k, t]) => `<button type="button" data-lib="${k}" aria-pressed="${lib === k}">${t}</button>`).join('')}</div><p class="ajuda">${LIB_AJUDA[lib]}</p></div>
+      <div><label for="ag-prompt">Instruções e informações do negócio</label><textarea id="ag-prompt" rows="9" placeholder="Endereço:&#10;Horário de funcionamento:&#10;Formas de pagamento:&#10;Diferenciais (assinatura, ambiente, bebida…):&#10;Jeito de falar (ex.: descontraído, chama de “mano”):&#10;O que nunca falar:">${esc(ag.prompt || '')}</textarea>
+        <p class="ajuda">A IA usa isso pra responder e convencer. Os preços vêm da tabela de serviços em Configurações (${nServ} ${nServ === 1 ? 'serviço' : 'serviços'}).</p></div>
+      <div><label>Quem a IA atende nesta trilha</label><div class="origens">${ORIGENS_IA.map(([k, t]) => `<label><input type="checkbox" data-origem="${k}" ${(ed.origens || []).includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+        <p class="ajuda">Só conversas novas. Clientes que já falavam com a barbearia continuam com a equipe.</p></div>
+      <p class="ajuda">Clique num bloco pra editar. Pra ligar um bloco no outro, clique na bolinha da saída e depois no bloco de destino.</p>`;
+  }
+  const rm = n.tipo === 'inicio' ? '' : `<button class="btn-sec" type="button" id="no-apagar" style="color:var(--tx2)">${icone('lixo', 14)} Apagar este bloco</button>`;
+  const voltar = `<button class="link-bt" type="button" id="no-fechar" style="align-self:flex-start">← Configurar o agente</button>`;
+  const tit = n.tipo === 'inicio' ? '' : `<div><label for="no-titulo">${n.tipo === 'passar' ? 'Motivo (o atendente vê)' : 'Nome do bloco'}</label><input id="no-titulo" type="text" value="${esc(n.titulo || '')}"></div>`;
+  let meio = '';
+  if (n.tipo === 'inicio') meio = `<p class="ajuda" style="margin:0">A trilha começa quando chega a primeira mensagem de alguém que veio pelas origens marcadas no agente.</p>
+    <div><label for="no-para">Primeira etapa</label><select id="no-para">${opcoesDestino(ed, n.id, n.para)}</select></div>`;
+  if (n.tipo === 'mensagem') {
+    const bts = n.botoes || [];
+    meio = `<div><label for="no-texto">Mensagem</label><textarea id="no-texto" rows="4">${esc(n.texto || '')}</textarea></div>
+      <div><label>Botões (até 3)</label><div style="display:flex; flex-direction:column; gap:8px">${bts.map((b, i) => `<div class="saida-ed"><div class="linha"><input type="text" maxlength="20" data-bt-rot="${i}" value="${esc(b.rot || '')}" placeholder="Texto do botão" aria-label="Texto do botão ${i + 1}"><button class="btn-sec bt-ic" type="button" data-bt-rm="${i}" aria-label="Tirar botão">${icone('fechar_x', 14)}</button></div><select data-bt-para="${i}" aria-label="Vai para">${opcoesDestino(ed, n.id, b.para)}</select></div>`).join('')}
+        ${bts.length < 3 ? '<button class="btn-sec" type="button" id="bt-add">+ Botão</button>' : ''}</div>
+        <p class="ajuda">Até 20 letras por botão. Com botões, a pessoa toca numa opção; se ela escrever outra coisa, a IA responde e convida a escolher.</p></div>
+      ${bts.length ? '' : `<div><label for="no-para">Depois vai para</label><select id="no-para">${opcoesDestino(ed, n.id, n.para)}</select><p class="ajuda">Sem botões, a trilha segue direto pro próximo bloco.</p></div>`}`;
+  }
+  if (n.tipo === 'ia') {
+    const ss = n.saidas || [];
+    meio = `<div><label for="no-obj">Objetivo desta etapa</label><textarea id="no-obj" rows="4" placeholder="Ex.: tirar dúvidas de preço e convidar pra agendar">${esc(n.objetivo || '')}</textarea></div>
+      <div><label>Saídas (quando acontecer…)</label><div style="display:flex; flex-direction:column; gap:8px">${ss.map((s, i) => `<div class="saida-ed"><div class="linha"><input type="text" data-sd-q="${i}" value="${esc(s.quando || '')}" placeholder="Ex.: a pessoa perguntou da assinatura" aria-label="Condição ${i + 1}"><button class="btn-sec bt-ic" type="button" data-sd-rm="${i}" aria-label="Tirar saída">${icone('fechar_x', 14)}</button></div><select data-sd-para="${i}" aria-label="Vai para">${opcoesDestino(ed, n.id, s.para)}</select></div>`).join('')}
+        <button class="btn-sec" type="button" id="sd-add">+ Saída</button></div>
+        <p class="ajuda">Sempre que a pessoa quiser agendar, pedir uma pessoa ou sair do assunto, a IA passa a conversa pro atendente, mesmo sem saída.</p></div>`;
+  }
+  if (n.tipo === 'passar') meio = `<div><label for="no-texto">Mensagem antes de passar</label><textarea id="no-texto" rows="3">${esc(n.texto || '')}</textarea><p class="ajuda">Depois disso a IA para e a conversa aparece em “Passadas pela IA” pro atendente, com uma tarefa URGENTE.</p></div>`;
+  if (n.tipo === 'fim') meio = `<div><label for="no-texto">Mensagem final (opcional)</label><textarea id="no-texto" rows="3">${esc(n.texto || '')}</textarea><p class="ajuda">A IA para de responder essa pessoa.</p></div>`;
+  return `${voltar}<h3>${icone(TIPOS_NO[n.tipo].ic, 16)} ${TIPOS_NO[n.tipo].nome}</h3>${tit}${meio}${rm}`;
+}
+
+function desenharEditor() {
+  const ed = telaIA._ed; const el = $('tela-ia'); if (!ed) return;
+  aplicarMenu();
+  const rolagem = $('ed-tela') ? [$('ed-tela').scrollLeft, $('ed-tela').scrollTop] : null;
+  const lig = telaIA._ligando;
+  el.innerHTML = `
+    <div class="card vidro ed-barra">
+      <button class="btn-sec" type="button" id="ed-voltar">${icone('voltar', 16)} Suas trilhas</button>
+      <label for="ed-nome" class="oculto">Nome da trilha</label><input id="ed-nome" type="text" value="${esc(ed.nome)}" placeholder="Nome da trilha">
+      <label class="chave"><input type="checkbox" id="ed-ativa" ${ed.ativa ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span>${ed.ativa ? 'Ativa' : 'Desativada'}</span></label>
+      <span class="espaco"></span>
+      <span id="ed-status" style="font-size:12px; color:var(--tx3)">${telaIA._mudou ? 'Alterações não salvas' : ''}</span>
+      <button class="btn-sec" type="button" id="ed-testar">${icone('play', 14)} Testar trilha</button>
+      <button class="btn" type="button" id="ed-salvar">Salvar trilha</button>
+    </div>
+    <div class="ed">
+      <div class="card ed-paleta">
+        <span class="cv-rot">Adicionar bloco</span>
+        <button class="btn-sec" type="button" data-add="mensagem">${icone('balao', 15)} Mensagem</button><small>Texto fixo, com ou sem botões.</small>
+        <button class="btn-sec" type="button" data-add="ia">${icone('m_ia', 15)} Agente IA</button><small>A IA conversa até cumprir o objetivo.</small>
+        <button class="btn-sec" type="button" data-add="passar">${icone('pessoa', 15)} Passar pro atendente</button><small>Chama a equipe e a IA para.</small>
+        <button class="btn-sec" type="button" data-add="fim">${icone('bandeira', 15)} Encerrar</button><small>Fim da trilha.</small>
+      </div>
+      <div class="ed-tela" id="ed-tela">
+        ${lig ? '<div class="ed-aviso" role="status">Clique no bloco que vem depois <button class="btn-sec" type="button" id="lig-desligar">Desligar</button><button class="btn-sec" type="button" id="lig-cancelar">Cancelar</button></div>' : ''}
+        <div class="ed-area" id="ed-area"><svg id="ed-svg" aria-hidden="true"></svg>${ed.nos.map((n) => noHTML(n, ed)).join('')}</div>
+      </div>
+      <aside class="card ed-painel" id="ed-painel" aria-label="Configurações do bloco">${painelHTML(ed)}</aside>
+    </div>`;
+  if (rolagem) { $('ed-tela').scrollLeft = rolagem[0]; $('ed-tela').scrollTop = rolagem[1]; }
+  requestAnimationFrame(desenharLigacoes);
+  const mudou = () => { telaIA._mudou = true; const s = $('ed-status'); if (s) s.textContent = 'Alterações não salvas'; };
+  const redesenhar = () => { mudou(); desenharEditor(); };
+
+  $('ed-voltar').addEventListener('click', () => {
+    if (telaIA._mudou && !confirm('Sair sem salvar as alterações da trilha?')) return;
+    telaIA._ed = null; telaIA._mudou = false; telaIA._ligando = null; if (estado.menuManual === false) estado.menuManual = null; aplicarMenu(); telaIA();
+  });
+  $('ed-nome').addEventListener('input', (e) => { ed.nome = e.target.value; mudou(); });
+  $('ed-ativa').addEventListener('change', (e) => { ed.ativa = e.target.checked; redesenhar(); });
+  $('ed-salvar').addEventListener('click', salvarTrilha);
+  $('ed-testar').addEventListener('click', abrirTesteTrilha);
+  el.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
+    const tipo = b.dataset.add; const tela = $('ed-tela');
+    const n = { id: novoIdNo(), tipo, x: Math.round((tela.scrollLeft + 320 + Math.random() * 80) / 10) * 10, y: Math.round((tela.scrollTop + 80 + Math.random() * 120) / 10) * 10, titulo: TIPOS_NO[tipo].nome };
+    if (tipo === 'mensagem') { n.texto = ''; n.botoes = []; }
+    if (tipo === 'ia') { n.objetivo = ''; n.saidas = []; }
+    if (tipo === 'passar') { n.titulo = 'Quer agendar'; n.texto = 'Já vou chamar a equipe pra te atender, só um minutinho 🙂'; }
+    ed.nos.push(n); telaIA._sel = n.id; redesenhar();
+  }));
+  if ($('lig-cancelar')) $('lig-cancelar').addEventListener('click', () => { telaIA._ligando = null; desenharEditor(); });
+  if ($('lig-desligar')) $('lig-desligar').addEventListener('click', () => { const o = ed.nos.find((x) => x.id === lig.no); if (o) ligarPara(o, lig.k, null); telaIA._ligando = null; redesenhar(); });
+
+  // portas: começa a ligação
+  el.querySelectorAll('[data-porta]').forEach((p) => p.addEventListener('click', (ev) => {
+    ev.stopPropagation(); const [no, k] = p.dataset.porta.split('|');
+    telaIA._ligando = lig && lig.no === no && lig.k === k ? null : { no, k }; desenharEditor();
+  }));
+  // blocos: seleciona, termina ligação e arrasta
+  el.querySelectorAll('.no').forEach((box) => {
+    const id = box.dataset.no; const n = ed.nos.find((x) => x.id === id);
+    box.addEventListener('click', () => {
+      if (box._arrastou) { box._arrastou = false; return; }
+      if (telaIA._ligando) {
+        if (telaIA._ligando.no !== id && n.tipo !== 'inicio') { const o = ed.nos.find((x) => x.id === telaIA._ligando.no); if (o) ligarPara(o, telaIA._ligando.k, id); telaIA._ligando = null; redesenhar(); }
+        return;
+      }
+      telaIA._sel = telaIA._sel === id ? null : id; desenharEditor();
+    });
+    const cab = box.querySelector('[data-arrasta]');
+    cab.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      const ini = { x: ev.clientX, y: ev.clientY, nx: n.x || 0, ny: n.y || 0 }; let moveu = false;
+      cab.setPointerCapture && cab.setPointerCapture(ev.pointerId);
+      const mover = (e) => {
+        const dx = e.clientX - ini.x, dy = e.clientY - ini.y;
+        if (!moveu && Math.abs(dx) + Math.abs(dy) < 4) return;
+        moveu = true;
+        n.x = Math.max(0, Math.round((ini.nx + dx) / 10) * 10); n.y = Math.max(0, Math.round((ini.ny + dy) / 10) * 10);
+        box.style.left = n.x + 'px'; box.style.top = n.y + 'px'; desenharLigacoes();
+      };
+      const soltar = () => { cab.removeEventListener('pointermove', mover); cab.removeEventListener('pointerup', soltar); cab.removeEventListener('pointercancel', soltar); if (moveu) { box._arrastou = true; mudou(); } };
+      cab.addEventListener('pointermove', mover); cab.addEventListener('pointerup', soltar); cab.addEventListener('pointercancel', soltar);
+    });
+  });
+
+  // painel lateral
+  const n = ed.nos.find((x) => x.id === telaIA._sel);
+  if (!n) {
+    ed.agente = ed.agente || {};
+    $('ag-nome').addEventListener('input', (e) => { ed.agente.nome = e.target.value; mudou(); });
+    $('ag-prompt').addEventListener('input', (e) => { ed.agente.prompt = e.target.value; mudou(); });
+    el.querySelectorAll('[data-lib]').forEach((b) => b.addEventListener('click', () => { ed.agente.liberdade = b.dataset.lib; redesenhar(); }));
+    el.querySelectorAll('[data-origem]').forEach((c) => c.addEventListener('change', () => {
+      const s = new Set(ed.origens || []); if (c.checked) s.add(c.dataset.origem); else s.delete(c.dataset.origem);
+      ed.origens = ORIGENS_IA.map(([k]) => k).filter((k) => s.has(k)); redesenhar();
+    }));
+    return;
+  }
+  $('no-fechar').addEventListener('click', () => { telaIA._sel = null; desenharEditor(); });
+  if ($('no-titulo')) $('no-titulo').addEventListener('change', (e) => { n.titulo = e.target.value; redesenhar(); });
+  if ($('no-texto')) $('no-texto').addEventListener('change', (e) => { n.texto = e.target.value; redesenhar(); });
+  if ($('no-obj')) $('no-obj').addEventListener('change', (e) => { n.objetivo = e.target.value; redesenhar(); });
+  if ($('no-para')) $('no-para').addEventListener('change', (e) => { n.para = e.target.value || null; redesenhar(); });
+  if ($('bt-add')) $('bt-add').addEventListener('click', () => { n.botoes = n.botoes || []; n.botoes.push({ rot: '', para: null }); n.para = null; redesenhar(); });
+  el.querySelectorAll('[data-bt-rot]').forEach((i) => i.addEventListener('change', () => { n.botoes[Number(i.dataset.btRot)].rot = i.value.slice(0, 20); redesenhar(); }));
+  el.querySelectorAll('[data-bt-para]').forEach((s) => s.addEventListener('change', () => { n.botoes[Number(s.dataset.btPara)].para = s.value || null; redesenhar(); }));
+  el.querySelectorAll('[data-bt-rm]').forEach((b) => b.addEventListener('click', () => { n.botoes.splice(Number(b.dataset.btRm), 1); redesenhar(); }));
+  if ($('sd-add')) $('sd-add').addEventListener('click', () => { n.saidas = n.saidas || []; n.saidas.push({ quando: '', para: null }); redesenhar(); });
+  el.querySelectorAll('[data-sd-q]').forEach((i) => i.addEventListener('change', () => { n.saidas[Number(i.dataset.sdQ)].quando = i.value; redesenhar(); }));
+  el.querySelectorAll('[data-sd-para]').forEach((s) => s.addEventListener('change', () => { n.saidas[Number(s.dataset.sdPara)].para = s.value || null; redesenhar(); }));
+  el.querySelectorAll('[data-sd-rm]').forEach((b) => b.addEventListener('click', () => { n.saidas.splice(Number(b.dataset.sdRm), 1); redesenhar(); }));
+  if ($('no-apagar')) $('no-apagar').addEventListener('click', () => {
+    ed.nos = ed.nos.filter((x) => x.id !== n.id);
+    ed.nos.forEach((o) => saidasDoNo(o).forEach((s) => { if (paraDe(o, s.k) === n.id) ligarPara(o, s.k, null); }));
+    telaIA._sel = null; redesenhar();
+  });
+}
+
+function problemasDaTrilha(ed) {
+  const p = [];
+  const ini = ed.nos.find((n) => n.tipo === 'inicio');
+  if (!ini?.para) p.push('Ligue o Início na primeira etapa.');
+  if (!(ed.origens || []).length) p.push('Marque pelo menos uma origem em “Quem a IA atende”.');
+  ed.nos.forEach((n) => {
+    if (n.tipo === 'mensagem' && !String(n.texto || '').trim()) p.push(`O bloco “${n.titulo || 'Mensagem'}” está sem mensagem.`);
+    if (n.tipo === 'mensagem' && (n.botoes || []).some((b) => !String(b.rot || '').trim())) p.push(`O bloco “${n.titulo || 'Mensagem'}” tem botão sem texto.`);
+    if (n.tipo === 'ia' && !String(n.objetivo || '').trim()) p.push(`O bloco “${n.titulo || 'Agente IA'}” está sem objetivo.`);
+  });
+  return p;
+}
+
+async function salvarTrilha() {
+  const ed = telaIA._ed; if (!ed) return;
+  const prob = problemasDaTrilha(ed);
+  if (prob.length && ed.ativa) { toast('Antes de ativar: ' + prob[0]); return; }
+  const bt = $('ed-salvar'); bt.disabled = true; $('ed-status').textContent = 'Salvando…';
+  const dados = { nome: ed.nome || 'Nova trilha', ativa: !!ed.ativa, origens: ed.origens || [], nos: ed.nos, agente: ed.agente || {} };
+  const { data, error } = await sb.rpc('salvar_trilha', { p_site: estado.site, p_id: ed.id, p_dados: dados });
+  bt.disabled = false;
+  if (error) { $('ed-status').textContent = 'Não salvou: ' + error.message; return; }
+  ed.id = data; telaIA._mudou = false; $('ed-status').textContent = 'Salvo';
+  toast(prob.length ? 'Trilha salva. Falta: ' + prob[0] : 'Trilha salva.');
+}
+
+// ---------- testar a trilha (simulação, não manda nada no WhatsApp) ----------
+async function abrirTesteTrilha() {
+  const ed = telaIA._ed; if (!ed) return;
+  let dlg = $('modal-teste');
+  if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'modal modal-teste'; dlg.id = 'modal-teste'; dlg.setAttribute('aria-labelledby', 'mt-titulo'); document.body.appendChild(dlg); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); }
+  const T = { conversa: [], no: null, estado: 'atendendo', fim: null };
+  const desenhar = () => {
+    const ult = T.conversa.length - 1;
+    dlg.innerHTML = `<div class="ml-topo"><div style="flex:1"><h2 id="mt-titulo" style="margin:0; font-size:17px">Testar “${esc(ed.nome)}”</h2><span style="font-size:12.5px; color:var(--tx2)">Você é o cliente. Nada é enviado no WhatsApp.</span></div><button class="btn-sec bt-ic" type="button" id="mt-fechar" aria-label="Fechar">✕</button></div>
+      <div style="padding:16px 22px 20px; display:flex; flex-direction:column; gap:12px">
+        <div class="teste" id="mt-msgs">${T.conversa.map((m, i) => `<div class="bolha ${m.de === 'cliente' ? 'entrada' : 'saida ia'}">${m.de === 'cliente' ? '' : `<span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>`}${esc(m.texto)}${m.botoes && i === ult ? `<div class="bts">${m.botoes.map((b) => `<button class="btn-sec" type="button" data-mt-bt="${esc(b)}">${esc(b)}</button>`).join('')}</div>` : m.botoes ? `<div class="bts">${m.botoes.map((b) => `<span class="chip">${esc(b)}</span>`).join('')}</div>` : ''}</div>`).join('') || '<div class="vazio">Mande uma mensagem como se tivesse vindo do anúncio. Ex.: “Vi o anúncio, quanto tá o corte?”</div>'}
+          ${T.fim ? `<div class="aviso-ia">${icone('m_ia', 13)} ${esc(T.fim)}</div>` : ''}
+          ${T.resumo && T.estado === 'passou' ? `<div class="resumo-ia"><b>${icone('m_ia', 12)} Resumo da IA</b><p>${esc(T.resumo)}</p></div>` : ''}
+        </div>
+        <form id="mt-form" style="display:flex; gap:8px"><label for="mt-texto" class="oculto">Mensagem</label><input id="mt-texto" type="text" placeholder="${T.estado === 'atendendo' ? 'Escreva como cliente…' : 'Conversa encerrada pra IA'}" ${T.estado !== 'atendendo' ? 'disabled' : ''} style="flex:1"><button class="btn" type="submit" ${T.estado !== 'atendendo' ? 'disabled' : ''}>Enviar</button></form>
+        <div style="display:flex; justify-content:space-between; align-items:center"><span id="mt-status" style="font-size:12px; color:var(--tx2)"></span><button class="link-bt" type="button" id="mt-reset">Recomeçar</button></div>
+      </div>`;
+    const box = $('mt-msgs'); box.scrollTop = box.scrollHeight;
+    $('mt-fechar').addEventListener('click', () => dlg.close());
+    $('mt-reset').addEventListener('click', () => { T.conversa = []; T.no = null; T.estado = 'atendendo'; T.fim = null; T.resumo = ''; desenhar(); });
+    $('mt-form').addEventListener('submit', (e) => { e.preventDefault(); const t = $('mt-texto').value.trim(); if (t) enviar(t); });
+    dlg.querySelectorAll('[data-mt-bt]').forEach((b) => b.addEventListener('click', () => enviar(b.dataset.mtBt)));
+    if ($('mt-texto') && !$('mt-texto').disabled) $('mt-texto').focus();
+  };
+  const enviar = async (texto) => {
+    T.conversa.push({ de: 'cliente', texto }); desenhar(); $('mt-status').textContent = 'A IA está escrevendo…';
+    const { data: { session } } = await sb.auth.getSession();
+    let r;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/radar-ia`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session?.access_token}`, apikey: SUPABASE_KEY },
+        body: JSON.stringify({ acao: 'testar', site_id: estado.site, trilha: { nos: ed.nos, agente: ed.agente || {} }, no: T.no, conversa: T.conversa.map((m) => ({ de: m.de, texto: m.texto })) }) });
+      r = await res.json().catch(() => ({ erro: 'Resposta inválida.' }));
+    } catch (_) { r = { erro: 'Sem conexão com a IA.' }; }
+    if (!r.ok) { desenhar(); $('mt-status').textContent = r.erro || 'A IA não respondeu.'; $('mt-status').style.color = 'var(--alerta)'; return; }
+    (r.enviadas || []).forEach((e) => T.conversa.push({ de: 'ia', texto: e.texto, botoes: e.botoes }));
+    T.no = r.no; T.estado = r.estado; T.resumo = r.resumo || '';
+    T.fim = r.estado === 'passou' ? `A IA passou a conversa pro atendente · ${r.motivo || ''}` : r.estado === 'encerrado' ? 'A trilha terminou.' : null;
+    desenhar();
+  };
+  desenhar();
+  if (!dlg.open) dlg.showModal();
+}
+
+// ---------- menu lateral recolhível ----------
+try { estado.menuManual = localStorage.getItem('radar-menu') === 'mini' ? true : null; } catch (_) { estado.menuManual = null; }
+function aplicarMenu() {
+  const auto = (estado.tela === 'conversas' && !!estado.aberto) || (estado.tela === 'ia' && !!telaIA._ed);
+  const mini = estado.menuManual === true ? true : estado.menuManual === false ? false : auto;
+  $('app').classList.toggle('menu-mini', mini);
+  const b = $('bt-menu'); if (b) { b.setAttribute('aria-label', mini ? 'Abrir menu' : 'Recolher menu'); b.title = mini ? 'Abrir menu' : 'Recolher menu'; b.setAttribute('aria-expanded', String(!mini)); }
+}
+function alternarMenu() {
+  const mini = $('app').classList.contains('menu-mini');
+  estado.menuManual = !mini;
+  try { localStorage.setItem('radar-menu', estado.menuManual ? 'mini' : ''); } catch (_) {}
+  aplicarMenu();
+}
+function fecharConversa() {
+  estado.aberto = null; estado.det = false; estado.chat = null;
+  if (estado.menuManual === false) estado.menuManual = null;
+  telaConversas(); aplicarMenu();
+}
+function alternarDetalhes() {
+  estado.det = !estado.det;
+  const cv = document.querySelector('.conv'); if (cv) cv.classList.toggle('det', estado.det);
+  const b = $('bt-olho'); if (b) { b.setAttribute('aria-pressed', String(estado.det)); b.dataset.dica = estado.det ? 'Esconder detalhes' : 'Ver detalhes'; b.setAttribute('aria-label', b.dataset.dica); }
+}
+async function assumirConversa(id) {
+  const { error } = await sb.rpc('ia_assumir', { p_contato: id });
+  if (error) { toast('Não consegui assumir: ' + error.message); return; }
+  const c = estado.contatos.find((x) => x.id === id); if (c) { if (c.ia_estado === 'atendendo') c.ia_estado = 'assumido'; c.ia_visto = true; }
+  toast('Pronto, a conversa é sua. A IA não responde mais essa pessoa.');
+  abrirConversa(id);
+}
+
 // ================= NAVEGAÇÃO =================
 document.querySelectorAll('[data-tela]').forEach((b) => b.addEventListener('click', () => {
   estado.tela = b.dataset.tela;
@@ -3792,6 +4386,8 @@ $('sel-periodo').addEventListener('change', () => {
 ['per-de', 'per-ate'].forEach((id) => $(id).addEventListener('change', desenhar));
 document.querySelectorAll('[data-per]').forEach((b) => b.addEventListener('click', () => { $('sel-periodo').value = b.dataset.per; $('sel-periodo').dispatchEvent(new Event('change')); }));
 document.querySelectorAll('[data-ic]').forEach((el) => { el.innerHTML = icone(el.dataset.ic, 18); });
+$('bt-menu').addEventListener('click', alternarMenu);
+document.querySelectorAll('nav .menu button').forEach((b) => { const t = b.querySelector('.mt'); if (t) b.title = t.textContent; });
 $('bt-atualizar').innerHTML = icone('atualizar', 18); $('bt-sair').innerHTML = icone('sair', 16);
 $('quem-av').addEventListener('click', () => $('quem-arq').click());
 $('quem-arq').addEventListener('change', async (ev) => {
