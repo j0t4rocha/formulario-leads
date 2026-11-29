@@ -856,6 +856,20 @@
   .modelo-card b { font-size: 14.5px; } .modelo-card span { font-size: 12.5px; color: var(--tx2); line-height: 1.45; }
   .modelo-card:hover, .modelo-card:focus-visible { border-color: var(--verde-bd); background: var(--verde-bg); }
   .modelo-card.zero { border-style: dashed; }
+  dialog.modal-biblioteca { width: min(760px, 96vw); }
+  .bib { padding: 6px 22px 22px; display: flex; flex-direction: column; gap: 12px; max-height: 74vh; overflow-y: auto; }
+  .bib-solta { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--solido-2); cursor: pointer; text-transform: none; letter-spacing: 0; margin: 0; }
+  .bib-solta b { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--tx); } .bib-solta span { font-size: 12.5px; color: var(--tx2); line-height: 1.45; }
+  .bib-solta:hover, .bib-solta.sobre { border-color: var(--verde-bd); background: var(--verde-bg); }
+  .bib-filtro { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bib-filtro button { min-height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--tx2); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .bib-filtro button[aria-pressed="true"] { background: var(--verde-bg); border-color: var(--verde-bd); color: var(--verde-claro); font-weight: 600; }
+  .bib-lista { display: flex; flex-direction: column; gap: 8px; }
+  .bib-item { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--solido-2); }
+  .bib-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .bib-cab input[type=text] { flex: 1 1 180px; font-weight: 600; }
+  .bib-ic { font-size: 18px; width: 28px; text-align: center; }
+  .bib-previa audio { width: 100%; } .bib-previa video, .bib-previa img { max-width: 100%; max-height: 260px; border-radius: 10px; }
+  .teste .bolha .midia-env { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
   @media (max-width: 900px) { .ed-paleta button span { display: none; } .ed-dica { display: none; } .ed-painel { width: auto; left: 12px; } }
 </style>
 </head>
@@ -1931,6 +1945,7 @@ async function abrirConversa(id, semMarcar) {
       <input type="file" id="resp-arquivo" class="oculto" accept="image/*,video/mp4,video/3gpp,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt">
       <button class="btn-sec bt-ic" id="resp-anexar" type="button" title="Mandar foto, vídeo, áudio ou arquivo" aria-label="Anexar arquivo">${icone('clipe', 20)}</button>
       <button class="btn-sec bt-ic" id="resp-mic" type="button" title="Gravar áudio" aria-label="Gravar áudio">${icone('mic', 20)}</button>
+      <button class="btn-sec bt-ic" id="resp-biblioteca" type="button" title="Mandar áudio, vídeo ou foto pronto da biblioteca" aria-label="Mandar da biblioteca">${icone('biblioteca', 20)}</button>
       <label for="resp-texto" class="oculto">Mensagem</label>
       <textarea id="resp-texto" rows="1" placeholder="Escreva uma mensagem…" title="Enter envia · Shift+Enter pula linha"></textarea>
       <button class="btn-sec" id="resp-modelo" type="button" title="Mandar um modelo aprovado (pra quem está há mais de 24h sem falar)">Modelo</button>
@@ -1946,6 +1961,7 @@ async function abrirConversa(id, semMarcar) {
   $('resp-anexar').addEventListener('click', () => $('resp-arquivo').click());
   $('resp-arquivo').addEventListener('change', async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) definirAnexo(await prepararArquivo(f)); });
   $('resp-mic').addEventListener('click', () => alternarGravacao(id));
+  $('resp-biblioteca').addEventListener('click', () => mandarDaBiblioteca(id));
   carregarMidias();
   $('form-responder').addEventListener('submit', (ev) => { ev.preventDefault(); enviarMensagem(id); });
   $('resp-texto').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); enviarMensagem(id); } });
@@ -4021,6 +4037,7 @@ const TIPOS_NO = {
   mensagem: { nome: 'Mensagem', ic: 'balao', grupo: 'Conversa', dica: 'Texto fixo, com até 10 opções pra tocar.' },
   pergunta: { nome: 'Pergunta', ic: 'pergunta', grupo: 'Conversa', dica: 'Pergunta e guarda a resposta (nome, bairro…).' },
   ia: { nome: 'Agente IA', ic: 'm_ia', grupo: 'Conversa', dica: 'A IA conversa até cumprir o objetivo.' },
+  midia: { nome: 'Áudio, vídeo ou foto', curto: 'Mídia', ic: 'clipe', grupo: 'Conversa', dica: 'Manda uma mídia pronta da biblioteca.' },
   condicao: { nome: 'Condição', ic: 'divide', grupo: 'Lógica', dica: 'Segue por “sim” ou “não”.' },
   esperar: { nome: 'Esperar', ic: 'relogio', grupo: 'Lógica', dica: 'Espera um tempo antes de seguir.' },
   etapa: { nome: 'Mover no funil', ic: 'degrau', grupo: 'Ações', dica: 'Muda a etapa e avisa a Meta.' },
@@ -4127,6 +4144,7 @@ function saidasDoNo(n) {
     case 'inicio': return [{ k: 'para', rot: 'Começa aqui' }];
     case 'mensagem': return (n.botoes || []).length ? n.botoes.map((b, i) => ({ k: 'b' + i, rot: b.rot || 'Opção ' + (i + 1) })) : [{ k: 'para', rot: 'Depois' }];
     case 'pergunta': return [{ k: 'para', rot: 'Depois da resposta' }];
+    case 'midia': return [{ k: 'para', rot: 'Depois' }];
     case 'ia': return [...(n.saidas || []).map((s, i) => ({ k: 's' + i, rot: s.quando || 'Condição ' + (i + 1) })), ...(Number(n.max_respostas) > 0 ? [{ k: 'limite_para', rot: `Passou de ${n.max_respostas} respostas` }] : [])];
     case 'condicao': return [{ k: 'sim', rot: 'Sim' }, { k: 'nao', rot: 'Não' }];
     case 'esperar': return [{ k: 'para', rot: 'Passou o tempo' }, { k: 'respondeu', rot: 'Respondeu antes' }];
@@ -4157,6 +4175,8 @@ async function telaIA() {
   estado.trilhas = data || []; telaIA._site = estado.site;
   const { data: sv } = await sb.from('servicos').select('id').eq('site_id', estado.site);
   estado.servicosIA = sv || [];
+  await carregarBiblioteca();
+  if (estado.tela !== 'ia' || telaIA._ed) return;
   const site = siteAtualObj();
   const atend = estado.contatos.filter((c) => c.ia_trilha_id);
   const passadas = atend.filter((c) => c.ia_passou_em).length;
@@ -4172,6 +4192,7 @@ async function telaIA() {
       <div><small>Conversas atendidas pela IA</small><b>${atend.length}</b><span>desde que a IA foi ligada</span></div>
       <div><small>Passadas pro atendente</small><b>${atend.length ? `${passadas} de ${atend.length}` : '0'}</b><span>${atend.length ? Math.round((passadas / atend.length) * 100) + '% das conversas da IA' : 'nenhuma ainda'}</span></div>
       <div><small>Com a IA agora</small><b>${comIA}</b><span>conversas em andamento</span></div>
+      <div><small>Biblioteca de mídias</small><b>${(estado.biblioteca || []).length}</b><span><button class="link-bt" type="button" id="ia-bib">Áudios, vídeos e fotos →</button></span></div>
     </div>
     <div class="card" style="display:flex; flex-direction:column; gap:14px">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap"><h2 style="margin:0">Suas trilhas</h2><button class="btn" id="tr-nova" type="button">+ Criar trilha</button></div>
@@ -4197,7 +4218,9 @@ async function telaIA() {
     if (e2) { toast('Não consegui mudar: ' + e2.message); ev.target.checked = !on; return; }
     site.ia_ligada = on; toast(on ? 'Atendente IA 24h ligada.' : 'Atendente IA 24h desligada.'); telaIA();
   });
-  $('tr-nova').addEventListener('click', abrirModelos); $('tr-nova2').addEventListener('click', abrirModelos);
+  $('tr-nova').addEventListener('click', abrirModelos);
+  $('ia-bib').addEventListener('click', () => abrirBiblioteca({ aoMudar: () => {} }));
+  $('modal-biblioteca')?.addEventListener('close', () => { if (estado.tela === 'ia' && !telaIA._ed) telaIA(); }, { once: true }); $('tr-nova2').addEventListener('click', abrirModelos);
   const abrirEd = (t, copia) => {
     telaIA._ed = JSON.parse(JSON.stringify({ id: copia ? null : t.id, nome: copia ? t.nome + ' (cópia)' : t.nome, ativa: copia ? false : t.ativa, origens: t.origens || [], agente: t.agente || {}, nos: t.nos || [] }));
     if (!telaIA._ed.nos.some((n) => n.tipo === 'inicio')) telaIA._ed.nos.unshift({ id: 'inicio', tipo: 'inicio', x: 60, y: 240, para: null });
@@ -4246,11 +4269,12 @@ function noHTML(n, ed) {
   else if (n.tipo === 'esperar') corpo = `Espera ${minTxt(n.minutos)}`;
   else if (n.tipo === 'etapa') corpo = 'Mover pra: ' + ((estado.etapas || []).find((e) => e.id === Number(n.etapa_id))?.nome || 'escolha a etapa');
   else if (n.tipo === 'pausar_seq') corpo = 'Para as sequências automáticas dessa pessoa';
+  else if (n.tipo === 'midia') corpo = descMidia(midiaPorId(n.midia_id)) + (n.legenda ? ` · “${n.legenda}”` : '');
   else corpo = n.texto || (n.tipo === 'fim' ? 'Encerra a trilha' : n.tipo === 'tarefa' ? 'Escreva a tarefa' : 'Escreva a mensagem');
   const saidas = saidasDoNo(n).map((s) => `<div class="no-saida"><span>${esc(s.rot)}</span><button type="button" class="porta ${paraDe(n, s.k) ? 'ligada' : ''}" data-porta="${n.id}|${s.k}" title="Arraste até o próximo bloco" aria-label="Ligar “${esc(s.rot)}” a outro bloco"></button></div>`).join('');
   const extra = n.tipo === 'ia' && n.passar_auto !== false && !n.link ? '<div class="no-saida auto"><span>Quer fechar → atendente</span></div>' : '';
   return `<div class="no ${n.tipo} ${telaIA._sel === n.id ? 'sel' : ''}" data-no="${n.id}" style="left:${n.x || 0}px; top:${n.y || 0}px">
-    <div class="no-cab" data-arrasta="${n.id}"><span class="no-ic">${icone(T.ic, 14)}</span><span class="no-tit">${esc(titulo)}</span>${n.tipo === 'inicio' || (n.titulo || T.nome) === T.nome ? '' : `<span class="tipo">${esc(T.nome)}</span>`}</div>
+    <div class="no-cab" data-arrasta="${n.id}"><span class="no-ic">${icone(T.ic, 14)}</span><span class="no-tit">${esc(titulo)}</span>${n.tipo === 'inicio' || (n.titulo || T.nome) === T.nome ? '' : `<span class="tipo">${esc(T.curto || T.nome)}</span>`}</div>
     <div class="no-corpo">${esc(corpo)}</div>
     ${saidas || extra ? `<div class="no-saidas">${saidas}${extra}</div>` : ''}
   </div>`;
@@ -4299,6 +4323,9 @@ function painelAgente(ed) {
     <div><label>Horário de atendimento da equipe</label><div class="linha-hora"><input type="time" id="ag-h-ini" value="${esc(h.inicio || '09:00')}" aria-label="Abre às"> até <input type="time" id="ag-h-fim" value="${esc(h.fim || '19:00')}" aria-label="Fecha às"></div>
       <div class="dias">${DIAS_SEM.map(([d, t]) => `<label><input type="checkbox" data-dia="${d}" ${(h.dias || []).includes(d) ? 'checked' : ''}> ${t}</label>`).join('')}</div>
       <p class="ajuda">Usado no bloco Condição (“está no horário?”). A IA responde 24h de qualquer jeito.</p></div>
+    <div><label>Mídias que a IA pode mandar sozinha</label>
+      ${(estado.biblioteca || []).filter((m) => m.ia_pode).map((m) => `<div class="chip" style="display:block; margin-bottom:6px">${esc(descMidia(m))}${m.quando ? `<br><small style="color:var(--tx3)">${esc(m.quando)}</small>` : ''}</div>`).join('') || '<p class="ajuda" style="margin:0">Nenhuma ainda. Na biblioteca, marque “A Atendente IA pode mandar sozinha” e diga quando mandar.</p>'}
+      <button class="btn-sec" type="button" data-abrir-bib style="margin-top:6px">${icone('biblioteca', 14)} Abrir a biblioteca</button></div>
     <div><label>Quem a IA atende nesta trilha</label><div class="origens">${ORIGENS_IA.map(([k, t]) => `<label><input type="checkbox" data-origem="${k}" ${(ed.origens || []).includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div>
       <p class="ajuda">Só conversas novas. Quem já falava com a equipe continua com a equipe.</p></div>`;
 }
@@ -4362,6 +4389,14 @@ function painelBloco(ed, n) {
   if (n.tipo === 'etapa') meio = `<div><label for="et-sel">Mover pra etapa do funil</label><select id="et-sel"><option value="">Escolha…</option>${(estado.etapas || []).map((e) => `<option value="${e.id}" ${Number(n.etapa_id) === e.id ? 'selected' : ''}>${esc(e.nome)}${e.evento_meta ? ' · ' + esc(e.evento_meta) : ''}</option>`).join('')}</select>
       <p class="ajuda">Se a etapa tem evento da Meta, o evento é enviado na hora, igual quando o atendente muda.</p></div>${selDestino(ed, n, 'para', 'Depois vai para')}`;
   if (n.tipo === 'tarefa') meio = `<div><label for="no-texto">Tarefa pra equipe</label><input id="no-texto" type="text" value="${esc(n.texto || '')}" placeholder="Ex.: ligar pra confirmar o orçamento"></div><p class="ajuda">Aparece em Tarefas, com o contato junto.</p>${selDestino(ed, n, 'para', 'Depois vai para')}`;
+  if (n.tipo === 'midia') {
+    const lista = estado.biblioteca || []; const m = midiaPorId(n.midia_id);
+    meio = `<div><label for="md-sel">Mídia</label><select id="md-sel"><option value="">Escolha…</option>${lista.map((x) => `<option value="${x.id}" ${Number(n.midia_id) === x.id ? 'selected' : ''}>${esc(descMidia(x))}</option>`).join('')}</select>
+      <button class="btn-sec" type="button" id="md-bib" style="margin-top:8px">${icone('biblioteca', 14)} Abrir a biblioteca / subir nova</button>
+      <p class="ajuda">${m?.tipo === 'audio' ? (m.voz ? 'Chega como áudio gravado (com o microfone).' : 'Chega como arquivo de áudio. Pra parecer gravado, suba o áudio do WhatsApp (.opus/.ogg).') : 'Áudio, vídeo, foto ou arquivo salvo na biblioteca.'}</p></div>
+      ${m && m.tipo !== 'audio' ? `<div><label for="md-leg">Legenda (opcional)</label><textarea id="md-leg" rows="2" placeholder="${esc(m.legenda || '')}">${esc(n.legenda || '')}</textarea></div>` : ''}
+      ${selDestino(ed, n, 'para', 'Depois vai para')}`;
+  }
   if (n.tipo === 'pausar_seq') meio = `<p class="ajuda" style="margin:0">Essa pessoa para de receber as sequências automáticas (follow-up).</p>${selDestino(ed, n, 'para', 'Depois vai para')}`;
   if (n.tipo === 'passar') meio = `<div><label for="no-texto">Mensagem antes de passar (opcional)</label><textarea id="no-texto" rows="3">${esc(n.texto || '')}</textarea><p class="ajuda">Depois disso a IA para e a conversa aparece em “Passadas pela IA”, com uma tarefa URGENTE.</p></div>`;
   if (n.tipo === 'fim') meio = `<div><label for="no-texto">Mensagem final (opcional)</label><textarea id="no-texto" rows="3">${esc(n.texto || '')}</textarea><p class="ajuda">A IA para de responder essa pessoa.</p></div>`;
@@ -4371,6 +4406,7 @@ function painelBloco(ed, n) {
 
 function desenharEditor() {
   const ed = telaIA._ed; const el = $('tela-ia'); if (!ed) return;
+  if (estado.bibliotecaSite !== estado.site) { carregarBiblioteca().then(() => desenharEditor()); return; }
   aplicarMenu();
   const z = telaIA._zoom || 1;
   const rolagem = $('ed-tela') ? [$('ed-tela').scrollLeft, $('ed-tela').scrollTop] : null;
@@ -4528,6 +4564,7 @@ function ligarPainelAgente(ed, el, mudou, redesenhar) {
   $('ag-prompt').addEventListener('input', (e) => { ag.prompt = e.target.value; mudou(); });
   $('ag-tempo').addEventListener('change', (e) => { ag.tempo_resposta = Number(e.target.value); mudou(); });
   $('ag-variar').addEventListener('change', (e) => { ag.variar_tempo = e.target.checked; mudou(); });
+  el.querySelectorAll('[data-abrir-bib]').forEach((b) => b.addEventListener('click', () => abrirBiblioteca({ aoMudar: () => desenharEditor() })));
   el.querySelectorAll('[data-lib]').forEach((b) => b.addEventListener('click', () => { ag.liberdade = b.dataset.lib; redesenhar(); }));
   el.querySelectorAll('[data-neg]').forEach((b) => b.addEventListener('click', () => {
     if (ag.negocio === b.dataset.neg) return;
@@ -4586,6 +4623,9 @@ function ligarPainelBloco(ed, n, el, mudou, redesenhar) {
   const tempo = () => { n.minutos = Math.max(1, Number($('es-num').value) || 1) * Number($('es-un').value); redesenhar(); };
   on('es-num', 'change', tempo); on('es-un', 'change', tempo);
   on('et-sel', 'change', (e) => { n.etapa_id = Number(e.target.value) || null; redesenhar(); });
+  on('md-sel', 'change', (e) => { n.midia_id = Number(e.target.value) || null; const m = midiaPorId(n.midia_id); if (m && (!n.titulo || n.titulo === TIPOS_NO.midia.nome || n._tituloAuto)) { n.titulo = m.nome; n._tituloAuto = true; } redesenhar(); });
+  on('md-leg', 'change', (e) => { n.legenda = e.target.value; redesenhar(); });
+  on('md-bib', 'click', () => abrirBiblioteca({ aoMudar: () => desenharEditor(), escolher: async (m) => { n.midia_id = m.id; n.titulo = m.nome; n._tituloAuto = true; redesenhar(); return true; }, titulo: 'Escolher mídia pra trilha', rotuloUsar: 'Usar nesta etapa' }));
   // duplicar e apagar
   on('no-dup', 'click', () => { const c = JSON.parse(JSON.stringify(n)); c.id = novoIdNo(); c.x = (n.x || 0) + 40; c.y = (n.y || 0) + 40; ed.nos.push(c); telaIA._sel = c.id; redesenhar(); });
   on('no-apagar', 'click', () => {
@@ -4606,6 +4646,7 @@ function problemasDaTrilha(ed) {
     if (n.tipo === 'mensagem' && (n.botoes || []).some((b) => !String(b.rot || '').trim())) p.push(`O bloco “${nome}” tem opção sem texto.`);
     if (n.tipo === 'ia' && !String(n.objetivo || '').trim()) p.push(`O bloco “${nome}” está sem objetivo.`);
     if (n.tipo === 'etapa' && !n.etapa_id) p.push(`O bloco “${nome}” está sem etapa escolhida.`);
+    if (n.tipo === 'midia' && !midiaPorId(n.midia_id)) p.push(`O bloco “${nome}” está sem mídia escolhida.`);
   });
   return p;
 }
@@ -4635,7 +4676,7 @@ async function abrirTesteTrilha() {
     dlg.innerHTML = `<div class="ml-topo"><div style="flex:1"><h2 id="mt-titulo" style="margin:0; font-size:17px">Testar “${esc(ed.nome)}”</h2><span style="font-size:12.5px; color:var(--tx2)">Você é o cliente. Nada é enviado no WhatsApp e nenhuma ação acontece de verdade.</span></div><button class="btn-sec bt-ic" type="button" id="mt-fechar" aria-label="Fechar">✕</button></div>
       <div style="padding:16px 22px 20px; display:flex; flex-direction:column; gap:12px">
         <div class="teste" id="mt-msgs">${T.conversa.map((m, i) => m.de === 'acao' ? `<div class="teste-acao">${icone('engrenagem', 12)} ${esc(m.texto)}</div>`
-          : `<div class="bolha ${m.de === 'cliente' ? 'entrada' : 'saida ia'}">${m.de === 'cliente' ? '' : `<span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>`}${esc(m.texto)}${m.botoes ? `<div class="bts">${m.botoes.map((b) => i === ult || T.conversa.slice(i + 1).every((x) => x.de === 'acao') ? `<button class="btn-sec" type="button" data-mt-bt="${esc(b)}">${esc(b)}</button>` : `<span class="chip">${esc(b)}</span>`).join('')}</div>` : ''}</div>`).join('') || '<div class="vazio">Mande uma mensagem como se tivesse vindo do anúncio. Ex.: “Vi o anúncio, quanto custa?”</div>'}
+          : `<div class="bolha ${m.de === 'cliente' ? 'entrada' : 'saida ia'}">${m.de === 'cliente' ? '' : `<span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>`}${m.midia ? `<span class="midia-env">${esc(descMidia(midiaPorId(m.midia) || { tipo: 'documento', nome: m.midia_nome || 'mídia' }))}</span>${m.texto ? '<br>' : ''}` : ''}${esc(m.texto)}${m.botoes ? `<div class="bts">${m.botoes.map((b) => i === ult || T.conversa.slice(i + 1).every((x) => x.de === 'acao') ? `<button class="btn-sec" type="button" data-mt-bt="${esc(b)}">${esc(b)}</button>` : `<span class="chip">${esc(b)}</span>`).join('')}</div>` : ''}</div>`).join('') || '<div class="vazio">Mande uma mensagem como se tivesse vindo do anúncio. Ex.: “Vi o anúncio, quanto custa?”</div>'}
           ${T.fim ? `<div class="aviso-ia">${icone('m_ia', 13)} ${esc(T.fim)}</div>` : ''}
           ${T.resumo && T.estado === 'passou' ? `<div class="resumo-ia"><b>${icone('m_ia', 12)} Resumo da IA</b><p>${esc(T.resumo)}</p></div>` : ''}
         </div>
@@ -4660,12 +4701,12 @@ async function abrirTesteTrilha() {
     try {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/radar-ia`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session?.access_token}`, apikey: SUPABASE_KEY },
         body: JSON.stringify({ acao: 'testar', modo: texto ? 'resposta' : 'acordar', site_id: estado.site, trilha: { nos: ed.nos, agente: ed.agente || {} }, estado: T.ctx,
-          conversa: T.conversa.filter((m) => m.de !== 'acao').map((m) => ({ de: m.de, texto: m.texto + (m.botoes ? ' [opções: ' + m.botoes.join(' | ') + ']' : '') })) }) });
+          conversa: T.conversa.filter((m) => m.de !== 'acao').map((m) => ({ de: m.de, texto: (m.midia ? `[mídia enviada: ${m.midia_nome || ''}] ` : '') + m.texto + (m.botoes ? ' [opções: ' + m.botoes.join(' | ') + ']' : '') })) }) });
       r = await res.json().catch(() => ({ erro: 'Resposta inválida.' }));
     } catch (_) { r = { erro: 'Sem conexão com a IA.' }; }
     if (!r.ok) { desenhar(); $('mt-status').textContent = r.erro || 'A IA não respondeu.'; $('mt-status').style.color = 'var(--alerta)'; return; }
     (r.acoes || []).forEach((a) => T.conversa.push({ de: 'acao', texto: a }));
-    (r.enviadas || []).forEach((e) => T.conversa.push({ de: 'ia', texto: e.texto, botoes: e.botoes }));
+    (r.enviadas || []).forEach((e) => T.conversa.push({ de: 'ia', texto: e.texto, botoes: e.botoes, midia: e.midia, midia_nome: e.midia_nome }));
     T.ctx = r.ctx || { no: r.no, dados: T.ctx.dados }; T.estado = r.estado; T.resumo = r.resumo || T.resumo || '';
     T.esperando = !!r.ctx?.espera;
     T.fim = r.estado === 'passou' ? `A IA passou a conversa pro atendente · ${r.motivo || ''}` : r.estado === 'encerrado' ? 'A trilha terminou.' : null;
@@ -4673,6 +4714,144 @@ async function abrirTesteTrilha() {
   };
   desenhar();
   if (!dlg.open) dlg.showModal();
+}
+
+
+// ---------- biblioteca de mídias (áudios, vídeos, fotos e arquivos prontos) ----------
+Object.assign(IC, { biblioteca: SV('<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16.5 4.5l3.8 1 -4 15.5 -3.8-1z"/>') });
+const TIPO_MIDIA = { audio: { nome: 'Áudio', ic: '🎙️' }, video: { nome: 'Vídeo', ic: '🎬' }, imagem: { nome: 'Foto', ic: '📷' }, documento: { nome: 'Arquivo', ic: '📄' } };
+async function carregarBiblioteca() {
+  const { data } = await sb.from('midias').select('*').eq('site_id', estado.site).order('id', { ascending: false });
+  estado.biblioteca = data || []; estado.bibliotecaSite = estado.site;
+  return estado.biblioteca;
+}
+const midiaPorId = (id) => (estado.biblioteca || []).find((m) => m.id === Number(id));
+function descMidia(m) { if (!m) return 'Escolha uma mídia'; const t = TIPO_MIDIA[m.tipo] || TIPO_MIDIA.documento; return `${t.ic} ${t.nome}${m.voz ? ' gravado' : ''}: ${m.nome}`; }
+
+// prepara o arquivo pro formato que o WhatsApp aceita
+async function prepararMidiaBiblioteca(f) {
+  const nome = f.name || 'arquivo'; const ext = (nome.split('.').pop() || '').toLowerCase(); let tipo = (f.type || '').toLowerCase();
+  if (['opus', 'ogg', 'oga'].includes(ext) || tipo === 'audio/ogg' || tipo === 'audio/opus') {
+    return { file: new File([f], nome.replace(/\.[^.]+$/, '') + '.ogg', { type: 'audio/ogg' }), tipo: 'audio', mime: 'audio/ogg', voz: true };
+  }
+  if (tipo.startsWith('audio/') || ['mp3', 'm4a', 'aac', 'amr'].includes(ext)) {
+    const mime = ext === 'mp3' || tipo === 'audio/mpeg' ? 'audio/mpeg' : ext === 'aac' ? 'audio/aac' : ext === 'amr' ? 'audio/amr' : 'audio/mp4';
+    if (!['mp3', 'm4a', 'aac', 'amr'].includes(ext) && !['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/amr'].includes(tipo)) return { erro: `${nome}: o WhatsApp aceita áudio em OGG/OPUS (o do WhatsApp), MP3, M4A ou AAC.` };
+    if (f.size > 16 * 1024 * 1024) return { erro: `${nome}: áudio passa de 16 MB.` };
+    return { file: new File([f], nome, { type: mime }), tipo: 'audio', mime, voz: false };
+  }
+  if (tipo.startsWith('video/') || ['mp4', 'mov', '3gp'].includes(ext)) {
+    if (!(tipo === 'video/mp4' || ext === 'mp4' || ext === '3gp')) return { erro: `${nome}: o WhatsApp só aceita vídeo MP4. Converta antes de subir.` };
+    if (f.size > 16 * 1024 * 1024) return { erro: `${nome}: vídeo passa de 16 MB. Comprima antes de subir.` };
+    return { file: new File([f], nome, { type: ext === '3gp' ? 'video/3gpp' : 'video/mp4' }), tipo: 'video', mime: ext === '3gp' ? 'video/3gpp' : 'video/mp4', voz: false };
+  }
+  if (tipo.startsWith('image/')) {
+    const g = await prepararArquivo(f); if (!g) return { erro: `${nome}: não consegui preparar a foto.` };
+    return { file: g, tipo: 'imagem', mime: g.type, voz: false };
+  }
+  if (f.size > 100 * 1024 * 1024) return { erro: `${nome}: arquivo passa de 100 MB.` };
+  return { file: f, tipo: 'documento', mime: f.type || 'application/octet-stream', voz: false };
+}
+
+async function subirParaBiblioteca(arquivos, aoTerminar) {
+  const erros = []; let ok = 0;
+  for (const f of arquivos) {
+    const p = await prepararMidiaBiblioteca(f);
+    if (p.erro) { erros.push(p.erro); continue; }
+    const seguro = p.file.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+    const path = `${estado.site}/biblioteca/${Date.now()}_${seguro}`;
+    toast(`Subindo ${p.file.name}…`);
+    const up = await sb.storage.from('midia').upload(path, p.file, { contentType: p.mime, upsert: false });
+    if (up.error) { erros.push(`${f.name}: ${up.error.message}`); continue; }
+    const { error } = await sb.rpc('salvar_midia', { p_site: estado.site, p_id: null, p_dados: { nome: f.name.replace(/\.[^.]+$/, ''), path, mime: p.mime, tipo: p.tipo, tamanho: p.file.size, voz: p.voz } });
+    if (error) { erros.push(`${f.name}: ${error.message}`); continue; }
+    ok++;
+  }
+  await carregarBiblioteca();
+  if (erros.length) toast(erros[0] + (erros.length > 1 ? ` (+${erros.length - 1})` : ''));
+  else if (ok) toast(ok === 1 ? 'Mídia salva na biblioteca.' : `${ok} mídias salvas na biblioteca.`);
+  aoTerminar && aoTerminar();
+}
+
+async function abrirBiblioteca(opts = {}) {
+  let dlg = $('modal-biblioteca');
+  if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'modal modal-biblioteca'; dlg.id = 'modal-biblioteca'; dlg.setAttribute('aria-labelledby', 'bb-titulo'); document.body.appendChild(dlg); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); }
+  const filtro = { tipo: '' }; const previas = {};
+  const desenhar = () => {
+    const lista = (estado.biblioteca || []).filter((m) => !filtro.tipo || m.tipo === filtro.tipo);
+    dlg.innerHTML = `<div class="ml-topo"><div style="flex:1"><h2 id="bb-titulo" style="margin:0; font-size:18px">${opts.escolher ? esc(opts.titulo || 'Escolher mídia') : 'Biblioteca de mídias'}</h2><span style="font-size:13px; color:var(--tx2)">Áudios, vídeos e fotos prontos pra mandar sem gravar na hora.</span></div><button class="btn-sec bt-ic" type="button" id="bb-fechar" aria-label="Fechar">✕</button></div>
+      <div class="bib">
+        <label class="bib-solta" id="bb-solta"><input type="file" id="bb-arq" multiple accept="audio/*,.opus,.ogg,.oga,.m4a,.mp3,video/mp4,video/3gpp,image/*,application/pdf" class="oculto">
+          <b>${icone('mais', 16)} Subir áudio, vídeo ou foto</b><span>Arraste os arquivos aqui ou clique. Áudio do WhatsApp (.opus/.ogg) chega como áudio gravado; MP3/M4A chega como arquivo de áudio. Vídeo em MP4 até 16 MB.</span></label>
+        <div class="bib-filtro" role="group" aria-label="Filtrar">${[['', 'Todas'], ['audio', 'Áudios'], ['video', 'Vídeos'], ['imagem', 'Fotos'], ['documento', 'Arquivos']].map(([k, t]) => `<button type="button" data-bb-f="${k}" aria-pressed="${filtro.tipo === k}">${t}</button>`).join('')}</div>
+        <div class="bib-lista">${lista.map((m) => {
+          const t = TIPO_MIDIA[m.tipo] || TIPO_MIDIA.documento;
+          return `<div class="bib-item" data-bb="${m.id}">
+            <div class="bib-cab"><span class="bib-ic" aria-hidden="true">${t.ic}</span>
+              <input type="text" data-bb-nome="${m.id}" value="${esc(m.nome)}" aria-label="Nome da mídia">
+              <span class="chip">${t.nome}${m.voz ? ' gravado' : ''} · ${((m.tamanho || 0) / 1024 / 1024).toFixed(1)} MB</span>
+              <button class="btn-sec bt-ic" type="button" data-bb-ver="${m.id}" title="Ouvir / ver" aria-label="Ouvir ou ver">${icone('play', 14)}</button>
+              ${opts.escolher ? `<button class="btn" type="button" data-bb-usar="${m.id}">${esc(opts.rotuloUsar || 'Usar')}</button>` : `<button class="btn-sec bt-ic" type="button" data-bb-apagar="${m.id}" title="Apagar" aria-label="Apagar">${icone('lixo', 14)}</button>`}</div>
+            ${previas[m.id] ? `<div class="bib-previa">${m.tipo === 'audio' ? `<audio controls src="${previas[m.id]}"></audio>` : m.tipo === 'video' ? `<video controls src="${previas[m.id]}"></video>` : m.tipo === 'imagem' ? `<img src="${previas[m.id]}" alt="${esc(m.nome)}">` : `<a href="${previas[m.id]}" target="_blank" rel="noopener">Abrir arquivo</a>`}</div>` : ''}
+            ${m.tipo !== 'audio' ? `<input type="text" data-bb-leg="${m.id}" value="${esc(m.legenda || '')}" placeholder="Legenda padrão (opcional)" aria-label="Legenda">` : ''}
+            <label class="linha-chk"><input type="checkbox" data-bb-ia="${m.id}" ${m.ia_pode ? 'checked' : ''}> A Atendente IA pode mandar sozinha</label>
+            ${m.ia_pode ? `<input type="text" data-bb-quando="${m.id}" value="${esc(m.quando || '')}" placeholder="Quando mandar? Ex.: quando perguntarem se o tratamento funciona">` : ''}
+          </div>`;
+        }).join('') || '<div class="vazio">Nenhuma mídia ainda. Suba o primeiro áudio, vídeo ou foto acima.</div>'}</div>
+      </div>`;
+    $('bb-fechar').addEventListener('click', () => dlg.close());
+    const arq = $('bb-arq'); const solta = $('bb-solta');
+    arq.addEventListener('change', () => { const fs = [...arq.files]; arq.value = ''; if (fs.length) subirParaBiblioteca(fs, desenhar); });
+    solta.addEventListener('dragover', (e) => { e.preventDefault(); solta.classList.add('sobre'); });
+    solta.addEventListener('dragleave', () => solta.classList.remove('sobre'));
+    solta.addEventListener('drop', (e) => { e.preventDefault(); solta.classList.remove('sobre'); const fs = [...(e.dataTransfer?.files || [])]; if (fs.length) subirParaBiblioteca(fs, desenhar); });
+    dlg.querySelectorAll('[data-bb-f]').forEach((b) => b.addEventListener('click', () => { filtro.tipo = b.dataset.bbF; desenhar(); }));
+    const salvar = async (id, dados) => { const { error } = await sb.rpc('salvar_midia', { p_site: estado.site, p_id: id, p_dados: dados }); if (error) toast('Não salvou: ' + error.message); else { const m = midiaPorId(id); if (m) Object.assign(m, dados); opts.aoMudar && opts.aoMudar(); } };
+    dlg.querySelectorAll('[data-bb-nome]').forEach((i) => i.addEventListener('change', () => salvar(Number(i.dataset.bbNome), { nome: i.value.trim() })));
+    dlg.querySelectorAll('[data-bb-leg]').forEach((i) => i.addEventListener('change', () => salvar(Number(i.dataset.bbLeg), { legenda: i.value.trim() })));
+    dlg.querySelectorAll('[data-bb-quando]').forEach((i) => i.addEventListener('change', () => salvar(Number(i.dataset.bbQuando), { quando: i.value.trim() })));
+    dlg.querySelectorAll('[data-bb-ia]').forEach((c) => c.addEventListener('change', async () => { await salvar(Number(c.dataset.bbIa), { ia_pode: c.checked }); desenhar(); }));
+    dlg.querySelectorAll('[data-bb-ver]').forEach((b) => b.addEventListener('click', async () => {
+      const m = midiaPorId(b.dataset.bbVer); if (!m) return;
+      if (previas[m.id]) { delete previas[m.id]; desenhar(); return; }
+      const { data } = await sb.storage.from('midia').createSignedUrl(m.path, 3600);
+      if (!data?.signedUrl) { toast('Não consegui abrir a mídia.'); return; }
+      previas[m.id] = data.signedUrl; desenhar();
+    }));
+    dlg.querySelectorAll('[data-bb-apagar]').forEach((b) => b.addEventListener('click', async () => {
+      const m = midiaPorId(b.dataset.bbApagar); if (!m) return;
+      const usada = (estado.trilhas || []).some((t) => (t.nos || []).some((n) => n.tipo === 'midia' && Number(n.midia_id) === m.id));
+      if (!confirm(`Apagar “${m.nome}”?${usada ? ' Ela está sendo usada numa trilha, e esse bloco vai ficar vazio.' : ''} Isso não dá pra desfazer.`)) return;
+      const { data: path, error } = await sb.rpc('apagar_midia', { p_id: m.id });
+      if (error) { toast('Não apaguei: ' + error.message); return; }
+      if (path) await sb.storage.from('midia').remove([path]);
+      await carregarBiblioteca(); desenhar(); opts.aoMudar && opts.aoMudar();
+    }));
+    dlg.querySelectorAll('[data-bb-usar]').forEach((b) => b.addEventListener('click', async () => {
+      const m = midiaPorId(b.dataset.bbUsar); if (!m || !opts.escolher) return;
+      b.disabled = true; const fechar = await opts.escolher(m); b.disabled = false;
+      if (fechar !== false) dlg.close();
+    }));
+  };
+  if (estado.bibliotecaSite !== estado.site || !estado.biblioteca) await carregarBiblioteca();
+  desenhar();
+  if (!dlg.open) dlg.showModal();
+}
+
+// mandar uma mídia da biblioteca na conversa aberta
+function mandarDaBiblioteca(contatoId) {
+  abrirBiblioteca({ escolher: async (m) => {
+    toast('Enviando…');
+    const r = await chamarWhats({ acao: 'enviar_midia', contato_id: contatoId, path: m.path, mime: m.mime, nome: m.nome, legenda: m.legenda || '', voz: m.voz });
+    if (!r.ok) { toast(r.erro || 'Não enviou.'); return false; }
+    toast('Enviado.'); setTimeout(atualizarCreditos, 8000);
+    if (estado.chat && estado.chat.id === contatoId && r.mensagem && !document.querySelector(`[data-msg="${r.mensagem.id}"]`)) {
+      if ($('msgs-vazio')) $('msgs-vazio').remove();
+      $('msgs-lista').insertAdjacentHTML('beforeend', bolhaHTML(r.mensagem)); carregarMidias();
+      const box = $('msgs'); box.scrollTop = box.scrollHeight;
+    }
+    return true;
+  }, titulo: 'Mandar da biblioteca', rotuloUsar: 'Enviar' });
 }
 
 // ---------- menu lateral recolhível ----------
