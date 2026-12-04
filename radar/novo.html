@@ -897,6 +897,63 @@
   .ir-clientes b { display: block; font-size: 15px; } .ir-clientes small { color: var(--tx2); font-size: 13px; } .ir-clientes .ir-seta { margin-left: auto; font-size: 26px; color: var(--tx3); }
   .ir-clientes:hover { border-color: var(--verde-bd); }
   /* scan (assistente) */
+  /* apresentação do Scan */
+  .scan.desligado .scan-bt, .scan.desligado .scan-recado { display: none !important; }
+  dialog.scan-intro { width: min(920px, calc(100vw - 32px)); height: min(560px, calc(100vh - 48px)); padding: 0; border: 1px solid var(--verde-bd); border-radius: 26px; background: var(--card-solido); color: var(--tx);
+    display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.55); transition: opacity .3s, transform .3s; }
+  dialog.scan-intro::backdrop { background: rgba(3,6,5,.72); backdrop-filter: blur(6px); }
+  dialog.scan-intro.saindo { opacity: 0; transform: translateY(-24px) scale(.97); }
+  dialog.scan-intro.entrando { opacity: 0; transform: translateY(30px) scale(.97); }
+  .si-fechar { position: absolute; top: 12px; right: 12px; z-index: 3; }
+  .si-palco { position: relative; overflow: hidden; background: radial-gradient(420px 320px at 50% 55%, rgba(16,185,129,.22), transparent 70%), var(--solido-2, #0B0E0D); border-right: 1px solid var(--line); }
+  .si-cena { position: absolute; inset: 0; display: grid; place-items: center; padding: 28px; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s; }
+  .si-cena.entra-baixo { transform: translateY(70%); opacity: 0; } .si-cena.entra-cima { transform: translateY(-70%); opacity: 0; }
+  .si-cena.sai-baixo { transform: translateY(-70%); opacity: 0; } .si-cena.sai-cima { transform: translateY(70%); opacity: 0; }
+  .si-cena svg.scan-arte { width: min(320px, 100%); height: auto; }
+  .si-rolo { overflow-y: auto; scroll-snap-type: y mandatory; outline: none; }
+  .si-parte { min-height: 100%; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 44px 48px 44px 40px; box-sizing: border-box; }
+  .si-sobre { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--verde-claro); }
+  .si-parte h2 { margin: 0; font-size: 32px; line-height: 1.12; letter-spacing: -.02em; }
+  .si-texto { margin: 0; font-size: 16.5px; line-height: 1.55; color: var(--tx2); }
+  .si-dica { margin: 18px 0 0; font-size: 13px; color: var(--tx3); }
+  .si-ligar { align-self: flex-start; margin-top: 10px; min-height: 52px; padding: 0 22px; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; }
+  .si-pontos { position: absolute; left: calc(50% + 14px); bottom: 18px; display: flex; gap: 6px; }
+  .si-pontos i { width: 7px; height: 7px; border-radius: 99px; background: var(--line); transition: width .25s, background .25s; } .si-pontos i.on { width: 22px; background: var(--verde); }
+  .si-passos { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--tx2); } .si-passos b { color: var(--tx); }
+  .si-bts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; } .si-bts .btn, .si-bts .btn-sec { min-height: 48px; padding: 0 18px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  /* animações das cenas */
+  .an-aceno { transform-origin: 229px 206px; animation: scAceno 1.4s ease-in-out infinite; }
+  @keyframes scAceno { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-28deg); } }
+  .an-varre { transform-origin: 150px 130px; animation: scGira 2.6s linear infinite; } @keyframes scGira { to { transform: rotate(360deg); } }
+  .an-luz { animation: scLuz 1.6s ease-in-out infinite; } @keyframes scLuz { 50% { opacity: .35; } }
+  .an-pulso { transform-origin: 150px 32px; animation: scPulso 1.8s ease-out infinite; opacity: 0; } .an-pulso.p2 { animation-delay: .9s; }
+  @keyframes scPulso { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
+  .scan-arte { overflow: visible; }
+  .cena-recado { position: relative; width: min(320px, 100%); } .cena-recado .balao-alerta { position: absolute; top: 6%; right: 2%; width: 56px; height: 56px; border-radius: 18px 18px 18px 4px; background: #F59E0B; color: #1A1203; font: 800 32px/56px Geist, sans-serif; text-align: center; animation: scPula 1s ease-in-out infinite; }
+  @keyframes scPula { 50% { transform: translateY(-10px) rotate(6deg); } }
+  .cena-numeros { position: relative; width: min(400px, 100%); display: flex; align-items: flex-end; } .si-cena .cena-numeros .scan-arte { width: 58%; flex: none; }
+  .cena-numeros .graf { width: 34%; flex: none; margin: 0 0 18% 6%; overflow: visible; }
+  .cena-numeros .barra { transform-box: fill-box; transform-origin: bottom; animation: scBarra 2.4s cubic-bezier(.2,.8,.2,1) infinite; } .cena-numeros .b2 { animation-delay: .15s; } .cena-numeros .b3 { animation-delay: .3s; }
+  @keyframes scBarra { 0% { transform: scaleY(.15); } 35%, 85% { transform: scaleY(1); } 100% { transform: scaleY(.15); } }
+  .cena-numeros .seta-sobe { stroke-dasharray: 200; animation: scSeta 2.4s ease-out infinite; } @keyframes scSeta { 0% { stroke-dashoffset: 200; } 40%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 200; } }
+  .cena-foguete { width: min(380px, 110%); } .cena-foguete svg { width: 100%; height: auto; overflow: visible; }
+  .cena-foguete .nave { animation: scTreme .16s linear infinite; } @keyframes scTreme { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 75% { transform: translate(-1px, 1.5px); } }
+  .cena-foguete .fogo { transform-box: fill-box; transform-origin: top; animation: scFogo .18s ease-in-out infinite alternate; } @keyframes scFogo { to { transform: scaleY(1.25) scaleX(.9); } }
+  .cena-foguete .velocidade path { stroke-dasharray: 30 18; animation: scVel .5s linear infinite; } @keyframes scVel { to { stroke-dashoffset: -48; } }
+  .cena-foguete .caco { animation: scCaco 1.6s ease-out infinite; transform-box: fill-box; } .cena-foguete .c2 { animation-delay: .5s; } .cena-foguete .c3 { animation-delay: 1s; }
+  @keyframes scCaco { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(40px, -46px) rotate(90deg); opacity: 0; } }
+  .cena-foguete .cachecol { transform-box: fill-box; transform-origin: right center; animation: scCachecol .3s ease-in-out infinite alternate; } @keyframes scCachecol { to { transform: skewY(8deg) scaleX(1.08); } }
+  .cena-chave { position: relative; width: min(320px, 100%); } .cena-chave .chavinha { position: absolute; right: -6%; top: 54%; width: 34%; animation: scPula 1.2s ease-in-out infinite; }
+  /* mini tour */
+  .tour { position: fixed; inset: 0; z-index: 90; }
+  .tour-furo { position: fixed; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(3,6,5,.72); border: 2px solid var(--verde); transition: all .3s; pointer-events: none; }
+  .tour-card { position: fixed; background: var(--card-solido); border: 1px solid var(--verde-bd); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .tour-card small { color: var(--verde-claro); font-weight: 700; font-size: 12px; } .tour-card b { font-size: 16px; } .tour-card p { margin: 0; color: var(--tx2); font-size: 14px; line-height: 1.45; }
+  .tour-bts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; } .tour-bts .btn, .tour-bts .btn-sec { min-height: 38px; padding: 0 14px; }
+  @media (max-width: 760px) { dialog.scan-intro { grid-template-columns: 1fr; grid-template-rows: 42% 58%; height: calc(100vh - 24px); } .si-palco { border-right: 0; border-bottom: 1px solid var(--line); }
+    .si-parte { padding: 26px 24px; justify-content: flex-start; } .si-parte h2 { font-size: 25px; } .si-texto { font-size: 15.5px; } .si-pontos { left: 50%; transform: translateX(-50%); bottom: auto; top: calc(42% - 22px); } }
+  @media (prefers-reduced-motion: reduce) { .scan-intro *, .si-cena { animation: none !important; transition: none !important; } }
+
   .scan-nav { display: flex !important; align-items: center; gap: 12px !important; padding: 10px 12px !important; margin-bottom: 6px; border: 1px solid var(--verde-bd) !important; background: var(--verde-bg) !important; color: var(--tx) !important; border-radius: 14px !important; min-height: 52px !important; }
   .scan-nav:hover { border-color: var(--verde) !important; }
   .scan-nav .scan-nav-av { width: 34px; height: 34px; border-radius: 10px; background: #10B981; display: grid !important; place-items: center; flex: none; opacity: 1 !important; }
@@ -909,8 +966,8 @@
 
   :root { --scan-tela: #06150F; --scan-olho: #A7F3D0; }
   html[data-tema="claro"] { --scan-tela: #E3F7EE; --scan-olho: #065F46; }
-  .scan-rosto .sc-t { fill: var(--scan-tela); } .scan-rosto .sc-o { fill: var(--scan-olho); } .scan-rosto .sc-l { fill: none; stroke: var(--scan-olho); stroke-linecap: round; }
-  .scan-rosto .sc-a { stroke: #34D399; } .scan-rosto .sc-v { fill: #34D399; }
+  :is(.scan-rosto, .scan-arte, .cena-foguete) .sc-t { fill: var(--scan-tela); } :is(.scan-rosto, .scan-arte, .cena-foguete) .sc-o { fill: var(--scan-olho); } :is(.scan-rosto, .scan-arte, .cena-foguete) .sc-l { fill: none; stroke: var(--scan-olho); stroke-linecap: round; }
+  :is(.scan-rosto, .scan-arte) .sc-a { stroke: #34D399; } :is(.scan-rosto, .scan-arte) .sc-v { fill: #34D399; }
   #app.oculto ~ .scan { display: none; }
   .scan { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
   .scan > * { pointer-events: auto; }
@@ -1340,6 +1397,7 @@ async function carregar() {
   $('subtitulo').textContent = nomeSite;
   mostrarLogoTopo();
   carregarNomesEquipe();
+  carregarChaveIA().then(() => atualizarScan());
 
   const [{ data: etapas }, { data: contatos }] = await Promise.all([
     sb.from('etapas').select('*').eq('site_id', estado.site).order('ordem'),
@@ -5900,7 +5958,7 @@ async function telaAjustes() {
   const info = st.info || {};
   const quando = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   el.innerHTML = `<section class="card chave-ia">
-    <div><h2 style="margin:0">Chave da IA</h2><p class="ajuda" style="margin:6px 0 0">Seu plano usa a sua própria chave da Anthropic. A Atendente IA 24h e o Scan usam ela, sem limite de conversas ou perguntas. O custo da IA vem direto na sua conta da Anthropic.</p></div>
+    <div><h2 style="margin:0">Chave da IA assistente</h2><p class="ajuda" style="margin:6px 0 0">Seu plano usa a sua própria chave da Anthropic. A Atendente IA 24h e o Scan usam ela, sem limite de conversas ou perguntas. O custo da IA vem direto na sua conta da Anthropic.</p></div>
     ${st.tem ? `<div class="estado ${info.ok === false ? 'ruim' : 'ok'}">${icone(info.ok === false ? 'raio' : 'ok_circ', 18)}<span>${info.ok === false
       ? `<b>A chave parou de funcionar.</b> ${esc(info.erro || '')}`
       : `<b>Chave funcionando</b> · termina em <span class="mono">…${esc(info.final || '')}</span>${info.testada_em ? ` · testada em ${quando(info.testada_em)}` : ''}`}</span></div>` : `<div class="estado ruim">${icone('raio', 18)}<span><b>Nenhuma chave ainda.</b> Enquanto não tiver chave, a Atendente IA e o Scan ficam parados.</span></div>`}
@@ -5914,6 +5972,7 @@ async function telaAjustes() {
       <ol style="margin-top:10px"><li>Entre em console.anthropic.com e crie a conta (ou faça login).</li><li>Em Billing, coloque um cartão e alguns créditos.</li><li>Em API Keys, clique em Create Key, dê o nome “Radar” e copie a chave (começa com sk-ant-).</li><li>Cole aqui e toque em Testar e salvar.</li></ol></details>
     ${st.tem ? `<div><button class="btn-sec perigo" type="button" id="ch-apagar">${icone('lixo', 14)} Apagar a chave</button></div>` : ''}
   </section>`;
+  if (estado.ligandoScan) { $('ch-ia').focus(); $('ch-ia').closest('form').scrollIntoView({ block: 'center' }); }
   $('f-chave').addEventListener('submit', async (e) => {
     e.preventDefault();
     const chave = $('ch-ia').value.trim(); const stx = $('ch-status');
@@ -5922,14 +5981,202 @@ async function telaAjustes() {
     const r = await chamarScanFn({ acao: 'salvar_chave', chave });
     $('ch-salvar').disabled = false;
     if (!r.ok) { stx.style.color = 'var(--alerta)'; stx.textContent = r.erro || 'Não deu certo.'; return; }
-    $('ch-ia').value = ''; toast('Chave salva e funcionando'); telaAjustes();
+    $('ch-ia').value = ''; toast('Chave salva e funcionando');
+    await carregarChaveIA();
+    if (estado.ligandoScan || !scanLigado()) { estado.ligandoScan = false; marcarScanLigado(); irPara('dashboard'); setTimeout(() => { atualizarScan(); iniciarTourScan(); }, 350); return; }
+    telaAjustes();
   });
   $('ch-apagar')?.addEventListener('click', async () => {
     if (!(await confirmar('Apagar a chave da IA?', 'A Atendente IA e o Scan param até você colar uma chave nova.', 'Apagar chave'))) return;
     const r = await chamarScanFn({ acao: 'apagar_chave' });
     if (!r.ok) return toast(r.erro || 'Não apagou.');
-    toast('Chave apagada'); telaAjustes();
+    toast('Chave apagada'); await carregarChaveIA(); atualizarScan(); telaAjustes();
   });
+}
+
+// ---------- Apresentação do Scan (popup com rolagem), ligar e mini tour ----------
+let scanUid = 0;
+// corpo inteiro do Scan; extras: { braco: 'aceno'|'aponta'|null, antena: 'pulsa'|null, varre: true }
+function scanCorpo(rosto = 'feliz', ex = {}) {
+  const id = 'sc' + (++scanUid);
+  const bracoD = ex.braco === 'aceno' ? '<g class="an-aceno"><rect x="214" y="150" width="30" height="58" rx="15" fill="#0E7A57" transform="rotate(-40 229 206)"/></g>'
+    : ex.braco === 'aponta' ? '<rect x="222" y="196" width="62" height="26" rx="13" fill="#0E7A57" transform="rotate(-14 222 209)"/>'
+    : '<rect x="212" y="206" width="30" height="54" rx="15" fill="#0E7A57" transform="rotate(-14 227 233)"/>';
+  const pulsos = ex.antena === 'pulsa' ? '<circle class="an-pulso" cx="150" cy="32" r="14" fill="none" stroke="#34D399" stroke-width="4"/><circle class="an-pulso p2" cx="150" cy="32" r="14" fill="none" stroke="#34D399" stroke-width="4"/>' : '';
+  return `<svg class="scan-arte" viewBox="0 0 300 300" aria-hidden="true"><defs><clipPath id="${id}"><rect x="84" y="86" width="132" height="88" rx="22"/></clipPath></defs>
+    <ellipse cx="150" cy="286" rx="70" ry="8" fill="#10B981" opacity=".18"/>${pulsos}
+    <line x1="150" y1="70" x2="150" y2="44" stroke="#0E7A57" stroke-width="6" stroke-linecap="round"/>
+    <path d="M126 30 A24 13 0 0 0 174 30 Z" fill="#34D399"/><circle cx="150" cy="40" r="5" class="sc-o"/>
+    <rect x="58" y="206" width="30" height="54" rx="15" fill="#0E7A57" transform="rotate(14 73 233)"/>${bracoD}
+    <rect x="110" y="258" width="30" height="22" rx="10" fill="#0E7A57"/><rect x="160" y="258" width="30" height="22" rx="10" fill="#0E7A57"/>
+    <rect x="92" y="198" width="116" height="66" rx="26" fill="#10B981"/><circle cx="150" cy="231" r="13" class="sc-t"/><circle cx="150" cy="231" r="7" class="sc-o an-luz"/>
+    <rect x="134" y="186" width="32" height="16" rx="6" fill="#0E7A57"/>
+    <g transform="translate(-0.5 0)">${scanRosto(rosto).replace('<svg class="scan-rosto" viewBox="66 68 168 124" aria-hidden="true">', '').replace(/<\/svg>$/, '')
+      .replace('<path class="sc-v" d="M150 130 L184 130 A34 34 0 0 0 174 106 Z" opacity=".25"/>', ex.varre !== false ? `<g clip-path="url(#${id})"><path class="sc-v an-varre" d="M150 130 L196 130 A46 46 0 0 0 183 98 Z" opacity=".3"/></g>` : '')}</g>
+  </svg>`;
+}
+// as cenas de cada parte da apresentação
+const SCAN_CENAS = {
+  oi: () => scanCorpo('feliz', { braco: 'aceno' }),
+  recado: () => `<div class="cena-recado">${scanCorpo('surpreso', { antena: 'pulsa' })}<span class="balao-alerta">!</span></div>`,
+  numeros: () => `<div class="cena-numeros">${scanCorpo('feliz', { braco: 'aponta' })}<svg class="graf" viewBox="0 0 160 160" aria-hidden="true"><rect x="10" y="150" width="140" height="4" rx="2" fill="#0E7A57"/>
+      <rect class="barra b1" x="18" y="90" width="26" height="60" rx="6" fill="#0E7A57"/><rect class="barra b2" x="56" y="60" width="26" height="90" rx="6" fill="#10B981"/><rect class="barra b3" x="94" y="24" width="26" height="126" rx="6" fill="#34D399"/>
+      <path class="seta-sobe" d="M20 70 L66 40 L92 52 L140 10" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 8 L142 8 L142 24" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="seta-sobe"/></svg></div>`,
+  foguete: () => `<div class="cena-foguete"><svg viewBox="0 0 400 400" aria-hidden="true">
+      <g class="vidro"><path d="M302 116 L282 40 M302 116 L356 52 M302 116 L392 128 M302 116 L370 196 M302 116 L320 190 M302 116 L236 70" stroke="#A7F3D0" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+        <path d="M282 40 L300 72 L270 78 Z M356 52 L330 80 L364 88 Z M392 128 L354 120 L366 150 Z M370 196 L340 160 L326 188 Z M236 70 L270 64 L258 96 Z" fill="#A7F3D0" opacity=".2"/></g>
+      <g class="caco c1"><path d="M330 62 l22 -6 l-6 20 z" fill="#A7F3D0" opacity=".85"/></g><g class="caco c2"><path d="M360 106 l18 4 l-10 14 z" fill="#A7F3D0" opacity=".75"/></g><g class="caco c3"><path d="M300 36 l14 -10 l4 16 z" fill="#A7F3D0" opacity=".8"/></g>
+      <g class="velocidade"><path d="M20 300 L90 240 M10 352 L74 298 M58 380 L124 322 M110 396 L160 352" stroke="#34D399" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>
+      <g class="nave">
+        <g transform="translate(200 220) rotate(45) translate(-200 -220)">
+          <g class="fogo"><path d="M200 330 C176 362 184 394 200 414 C216 394 224 362 200 330 Z" fill="#F59E0B"/><path d="M200 340 C189 362 193 384 200 396 C207 384 211 362 200 340 Z" fill="#FDE68A"/></g>
+          <path d="M168 296 L138 338 L172 326 Z M232 296 L262 338 L228 326 Z" fill="#F59E0B"/>
+          <path d="M200 104 C244 146 248 250 238 324 L162 324 C152 250 156 146 200 104 Z" fill="#E8F5EE"/>
+          <path d="M200 104 C217 120 228 138 234 158 L166 158 C172 138 183 120 200 104 Z" fill="#10B981"/>
+          <rect x="160" y="288" width="80" height="12" rx="6" fill="#10B981"/>
+          <circle cx="200" cy="232" r="18" fill="#0E7A57"/><circle cx="200" cy="232" r="11" fill="#A7F3D0" opacity=".6"/>
+        </g>
+        <g transform="translate(92 62) rotate(16 72 70) scale(.5)">
+          <path class="cachecol" d="M118 196 C74 194 38 206 4 232 C34 230 52 236 70 248 C84 228 100 214 124 206 Z" fill="#34D399"/>
+          <rect x="44" y="196" width="30" height="58" rx="15" fill="#0E7A57" transform="rotate(30 59 225)"/>
+          <rect x="92" y="198" width="116" height="66" rx="26" fill="#10B981"/><circle cx="150" cy="231" r="13" class="sc-t"/><circle cx="150" cy="231" r="7" class="sc-o an-luz"/>
+          <rect x="134" y="186" width="32" height="16" rx="6" fill="#0E7A57"/>
+          <rect x="66" y="68" width="168" height="124" rx="32" fill="#10B981"/><rect x="84" y="86" width="132" height="88" rx="22" class="sc-t"/>
+          <rect x="70" y="102" width="160" height="16" rx="8" fill="#0E7A57"/>
+          <circle cx="120" cy="126" r="21" class="sc-t" stroke="#0E7A57" stroke-width="8"/><circle cx="180" cy="126" r="21" class="sc-t" stroke="#0E7A57" stroke-width="8"/>
+          <circle cx="126" cy="124" r="8" class="sc-o"/><circle cx="186" cy="124" r="8" class="sc-o"/>
+          <path d="M98 96 L140 106 M202 96 L160 106" stroke="#06150F" stroke-width="7" stroke-linecap="round"/>
+          <path d="M124 152 Q154 178 184 150 Z" class="sc-o"/>
+          <line x1="150" y1="70" x2="150" y2="44" stroke="#0E7A57" stroke-width="6" stroke-linecap="round"/><path d="M126 30 A24 13 0 0 0 174 30 Z" fill="#34D399"/>
+          <rect x="206" y="160" width="80" height="28" rx="14" fill="#0E7A57" transform="rotate(-34 206 174)"/>
+        </g>
+      </g></svg></div>`,
+  ligar: () => scanCorpo('comemorando', { braco: 'aceno' }),
+  chave: () => `<div class="cena-chave">${scanCorpo('feliz', { braco: 'aponta' })}<svg class="chavinha" viewBox="0 0 80 40" aria-hidden="true"><circle cx="16" cy="20" r="12" fill="none" stroke="#F59E0B" stroke-width="6"/><path d="M28 20 H74 M60 20 V32 M70 20 V30" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/></svg></div>`,
+};
+const SCAN_INTRO = [
+  { cena: 'oi', sobre: 'Conheça o Scan', titulo: 'Seu assistente dentro do Radar', texto: 'O Scan olha os números da sua conta o tempo todo e te fala, em português simples, o que está acontecendo e o que fazer agora.' },
+  { cena: 'recado', sobre: 'Recados na hora certa', titulo: 'Ele vigia o seu atendimento', texto: 'Quando alguém manda mensagem e fica sem resposta, ou some no meio da conversa sem follow-up, o Scan avisa ali no cantinho da tela, antes de o cliente esfriar.' },
+  { cena: 'numeros', sobre: 'Pergunte o que quiser', titulo: 'Números de verdade, em segundos', texto: '“Como está nossa taxa de agendamento?” “De onde vieram os clientes do mês?” Ele busca no Radar e responde com o número e a porcentagem, sem você montar relatório.' },
+  { cena: 'foguete', sobre: 'Acelere suas vendas', titulo: 'Ele mostra o próximo passo', texto: 'Além dos números, o Scan recomenda o que fazer pra vender mais: quem chamar hoje, qual campanha está trazendo cliente de verdade e o que está travando o seu funil.' },
+  { cena: 'ligar', sobre: 'Tudo pronto', titulo: 'Vamos ligar o seu Scan?', texto: 'Leva menos de 2 minutos. Depois disso ele já começa a cuidar da sua conta.', botao: true },
+];
+
+const chaveScanLigado = () => 'radar-scan-ligado:' + (estado.perfil?.user_id || '') + ':' + (estado.site || '');
+function scanLigado() {
+  let marcado = false; try { marcado = localStorage.getItem(chaveScanLigado()) === '1'; } catch (_) { marcado = !!scanEst.ligadoMem; }
+  if (acessosDe(siteAtual()).ia_chave_propria) return !!estado.iaChave?.tem && (marcado || !!scanEst.ligadoMem);
+  return marcado || !!scanEst.ligadoMem;
+}
+function marcarScanLigado() { scanEst.ligadoMem = true; try { localStorage.setItem(chaveScanLigado(), '1'); } catch (_) { /* ok */ } }
+async function carregarChaveIA() {
+  if (!acessosDe(siteAtual()).ia_chave_propria) { estado.iaChave = null; return; }
+  const { data } = await sb.rpc('ia_chave_status', { p_site: estado.site }); estado.iaChave = data || null;
+}
+
+function trocarCena(palco, nome, sentido) {
+  const nova = document.createElement('div'); nova.className = 'si-cena entra-' + sentido; nova.innerHTML = SCAN_CENAS[nome]();
+  palco.querySelectorAll('.si-cena').forEach((v) => { v.classList.add('sai-' + sentido); setTimeout(() => v.remove(), 450); });
+  palco.appendChild(nova); requestAnimationFrame(() => requestAnimationFrame(() => nova.classList.remove('entra-' + sentido)));
+}
+function abrirIntroScan() {
+  const dlg = document.createElement('dialog'); dlg.className = 'scan-intro';
+  dlg.setAttribute('aria-label', 'Conheça o Scan, o assistente do Radar');
+  dlg.innerHTML = `<button class="scan-x si-fechar" type="button" aria-label="Fechar">×</button>
+    <div class="si-palco" id="si-palco" aria-hidden="true"></div>
+    <div class="si-rolo" id="si-rolo" tabindex="0">
+      ${SCAN_INTRO.map((p, i) => `<section class="si-parte" data-i="${i}"><p class="si-sobre">${esc(p.sobre)}</p><h2>${esc(p.titulo)}</h2><p class="si-texto">${esc(p.texto)}</p>
+        ${p.botao ? `<button class="btn si-ligar" type="button" id="si-ligar">${icone('raio', 18)} Ligar assistente Scan</button>` : i === 0 ? '<p class="si-dica">Role pra conhecer ↓</p>' : ''}</section>`).join('')}
+    </div>
+    <div class="si-pontos" aria-hidden="true">${SCAN_INTRO.map((_, i) => `<i data-p="${i}"></i>`).join('')}</div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('.si-fechar').addEventListener('click', () => dlg.close());
+  const palco = dlg.querySelector('#si-palco'); const rolo = dlg.querySelector('#si-rolo');
+  let atual = -1;
+  const mostrar = (i) => {
+    if (i === atual) return; const sentido = i > atual ? 'baixo' : 'cima'; atual = i;
+    trocarCena(palco, SCAN_INTRO[i].cena, sentido);
+    dlg.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', Number(p.dataset.p) === i));
+  };
+  const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.55) mostrar(Number(e.target.dataset.i)); }), { root: rolo, threshold: [0.55, 0.8] });
+  dlg.querySelectorAll('.si-parte').forEach((s) => obs.observe(s));
+  mostrar(0);
+  dlg.querySelector('#si-ligar').addEventListener('click', () => {
+    dlg.classList.add('saindo');
+    setTimeout(() => {
+      dlg.close();
+      if (acessosDe(siteAtual()).ia_chave_propria && !estado.iaChave?.tem) abrirPassoChave();
+      else { marcarScanLigado(); atualizarScan(); iniciarTourScan(); }
+    }, 320);
+  });
+  dlg.showModal(); rolo.focus();
+}
+function abrirPassoChave() {
+  const dono = papelDe(estado.perfil) === 'cliente' || ehAdmin();
+  const dlg = document.createElement('dialog'); dlg.className = 'scan-intro passo-chave entrando';
+  dlg.setAttribute('aria-label', 'Ligar o Scan com a sua chave da IA');
+  dlg.innerHTML = `<button class="scan-x si-fechar" type="button" aria-label="Fechar">×</button>
+    <div class="si-palco" aria-hidden="true"><div class="si-cena">${SCAN_CENAS.chave()}</div></div>
+    <div class="si-rolo"><section class="si-parte">
+      <p class="si-sobre">Último passo</p><h2>Ligue o Scan com a sua chave da IA</h2>
+      <p class="si-texto">No seu plano, o Scan usa a sua conta da Anthropic, a empresa da IA. Assim ele responde sem limite e o custo vem direto pra você.</p>
+      ${dono ? `<ol class="si-passos">
+        <li>Entre em <b>console.anthropic.com</b> e crie a sua conta (ou faça login).</li>
+        <li>Em <b>Billing</b>, coloque um cartão e alguns créditos.</li>
+        <li>Em <b>API Keys</b>, toque em <b>Create Key</b>, dê o nome “Radar” e <b>copie a chave</b> (começa com sk-ant-).</li>
+        <li>Com a chave copiada, toque no botão abaixo e cole no campo.</li></ol>
+      <div class="si-bts"><a class="btn-sec" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Abrir a Anthropic ↗</a>
+        <button class="btn" type="button" id="si-ja-copiei">${icone('ok_circ', 16)} Já copiei a chave</button></div>`
+      : '<p class="si-texto"><b>Peça pro dono da conta</b> colocar a chave da IA em Configurações. Assim que ele colocar, o Scan aparece pra você também.</p>'}
+    </section></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('.si-fechar').addEventListener('click', () => dlg.close());
+  dlg.querySelector('#si-ja-copiei')?.addEventListener('click', () => { dlg.close(); estado.ligandoScan = true; irPara('ajustes'); });
+  dlg.showModal(); requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.remove('entrando')));
+}
+
+// mini tour depois de ligar
+function iniciarTourScan() {
+  const passos = [
+    { alvo: () => $('scan-bt'), titulo: 'Esse é o Scan', texto: 'Ele fica aqui no canto. Toque nele pra conversar quando quiser.' },
+    { alvo: () => (recadosScan().length ? $('scan-recado') : null), titulo: 'Recados', texto: 'Quando tiver gente esperando resposta ou sem follow-up, o recado aparece aqui do lado.' },
+    { alvo: () => $('menu-scan'), titulo: 'Também pelo menu', texto: 'Dá pra abrir o Scan por aqui, em qualquer tela do Radar.' },
+  ].filter((p) => p.alvo());
+  let i = 0;
+  const camada = document.createElement('div'); camada.className = 'tour'; camada.setAttribute('role', 'dialog'); camada.setAttribute('aria-label', 'Conhecendo o Scan');
+  document.body.appendChild(camada);
+  const fim = () => { camada.remove(); window.removeEventListener('resize', pintar); abrirScan(); scanEst.msgs.push(resumoDaConta()); desenharChat(); };
+  function pintar() {
+    const p = passos[i]; const el = p.alvo(); if (!el) return fim();
+    const r = el.getBoundingClientRect(); const m = 8;
+    const larg = Math.min(300, window.innerWidth - 24);
+    let x = Math.min(Math.max(12, r.left + r.width / 2 - larg / 2), window.innerWidth - larg - 12);
+    let y = r.top - 14; const acima = y > 200;
+    camada.innerHTML = `<div class="tour-furo" style="left:${r.left - m}px; top:${r.top - m}px; width:${r.width + m * 2}px; height:${r.height + m * 2}px"></div>
+      <div class="tour-card" style="left:${x}px; ${acima ? `bottom:${window.innerHeight - r.top + m + 10}px` : `top:${r.bottom + m + 10}px`}; width:${larg}px">
+        <small>${i + 1} de ${passos.length}</small><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p>
+        <div class="tour-bts"><button class="btn-sec" type="button" data-pular>Pular</button><button class="btn" type="button" data-prox>${i === passos.length - 1 ? 'Ver minha conta' : 'Próximo'}</button></div></div>`;
+    camada.querySelector('[data-prox]').addEventListener('click', () => { i++; if (i >= passos.length) fim(); else pintar(); });
+    camada.querySelector('[data-pular]').addEventListener('click', fim);
+    camada.querySelector('[data-prox]').focus();
+  }
+  window.addEventListener('resize', pintar);
+  if (!passos.length) return fim();
+  pintar();
+}
+// primeira mensagem do Scan: resumo da conta feito no painel (não gasta IA)
+function resumoDaConta() {
+  const cs = (estado.contatos || []).filter((c) => !c.importado);
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const novosHoje = cs.filter((c) => new Date(c.criado_em) >= hoje).length;
+  const novos7 = cs.filter((c) => Date.now() - new Date(c.criado_em).getTime() < 7 * 864e5).length;
+  const rec = recadosScan(); const n = (re) => Number((rec.find((x) => re.test(x.id))?.titulo || '').match(/^\d+/)?.[0] || 0);
+  const tarefas = estado.tarefasAbertas || 0;
+  const linhas = [`• **${novosHoje}** ${novosHoje === 1 ? 'conversa nova' : 'conversas novas'} hoje (**${novos7}** nos últimos 7 dias)`,
+    `• **${n(/^sem-resposta/)}** ${n(/^sem-resposta/) === 1 ? 'pessoa esperando' : 'pessoas esperando'} resposta`,
+    `• **${n(/^follow/)}** sem follow-up`, `• **${tarefas}** ${tarefas === 1 ? 'tarefa' : 'tarefas'} pra hoje`];
+  const algo = n(/^sem-resposta/) + n(/^follow/);
+  return { de: 'scan', rosto: algo ? 'pensando' : 'comemorando', texto: `Pronto, estou ligado! Dei uma olhada na sua conta agora:\n${linhas.join('\n')}\n\n${algo ? 'Minha dica: comece respondendo quem está esperando. Quer que eu mostre quem são?' : 'Tudo em dia por aqui. Me pergunta qualquer coisa sobre seus clientes.'}` };
 }
 
 function irPara(tela) { estado.tela = tela; marcarMenu(); desenhar(); window.scrollTo(0, 0); }
@@ -5942,10 +6189,12 @@ function montarScan() {
     <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Scan, assistente do Radar" aria-expanded="false">${scanRosto('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button>`;
   document.body.appendChild(box);
   $('scan-bt').addEventListener('click', () => (scanEst.aberto ? fecharScan() : abrirScan()));
-  const nav = $('menu-scan'); if (nav) { nav.querySelector('.scan-nav-av').innerHTML = scanRosto('feliz'); nav.addEventListener('click', () => (scanEst.aberto ? fecharScan() : abrirScan())); }
+  const nav = $('menu-scan'); if (nav) { nav.querySelector('.scan-nav-av').innerHTML = scanRosto('feliz'); nav.addEventListener('click', () => (!scanLigado() ? abrirIntroScan() : scanEst.aberto ? fecharScan() : abrirScan())); }
 }
 function atualizarScan() {
   montarScan();
+  $('scan').classList.toggle('desligado', !scanLigado());
+  if (!scanLigado()) { if (scanEst.aberto) fecharScan(); return; }
   const r = recadosScan().filter((x) => !scanEst.recadoFechado[x.id]);
   const rec = $('scan-recado'); const bt = $('scan-bt');
   bt.innerHTML = scanRosto(r[0]?.rosto || 'feliz') + `<span class="scan-ponto" id="scan-ponto" ${r.length ? '' : 'hidden'}>${r.length}</span>`;
@@ -5985,7 +6234,7 @@ function desenharChat() {
     </div>
     <form class="scan-campo" id="scan-form"><textarea rows="1" placeholder="Pergunte pro Scan…" aria-label="Pergunta pro Scan" maxlength="600" ${scanEst.enviando ? 'disabled' : ''}></textarea>
       <button class="btn" type="submit" aria-label="Enviar" ${scanEst.enviando ? 'disabled' : ''}>${icone('enviar', 16)}</button></form>
-    <p class="scan-uso">${scanEst.propria ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
+    <p class="scan-uso">${(scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
   const lista = $('scan-msgs'); lista.scrollTop = lista.scrollHeight;
   $('scan-fechar').addEventListener('click', fecharScan);
   ch.querySelectorAll('[data-sug]').forEach((b) => b.addEventListener('click', () => perguntarScan(b.dataset.sug)));
