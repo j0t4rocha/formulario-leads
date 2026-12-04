@@ -897,6 +897,16 @@
   .ir-clientes b { display: block; font-size: 15px; } .ir-clientes small { color: var(--tx2); font-size: 13px; } .ir-clientes .ir-seta { margin-left: auto; font-size: 26px; color: var(--tx3); }
   .ir-clientes:hover { border-color: var(--verde-bd); }
   /* scan (assistente) */
+  .scan-nav { display: flex !important; align-items: center; gap: 12px !important; padding: 10px 12px !important; margin-bottom: 6px; border: 1px solid var(--verde-bd) !important; background: var(--verde-bg) !important; color: var(--tx) !important; border-radius: 14px !important; min-height: 52px !important; }
+  .scan-nav:hover { border-color: var(--verde) !important; }
+  .scan-nav .scan-nav-av { width: 34px; height: 34px; border-radius: 10px; background: #10B981; display: grid !important; place-items: center; flex: none; opacity: 1 !important; }
+  .scan-nav .scan-nav-av .scan-rosto { width: 28px; height: 21px; }
+  .scan-nav .mt { display: flex; flex-direction: column; line-height: 1.2; } .scan-nav .mt b { font-size: 14px; } .scan-nav .mt small { font-size: 12px; color: var(--verde-claro); font-weight: 500; }
+  .chave-ia { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
+  .chave-ia .estado { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); font-size: 14px; }
+  .chave-ia .estado.ok { border-color: var(--verde-bd); background: var(--verde-bg); } .chave-ia .estado.ruim { border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.08); }
+  .chave-ia ol { margin: 0; padding-left: 20px; color: var(--tx2); font-size: 14px; line-height: 1.6; }
+
   :root { --scan-tela: #06150F; --scan-olho: #A7F3D0; }
   html[data-tema="claro"] { --scan-tela: #E3F7EE; --scan-olho: #065F46; }
   .scan-rosto .sc-t { fill: var(--scan-tela); } .scan-rosto .sc-o { fill: var(--scan-olho); } .scan-rosto .sc-l { fill: none; stroke: var(--scan-olho); stroke-linecap: round; }
@@ -913,7 +923,7 @@
   .scan-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; background: none; color: var(--tx3); font-size: 20px; cursor: pointer; border-radius: 8px; }
   .scan-x:hover { background: var(--line2); color: var(--tx); }
   .scan-chat { width: 380px; height: min(600px, calc(100vh - 124px)); background: var(--card-solido); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.45); display: flex; flex-direction: column; overflow: hidden; }
-  .scan-chat[hidden], .scan-recado[hidden] { display: none; }
+  .scan-chat[hidden], .scan-recado[hidden], .scan-ponto[hidden] { display: none; }
   .scan-cab { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
   .scan-cab b { display: block; font-size: 15px; } .scan-cab small { color: var(--tx3); font-size: 12px; }
   .scan-av { width: 40px; height: 40px; border-radius: 12px; background: #10B981; display: grid; place-items: center; flex: none; } .scan-av .scan-rosto { width: 34px; height: 25px; }
@@ -1058,6 +1068,7 @@
     <button type="button" class="eu-topo" id="bt-eu" aria-haspopup="menu" aria-expanded="false"><span class="eu-topo-av" id="eu-topo-av" aria-hidden="true"></span><span class="eu-topo-txt"><b id="eu-topo-nome"></b><small id="eu-topo-plano"></small></span><span class="eu-topo-seta" data-ic="seta_baixo"></span></button>
     <div class="menu-eu oculto" id="menu-eu" role="menu"></div>
     <div class="menu">
+      <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Scan, sua IA assistente"><span class="mi scan-nav-av"></span><span class="mt"><b>Scan</b><small>sua IA assistente</small></span></button>
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
       <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Clientes</span></button>
@@ -1069,6 +1080,7 @@
       <div class="grupo">Ferramentas</div>
       <button data-tela="links"><span class="mi" data-ic="m_links"></span><span class="mt">Links rastreáveis</span></button>
       <button data-tela="modelos"><span class="mi" data-ic="m_mensagens"></span><span class="mt">Mensagens</span></button>
+      <button data-tela="ajustes" id="menu-ajustes" class="oculto"><span class="mi" data-ic="m_config"></span><span class="mt">Configurações</span></button>
       <button data-tela="config" id="menu-config" class="oculto"><span class="mi" data-ic="m_config"></span><span class="mt">Configurações</span></button>
     </div>
     <div id="saldo-creditos" class="creditos oculto" title="Créditos pra enviar mensagens pelo Radar"></div>
@@ -1117,6 +1129,7 @@
     <section id="tela-config" class="oculto"></section>
     <section id="tela-acessos" class="oculto"></section>
     <section id="tela-equipe" class="oculto"></section>
+    <section id="tela-ajustes" class="oculto"></section>
   </main>
 </div>
 <div id="toast" class="oculto" role="status"></div>
@@ -1480,8 +1493,8 @@ function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[camp
 
 function desenhar() {
   if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); }
-  ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Clientes', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe' }[estado.tela];
+  ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe', 'ajustes'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
+  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Clientes', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
   aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard' || estado.tela === 'clientes';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
@@ -1491,6 +1504,7 @@ function desenhar() {
   aplicarAcessos();
   aplicarEquipe();
   if (estado.tela === 'equipe') { $('subtitulo').textContent = siteAtual()?.nome || ''; return telaEquipe(); }
+  if (estado.tela === 'ajustes') { $('subtitulo').textContent = siteAtual()?.nome || ''; return telaAjustes(); }
   if (estado.tela === 'acessos') { $('subtitulo').textContent = 'O que cada cliente pode usar no Radar'; return telaAcessos(); }
   const trava = telaTrancada(estado.tela);
   if (trava) { $('tela-' + estado.tela).innerHTML = blocoTrancado(trava); ligarTrancados($('tela-' + estado.tela)); return; }
@@ -5341,7 +5355,7 @@ const WHATS_JOTA = '5521969584264';
 function acessosDe(site) {
   const a = site?.acessos || {};
   const m = a.modulos || {}; const l = a.limites || {};
-  return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal',
+  return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal', ia_chave_propria: !!a.ia_chave_propria,
     modulos: { rastreio: m.rastreio !== false, automacao: m.automacao !== false, ia: m.ia !== false },
     limites: { numeros: Number(l.numeros ?? 1), atendentes: Number(l.atendentes ?? 3), ia_conversas: Number(l.ia_conversas ?? 300), scan_perguntas: Number(l.scan_perguntas ?? 200) } };
 }
@@ -5527,9 +5541,10 @@ function editarAcessos(site) {
         <div class="ac-grade">
           <div class="ac-card"><h3>Módulos</h3><p>Desligado: o cliente vê com cadeado e “Liberar”.</p>
             <div class="ac-tog"><span><b>Plataforma</b><small>Sempre inclusa: conversas, funil, tarefas, resultados</small></span><label class="chave"><input type="checkbox" checked disabled><span class="trilho" aria-hidden="true"></span><span class="oculto">Plataforma</span></label></div>
-            ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}</div>
+            ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}
+            <div class="ac-tog"><span><b>IA com chave própria</b><small>Pra gestor: ele cola a chave da Anthropic dele em Configurações. Atendente IA e Scan sem limite e sem custo de IA pra você.</small></span><label class="chave"><input type="checkbox" data-propria ${a.ia_chave_propria ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">IA com chave própria</span></label></div></div>
           <div class="ac-card"><h3>Limites</h3><p>O cliente não passa disso. Pedido a mais chega pra você.</p>
-            ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100], ['scan_perguntas', 'Perguntas pro Scan por mês', 0, 50]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}</span>
+            ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100], ['scan_perguntas', 'Perguntas pro Scan por mês', 0, 50]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}${(k === 'ia_conversas' || k === 'scan_perguntas') && a.ia_chave_propria ? '<small>Sem limite: chave própria</small>' : ''}</span>
               <span class="ac-ctl"><button type="button" data-menos="${k}" data-passo="${passo}" data-min="${min}" aria-label="Menos ${n}">−</button><input type="number" data-lim="${k}" min="${min}" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-mais="${k}" data-passo="${passo}" aria-label="Mais ${n}">+</button></span></div>`).join('')}
           </div>
         </div>
@@ -5539,6 +5554,7 @@ function editarAcessos(site) {
     dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
     dlg.querySelectorAll('[data-atalho]').forEach((b) => b.addEventListener('click', () => { const at = ATALHOS_PLANO.find(([k]) => k === b.dataset.atalho); a.plano = at[0]; a.modulos = { ...at[2] }; desenhar(); }));
     dlg.querySelectorAll('[data-ciclo]').forEach((b) => b.addEventListener('click', () => { a.ciclo = b.dataset.ciclo; desenhar(); }));
+    dlg.querySelector('[data-propria]')?.addEventListener('change', (ev) => { a.ia_chave_propria = ev.target.checked; desenhar(); });
     dlg.querySelectorAll('[data-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.mod] = i.checked; a.plano = 'personalizado'; desenhar(); }));
     dlg.querySelectorAll('[data-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lim] = Math.max(Number(i.min) || 0, Math.round(Number(i.value) || 0)); desenhar(); }));
     dlg.querySelectorAll('[data-menos]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.menos; a.limites[k] = Math.max(Number(b.dataset.min), a.limites[k] - Number(b.dataset.passo)); desenhar(); }));
@@ -5592,7 +5608,7 @@ const cuidaDaEquipe = () => ['admin', 'cliente', 'gerente'].includes(papelDe(est
 const telasDe = (p) => (Array.isArray(p?.telas) && p.telas.length ? p.telas : TELAS_PADRAO[papelDe(p)] || TELAS_PADRAO.atendente);
 function podeVer(tela) {
   if (!ehEquipe()) return true;
-  if (tela === 'config' || tela === 'acessos') return false;
+  if (tela === 'config' || tela === 'acessos' || tela === 'ajustes') return false;
   if (tela === 'equipe') return cuidaDaEquipe();
   return telasDe(estado.perfil).includes(tela);
 }
@@ -5604,6 +5620,7 @@ function numerosDoSite(site) {
 const nomeNumero = (site, id) => numerosDoSite(site).find((n) => n.id === id)?.nome || 'Número';
 // esconde do menu o que a pessoa da equipe não vê
 function aplicarEquipe() {
+  const mA = $('menu-ajustes'); if (mA) mA.classList.toggle('oculto', !(papelDe(estado.perfil) === 'cliente' && acessosDe(siteAtual()).ia_chave_propria));
   document.querySelectorAll('nav .menu button[data-tela]').forEach((b) => { if (ehEquipe()) b.classList.toggle('sem-acesso', !podeVer(b.dataset.tela)); else b.classList.remove('sem-acesso'); });
   document.querySelectorAll('nav .menu .grupo').forEach((g) => {
     let n = g.nextElementSibling, algum = false;
@@ -5865,6 +5882,56 @@ function recadosScan() {
     texto: 'Responderam, pararam de falar e ninguém chamou de novo. Uma mensagem curta costuma trazer parte delas de volta.', bt: 'Ver quem', acao: () => abrirScan('Quem está sem follow-up?') });
   return r;
 }
+
+// ---------- Configurações do dono: chave própria da IA (plano de gestor) ----------
+async function chamarScanFn(corpo) {
+  const { data: { session } } = await sb.auth.getSession();
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/radar-scan`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session?.access_token}`, apikey: SUPABASE_KEY }, body: JSON.stringify({ site_id: estado.site, ...corpo }) });
+    return await r.json().catch(() => ({ erro: 'Resposta inválida.' }));
+  } catch (_) { return { erro: 'Sem conexão. Tente de novo.' }; }
+}
+async function telaAjustes() {
+  const el = $('tela-ajustes');
+  el.innerHTML = '<div class="card vazio">Carregando…</div>';
+  const { data: st, error } = await sb.rpc('ia_chave_status', { p_site: estado.site });
+  if (error) { el.innerHTML = `<div class="card">Não consegui carregar: ${esc(error.message)}</div>`; return; }
+  if (!st?.propria) { el.innerHTML = `<div class="card chave-ia"><h2 style="margin:0">IA do Radar</h2><p class="ajuda" style="margin:0">A Atendente IA e o Scan do seu plano já usam a IA do Radar. Não precisa configurar nada.</p></div>`; return; }
+  const info = st.info || {};
+  const quando = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  el.innerHTML = `<section class="card chave-ia">
+    <div><h2 style="margin:0">Chave da IA</h2><p class="ajuda" style="margin:6px 0 0">Seu plano usa a sua própria chave da Anthropic. A Atendente IA 24h e o Scan usam ela, sem limite de conversas ou perguntas. O custo da IA vem direto na sua conta da Anthropic.</p></div>
+    ${st.tem ? `<div class="estado ${info.ok === false ? 'ruim' : 'ok'}">${icone(info.ok === false ? 'raio' : 'ok_circ', 18)}<span>${info.ok === false
+      ? `<b>A chave parou de funcionar.</b> ${esc(info.erro || '')}`
+      : `<b>Chave funcionando</b> · termina em <span class="mono">…${esc(info.final || '')}</span>${info.testada_em ? ` · testada em ${quando(info.testada_em)}` : ''}`}</span></div>` : `<div class="estado ruim">${icone('raio', 18)}<span><b>Nenhuma chave ainda.</b> Enquanto não tiver chave, a Atendente IA e o Scan ficam parados.</span></div>`}
+    <form id="f-chave" style="display:flex; flex-direction:column; gap:10px">
+      <label for="ch-ia">${st.tem ? 'Trocar a chave' : 'Cole a sua chave'}</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap"><input id="ch-ia" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." style="flex:1 1 320px; font-family:'Geist Mono', monospace">
+        <button class="btn" type="submit" id="ch-salvar">${icone('ok_circ', 16)} Testar e salvar</button></div>
+      <p class="ajuda" id="ch-status" role="status" style="margin:0">A chave fica guardada protegida. Depois de salva, ninguém consegue ver ela inteira, nem você.</p>
+    </form>
+    <details><summary style="cursor:pointer; color:var(--verde-claro); font-size:14px">Como pegar a chave na Anthropic</summary>
+      <ol style="margin-top:10px"><li>Entre em console.anthropic.com e crie a conta (ou faça login).</li><li>Em Billing, coloque um cartão e alguns créditos.</li><li>Em API Keys, clique em Create Key, dê o nome “Radar” e copie a chave (começa com sk-ant-).</li><li>Cole aqui e toque em Testar e salvar.</li></ol></details>
+    ${st.tem ? `<div><button class="btn-sec perigo" type="button" id="ch-apagar">${icone('lixo', 14)} Apagar a chave</button></div>` : ''}
+  </section>`;
+  $('f-chave').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const chave = $('ch-ia').value.trim(); const stx = $('ch-status');
+    if (!chave) { stx.textContent = 'Cole a chave primeiro.'; return; }
+    $('ch-salvar').disabled = true; stx.style.color = 'var(--tx2)'; stx.textContent = 'Testando a chave na Anthropic…';
+    const r = await chamarScanFn({ acao: 'salvar_chave', chave });
+    $('ch-salvar').disabled = false;
+    if (!r.ok) { stx.style.color = 'var(--alerta)'; stx.textContent = r.erro || 'Não deu certo.'; return; }
+    $('ch-ia').value = ''; toast('Chave salva e funcionando'); telaAjustes();
+  });
+  $('ch-apagar')?.addEventListener('click', async () => {
+    if (!(await confirmar('Apagar a chave da IA?', 'A Atendente IA e o Scan param até você colar uma chave nova.', 'Apagar chave'))) return;
+    const r = await chamarScanFn({ acao: 'apagar_chave' });
+    if (!r.ok) return toast(r.erro || 'Não apagou.');
+    toast('Chave apagada'); telaAjustes();
+  });
+}
+
 function irPara(tela) { estado.tela = tela; marcarMenu(); desenhar(); window.scrollTo(0, 0); }
 
 function montarScan() {
@@ -5875,6 +5942,7 @@ function montarScan() {
     <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Scan, assistente do Radar" aria-expanded="false">${scanRosto('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button>`;
   document.body.appendChild(box);
   $('scan-bt').addEventListener('click', () => (scanEst.aberto ? fecharScan() : abrirScan()));
+  const nav = $('menu-scan'); if (nav) { nav.querySelector('.scan-nav-av').innerHTML = scanRosto('feliz'); nav.addEventListener('click', () => (scanEst.aberto ? fecharScan() : abrirScan())); }
 }
 function atualizarScan() {
   montarScan();
@@ -5917,7 +5985,7 @@ function desenharChat() {
     </div>
     <form class="scan-campo" id="scan-form"><textarea rows="1" placeholder="Pergunte pro Scan…" aria-label="Pergunta pro Scan" maxlength="600" ${scanEst.enviando ? 'disabled' : ''}></textarea>
       <button class="btn" type="submit" aria-label="Enviar" ${scanEst.enviando ? 'disabled' : ''}>${icone('enviar', 16)}</button></form>
-    <p class="scan-uso">${usadas} de ${lim} perguntas este mês</p>`;
+    <p class="scan-uso">${scanEst.propria ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
   const lista = $('scan-msgs'); lista.scrollTop = lista.scrollHeight;
   $('scan-fechar').addEventListener('click', fecharScan);
   ch.querySelectorAll('[data-sug]').forEach((b) => b.addEventListener('click', () => perguntarScan(b.dataset.sug)));
@@ -5938,8 +6006,10 @@ async function perguntarScan(texto) {
   } catch (_) { r = { erro: 'Sem conexão. Tente de novo.' }; }
   scanEst.enviando = false;
   if (r.usadas != null) scanEst.usadas = r.usadas;
+  if (r.propria != null) scanEst.propria = r.propria;
   scanEst.msgs.push(r.ok ? { de: 'scan', texto: r.texto, rosto: r.rosto, plano: r.plano }
-    : { de: 'scan', texto: r.erro || 'Não consegui responder agora.', rosto: 'surpreso', plano: r.limite ? { nome: 'mais perguntas pro Scan', texto: 'Acabaram as perguntas do mês no seu plano.' } : null });
+    : { de: 'scan', texto: r.erro || 'Não consegui responder agora.', rosto: 'surpreso', plano: r.limite ? { nome: 'mais perguntas pro Scan', texto: 'Acabaram as perguntas do mês no seu plano.' } : null,
+        acoes: r.sem_chave && acessosDe(siteAtual()).ia_chave_propria && papelDe(estado.perfil) === 'cliente' ? [{ rot: 'Abrir Configurações', fazer: () => { fecharScan(); irPara('ajustes'); } }] : null });
   desenharChat();
 }
 
