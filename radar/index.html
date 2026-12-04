@@ -789,9 +789,9 @@
   .ed-area path.liga { fill: none; stroke: var(--verde-claro); stroke-width: 2.2; opacity: .85; }
   .ed-area path.liga.temp { stroke-dasharray: 6 5; opacity: 1; }
   .ed-paleta { position: absolute; left: 12px; top: 12px; z-index: 4; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 14px;
-    background: var(--solido); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.25); max-height: calc(100% - 24px); overflow-y: auto; }
+    background: var(--solido); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.25); max-height: calc(100% - 76px); overflow-y: auto; }
   .ep-grupo { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--tx3); padding: 6px 6px 2px; }
-  .ed-paleta button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--tx); font: inherit; font-size: 13px; cursor: pointer; text-align: left; white-space: nowrap; }
+  .ed-paleta button { display: flex; align-items: center; gap: 8px; min-height: 31px; padding: 0 10px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--tx); font: inherit; font-size: 13px; cursor: pointer; text-align: left; white-space: nowrap; }
   .ed-paleta button:hover, .ed-paleta button:focus-visible { background: var(--verde-bg); border-color: var(--verde-bd); color: var(--verde-claro); }
   .ed-zoom { position: absolute; left: 12px; bottom: 12px; z-index: 4; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: var(--solido); border: 1px solid var(--line); font-size: 12px; color: var(--tx2); }
   .ed-zoom button { width: 32px; height: 32px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 0; background: transparent; color: var(--tx); cursor: pointer; }
@@ -836,7 +836,87 @@
   .lista-ed { display: flex; flex-direction: column; gap: 8px; }
   .lib { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--solido-2); border: 1px solid var(--line); }
   .lib button { flex: 1; min-height: 36px; padding: 0 6px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--tx2); cursor: pointer; font: inherit; font-size: 12.5px; }
+  /* ---- planos e acessos ---- */
+  nav { position: relative; }
+  .eu-topo { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--card-solido); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 2px 0 8px; color: var(--tx); cursor: pointer; font: inherit; text-align: left; }
+  .eu-topo:hover, .eu-topo[aria-expanded="true"] { border-color: var(--verde-bd); }
+  .eu-topo-av { width: 32px; height: 32px; border-radius: 50%; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; font-weight: 800; flex: none; overflow: hidden; }
+  .eu-topo-av.grande { width: 56px; height: 56px; }
+  .eu-topo-txt { min-width: 0; flex: 1; } .eu-topo-txt b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eu-topo-txt small { display: block; font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eu-topo-seta { color: var(--tx3); display: inline-flex; }
+  .menu-eu { position: absolute; z-index: 60; left: 14px; right: 14px; top: 132px; background: var(--card-solido); border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .menu-eu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--tx); font: inherit; font-size: 14px; padding: 10px; border-radius: 9px; cursor: pointer; text-align: left; }
+  .menu-eu button:hover, .menu-eu button:focus-visible { background: var(--solido-2); outline: none; }
+  .menu-eu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+  #app.menu-mini nav .eu-topo { justify-content: center; padding: 6px 0; } #app.menu-mini nav .eu-topo-txt, #app.menu-mini nav .eu-topo-seta { display: none; }
+  #app.menu-mini .menu-eu { left: 10px; right: auto; width: 220px; }
+  nav .menu button.trancado-menu .mt, nav .menu button.trancado-menu .mi { opacity: .6; }
+  .tranca { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--tx3); }
+  #app.menu-mini nav .tranca .selo-liberar { display: none; } #app.menu-mini nav .tranca { position: absolute; top: 2px; right: 2px; }
+  .selo-liberar { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--verde-claro); background: var(--verde-bg); border: 1px solid var(--verde-bd); border-radius: 99px; padding: 2px 7px 2px 5px; white-space: nowrap; }
+  .card.trancado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 48px 24px; }
+  .card.trancado h2 { margin: 0; font-size: 20px; } .card.trancado p { margin: 0; color: var(--tx2); max-width: 460px; }
+  .trancado-ic { width: 56px; height: 56px; border-radius: 16px; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; }
+  .area-trancada { position: relative; } .area-trancada > *:not(.cobre-trancado) { filter: blur(2px); opacity: .45; pointer-events: none; user-select: none; }
+  .cobre-trancado { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--tx); z-index: 2; padding: 20px; }
+  .pl-cab { padding: 20px 22px 6px; display: flex; gap: 12px; align-items: flex-start; }
+  .pl-cab h2 { margin: 0; font-size: 19px; } .pl-cab p { margin: 4px 0 0; color: var(--tx2); font-size: 13.5px; }
+  .pl-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; flex: none; }
+  .pl-corpo { padding: 10px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .pl-lista { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+  .pl-mod { display: flex; align-items: center; gap: 10px; padding: 10px; font-size: 14px; }
+  .pl-mod small { display: block; color: var(--tx3); font-size: 12px; } .pl-mod.off { color: var(--tx3); }
+  .pl-ok, .pl-no { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .pl-ok { background: var(--verde); color: #04130C; } .pl-no { background: var(--solido-2); color: var(--tx3); }
+  .pl-fim { margin-left: auto; border: 0; background: none; padding: 0; cursor: pointer; }
+  .pl-lim { display: flex; flex-direction: column; gap: 6px; } .pl-lim-l { display: flex; justify-content: space-between; font-size: 14px; } .pl-lim-l b { font-variant-numeric: tabular-nums; }
+  .pl-barra { height: 8px; border-radius: 99px; background: var(--solido-2); overflow: hidden; } .pl-barra i { display: block; height: 100%; background: var(--verde); border-radius: 99px; } .pl-barra.cheia i { background: #F59E0B; }
+  .pl-bts { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; } .pl-bts a.btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .ac-lista { display: flex; flex-direction: column; gap: 10px; }
+  .ac-linha { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-solido); }
+  .ac-linha.cab { background: none; border: 0; padding: 0 16px; font-size: 12px; color: var(--tx3); text-transform: uppercase; letter-spacing: .06em; }
+  .ac-linha b { font-size: 14.5px; display: block; } .ac-linha small { color: var(--tx3); font-size: 12px; }
+  .ac-mods { display: flex; gap: 8px; flex-wrap: wrap; } .ac-mi { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tx2); } .ac-mi.off { color: var(--tx3); opacity: .7; }
+  .ac-num { font-variant-numeric: tabular-nums; }
+  .ac-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ac-seg button { border: 1px solid var(--line); background: none; color: var(--tx2); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .ac-seg button[aria-pressed="true"] { border-color: var(--verde); background: var(--verde-bg); color: var(--verde-claro); font-weight: 700; }
+  .ac-seg button:disabled { cursor: default; }
+  .ac-grade { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+  .ac-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card-solido); }
+  .ac-card > h3 { margin: 0; padding: 14px 14px 4px; font-size: 14px; } .ac-card > p { margin: 0; padding: 0 14px 6px; font-size: 12.5px; color: var(--tx3); }
+  .ac-tog, .ac-step { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+  .ac-tog + .ac-tog, .ac-step + .ac-step { border-top: 1px solid var(--line); }
+  .ac-tog b, .ac-step b { font-size: 14px; display: block; } .ac-tog small, .ac-step small { color: var(--tx3); font-size: 12px; display: block; }
+  .ac-ctl { display: flex; align-items: center; gap: 6px; } .ac-ctl button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--solido-2); color: var(--tx); font-size: 18px; cursor: pointer; }
+  .ac-ctl input { width: 70px; text-align: center; font-weight: 800; }
+  @media (max-width: 860px) { .ac-grade { grid-template-columns: 1fr; } .ac-linha { grid-template-columns: 1fr 1fr; } .ac-linha.cab { display: none; } }
   .lib button[aria-pressed="true"] { background: var(--verde); color: #04130C; font-weight: 700; }
+  .tr-slider { display: flex; flex-direction: column; gap: 4px; }
+  .tr-txt { margin: 0; font-size: 13px; color: var(--tx2); }
+  .tr-txt b { color: var(--tx); }
+  .tr-linha { position: relative; height: 34px; margin: 0 46px 0 16px; cursor: pointer; touch-action: none; outline: none; }
+  .tr-linha:focus-visible .tr-bola { box-shadow: 0 0 0 4px var(--verde-bg); }
+  .tr-trilho, .tr-cheio { position: absolute; left: 0; top: 15px; height: 4px; border-radius: 2px; }
+  .tr-trilho { right: 0; background: var(--campo-bd); }
+  .tr-cheio { background: var(--verde); }
+  .tr-ponto { position: absolute; top: 11px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--card-solido); border: 2px solid var(--campo-bd); }
+  .tr-ponto.on { background: var(--verde); border-color: var(--verde); }
+  .tr-bola { position: absolute; top: 5px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--card-solido); border: 3px solid var(--verde); transition: left .12s; }
+  .tr-rotulos { position: relative; height: 30px; margin: 0 46px 0 16px; }
+  .tr-rotulos button { position: absolute; transform: translateX(-50%); border: 0; background: none; padding: 2px 3px; font: inherit; font-size: 11.5px; color: var(--tx3); cursor: pointer; white-space: nowrap; }
+  .tr-rotulos button.sel { color: var(--tx); font-weight: 700; }
+  .tr-custom { align-items: center; gap: 8px; font-size: 13px; color: var(--tx2); flex-wrap: nowrap; }
+  .tr-custom select, .ed-painel .linha select { width: auto; flex: 0 0 auto; }
+  .ed-painel .linha .sel { flex: 0 0 140px; width: 140px; }
+  .chips-intencao { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips-intencao button { border: 1px dashed var(--campo-bd); background: none; color: var(--tx2); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .chips-intencao button:hover { border-color: var(--verde-bd); color: var(--tx); }
+  .secao-ed { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .secao-ed > b { font-size: 13px; }
+  .no.inicio .no-corpo b { color: var(--verde-claro); }
+  .rota-ia { font-size: 11.5px; color: var(--tx3); }
   .origens { display: flex; flex-direction: column; gap: 6px; }
   .origens.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
   .origens label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tx); text-transform: none; letter-spacing: 0; margin: 0; }
@@ -891,6 +971,8 @@
 <div id="app" class="oculto">
   <nav aria-label="Menu principal">
     <div class="logo"><div class="logo-nome"><div class="logo-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg></div><span>Radar</span></div><button type="button" class="nav-recolher" id="bt-menu" aria-label="Recolher menu" title="Recolher menu" aria-expanded="true"><span data-ic="voltar"></span></button></div>
+    <button type="button" class="eu-topo" id="bt-eu" aria-haspopup="menu" aria-expanded="false"><span class="eu-topo-av" id="eu-topo-av" aria-hidden="true"></span><span class="eu-topo-txt"><b id="eu-topo-nome"></b><small id="eu-topo-plano"></small></span><span class="eu-topo-seta" data-ic="seta_baixo"></span></button>
+    <div class="menu-eu oculto" id="menu-eu" role="menu"></div>
     <div class="menu">
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
@@ -906,10 +988,10 @@
     </div>
     <div id="saldo-creditos" class="creditos oculto" title="Créditos pra enviar mensagens pelo Radar"></div>
     <div class="rodape">
-      <div class="eu"><button type="button" class="eu-av" id="quem-av" title="Trocar minha foto" aria-label="Trocar minha foto">?</button><input type="file" id="quem-arq" class="oculto" accept="image/jpeg,image/png,image/webp"><span class="eu-txt"><b id="quem-nome"></b><span id="quem"></span></span></div>
+      <div class="eu oculto"><button type="button" class="eu-av" id="quem-av" title="Trocar minha foto" aria-label="Trocar minha foto">?</button><input type="file" id="quem-arq" class="oculto" accept="image/jpeg,image/png,image/webp"><span class="eu-txt"><b id="quem-nome"></b><span id="quem"></span></span></div>
       <div class="rodape-bts">
         <button class="btn-sec bt-tema" id="bt-tema" type="button"><span class="bola" aria-hidden="true"></span><span id="bt-tema-txt">Tema claro</span></button>
-        <button class="btn-sec bt-sair" id="bt-sair" type="button" aria-label="Sair"></button>
+        <button class="btn-sec bt-sair oculto" id="bt-sair" type="button" aria-label="Sair"></button>
       </div>
     </div>
   </nav>
@@ -947,6 +1029,7 @@
     <section id="tela-links" class="oculto"></section>
     <section id="tela-modelos" class="oculto"></section>
     <section id="tela-config" class="oculto"></section>
+    <section id="tela-acessos" class="oculto"></section>
   </main>
 </div>
 <div id="toast" class="oculto" role="status"></div>
@@ -1102,7 +1185,7 @@ async function iniciar() {
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
 
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   const sel = $('sel-site');
   sel.innerHTML = (sites || []).map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
@@ -1307,21 +1390,25 @@ function comFiltro(lista) {
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
 function desenhar() {
-  ['dashboard', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações' }[estado.tela];
+  ['dashboard', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
+  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes' }[estado.tela];
   aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
   document.querySelectorAll('[data-per]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.per === $('sel-periodo').value)));
   $('periodo-datas').classList.toggle('oculto', !comPeriodo || $('sel-periodo').value !== 'custom');
   atualizarBadges();
+  aplicarAcessos();
+  if (estado.tela === 'acessos') { $('subtitulo').textContent = 'O que cada cliente pode usar no Radar'; return telaAcessos(); }
+  const trava = telaTrancada(estado.tela);
+  if (trava) { $('tela-' + estado.tela).innerHTML = blocoTrancado(trava); ligarTrancados($('tela-' + estado.tela)); return; }
   if (estado.tela === 'dashboard') telaDashboard();
   if (estado.tela === 'rotina') telaRotina();
   if (estado.tela === 'conversas') telaConversas();
   if (estado.tela === 'crm') telaCRM();
   if (estado.tela === 'ia') telaIA();
   if (estado.tela === 'links') telaLinks();
-  if (estado.tela === 'modelos') telaModelos();
+  if (estado.tela === 'modelos') Promise.resolve(telaModelos()).then(travarAutomacoes);
   if (estado.tela === 'config') telaConfig();
 }
 
@@ -1925,8 +2012,10 @@ async function abrirConversa(id, semMarcar) {
 
   const gC = grupoDe(c); const tbC = toqueBase(c);
   const esperaC = esperando(c) ? `<span class="ci-espera${(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em)) >= 3600000 ? ' forte' : ''}"><small>esperando há</small><b>${duracaoCurta(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em))}</b></span>` : '';
-  const iaTopo = c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 11)} IA passou pra você</span>`
-    : c.ia_estado === 'atendendo' ? `<button class="btn-sec" type="button" id="bt-assumir" title="A IA para de responder e a conversa fica com você">${icone('m_ia', 13)} Assumir conversa</button>` : '';
+  const cam = (c.ia_rota?.caminho || []).map((x) => x.nome).filter(Boolean);
+  const rotaIA = cam.length > 1 ? `<span class="tag-ia contorno" title="${esc(c.ia_rota?.motivo || '')}">${icone('setas', 10)} ${esc(cam.slice(-3).join(' → '))}</span>` : '';
+  const iaTopo = (c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 11)} IA passou pra você</span>`
+    : c.ia_estado === 'atendendo' ? `<button class="btn-sec" type="button" id="bt-assumir" title="A IA para de responder e a conversa fica com você">${icone('m_ia', 13)} Assumir conversa</button>` : '') + rotaIA;
   $('chat').innerHTML = `<div class="chat-topo">
       <button class="btn-sec bt-voltar-conv" type="button" id="bt-recolher-conv" aria-label="Recolher a conversa" title="Recolher a conversa">${icone('voltar', 16)}</button>
       <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
@@ -3191,7 +3280,7 @@ async function conectarWhatsapp(siteId) {
     if (!r.ok) { st.textContent = r.erro || 'Erro ao conectar.'; st.style.color = 'var(--alerta)'; return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   })(); }, {
@@ -3853,7 +3942,7 @@ async function salvarCliente() {
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
   if (!r.ok) { $('cf-status').textContent = r.erro || 'Erro ao salvar.'; $('cf-status').style.color = 'var(--alerta)'; return false; }
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   estado.site = r.id; $('sel-site').value = r.id; estado.novoCliente = false;
@@ -4018,6 +4107,10 @@ Object.assign(IC, {
   engrenagem: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
   copiar: SV('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
   centro: SV('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  setas: SV('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'),
+  retomar: SV('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.5 1.5"/>'),
+  modelo_meta: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+  raio: SV('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
 });
 const ORIGENS_IA = [['anuncio_meta', 'Anúncio da Meta (Instagram e Facebook)'], ['link', 'Links rastreáveis (bio do Instagram e outros)'], ['site', 'Site'], ['google', 'Google'], ['organico', 'Chamou direto no WhatsApp']];
 const NOME_ORIGEM_IA = Object.fromEntries(ORIGENS_IA.map(([k, t]) => [k, t.split(' (')[0]]));
@@ -4030,7 +4123,18 @@ const LIB_AJUDA = {
 const CAMPOS_IA = [['nome', 'Nome'], ['servico', 'Serviço ou produto'], ['dia_horario', 'Dia e horário'], ['bairro', 'Bairro ou cidade'], ['email', 'E-mail'], ['orcamento', 'Quanto quer gastar'], ['forma_pagamento', 'Forma de pagamento'], ['quantidade', 'Quantidade']];
 const nomeCampoIA = (k) => (CAMPOS_IA.find(([c]) => c === k) || [k, String(k || '').replace(/_/g, ' ')])[1];
 const PASSAR_OPCOES = [['agendar', 'Quer agendar'], ['comprar', 'Quer comprar ou pagar'], ['orcamento', 'Pede orçamento personalizado'], ['humano', 'Pede pra falar com uma pessoa'], ['reclamacao', 'Reclama ou está irritada'], ['midia', 'Manda áudio ou foto']];
-const TEMPOS_IA = [[7, 'Na hora (uns 7 segundos)'], [15, '15 segundos'], [30, '30 segundos'], [60, '1 minuto'], [120, '2 minutos'], [300, '5 minutos'], [600, '10 minutos'], [1800, '30 minutos']];
+const TEMPOS_IA = [[10, '10 s', '10 segundos'], [30, '30 s', '30 segundos'], [60, '1 min', '1 minuto'], [120, '2 min', '2 minutos']];
+const GATILHOS = [
+  ['novo', 'Chegou contato novo', 'Começa quando alguém chama pelas origens marcadas no agente.'],
+  ['outra_trilha', 'Vindo de outra trilha', 'Só começa quando outra trilha manda a pessoa pra cá (bloco “Mandar pra outra trilha”).'],
+  ['parado', 'Parado há X dias', 'A pessoa não manda mensagem há X dias. Dá pra filtrar por uma etapa do funil.'],
+  ['etapa', 'X dias depois de entrar numa etapa', 'Ex.: 30 dias depois de ir pra “Agendou”, sem mandar mensagem.'],
+  ['visita', 'X dias desde a última ida', 'Conta da última visita marcada como “veio”.'],
+  ['faltou', 'Faltou no horário', 'Começa quando a visita é marcada como “faltou”.'],
+  ['passou', 'Passou pro atendente e não fechou', 'A IA passou a conversa e, em X dias, não teve visita nem mudança de etapa.'],
+];
+const GAT_TEMPO = ['parado', 'etapa', 'visita', 'passou'];
+const INTENCOES = ['quer agendar ou comprar', 'tem interesse mas não agora', 'achou caro', 'tem uma dúvida', 'não tem interesse ou pediu pra parar'];
 const DIAS_SEM = [[0, 'Dom'], [1, 'Seg'], [2, 'Ter'], [3, 'Qua'], [4, 'Qui'], [5, 'Sex'], [6, 'Sáb']];
 const TIPOS_NO = {
   inicio: { nome: 'Início', ic: 'play' },
@@ -4042,7 +4146,10 @@ const TIPOS_NO = {
   esperar: { nome: 'Esperar', ic: 'relogio', grupo: 'Lógica', dica: 'Espera um tempo antes de seguir.' },
   etapa: { nome: 'Mover no funil', ic: 'degrau', grupo: 'Ações', dica: 'Muda a etapa e avisa a Meta.' },
   tarefa: { nome: 'Criar tarefa', ic: 'check', grupo: 'Ações', dica: 'Cria uma tarefa pra equipe.' },
+  followup: { nome: 'Follow-up com IA', curto: 'Follow-up', ic: 'retomar', grupo: 'Conversa', dica: 'A IA retoma a conversa (dentro das 24h).' },
+  modelo: { nome: 'Modelo da Meta', curto: 'Modelo', ic: 'modelo_meta', grupo: 'Conversa', dica: 'Modelo aprovado, pra falar depois das 24h.' },
   pausar_seq: { nome: 'Pausar sequências', ic: 'pausa', grupo: 'Ações', dica: 'Para as mensagens automáticas.' },
+  trocar: { nome: 'Mandar pra outra trilha', curto: 'Outra trilha', ic: 'setas', grupo: 'Ações', dica: 'A pessoa sai desta trilha e entra em outra.' },
   passar: { nome: 'Passar pro atendente', ic: 'pessoa', grupo: 'Ações', dica: 'Chama a equipe e a IA para.' },
   fim: { nome: 'Encerrar', ic: 'bandeira', grupo: 'Ações', dica: 'Fim da trilha.' },
 };
@@ -4056,7 +4163,7 @@ const PROMPT_LOCAL = 'Endereço:\nHorário de funcionamento:\nComo chegar / esta
 const PROMPT_ONLINE = 'O que vendemos:\nPra quem é:\nPrazo de entrega / como recebe:\nFormas de pagamento e parcelamento:\nGarantia e trocas:\nPrincipais objeções e como responder:\nJeito de falar:\nO que nunca falar:';
 function montarModelo(m) {
   // m.passos: lista de blocos em ordem; posições automáticas em colunas
-  const nos = [{ id: 'inicio', tipo: 'inicio', x: 60, y: 240, para: m.passos[0]?.id || null }];
+  const nos = [{ id: 'inicio', tipo: 'inicio', x: 60, y: 240, para: m.passos[0]?.id || null, ...(m.gatilho ? { gatilho: m.gatilho } : {}) }];
   m.passos.forEach((p) => nos.push({ x: 0, y: 0, ...p }));
   const col = {}; const vis = new Set(['inicio']); const fila = [['inicio', 0]];
   while (fila.length) {
@@ -4066,10 +4173,60 @@ function montarModelo(m) {
     saidasDoNo(n).forEach((s) => { const a = paraDe(n, s.k); if (a && !vis.has(a)) { vis.add(a); fila.push([a, c + 1]); } });
   }
   nos.forEach((n) => { if (n.id !== 'inicio' && !vis.has(n.id)) { col[9] = (col[9] || 0) + 1; n.x = 60 + 4 * 300; n.y = 60 + col[9] * 230; } });
-  return { id: null, nome: m.nome, ativa: false, origens: ['anuncio_meta', 'link'], nos,
-    agente: { nome: '', liberdade: 'equilibrada', negocio: m.negocio, passar_quando: m.passar, tempo_resposta: 15, variar_tempo: true, prompt: m.prompt, horario: { inicio: '09:00', fim: '19:00', dias: [1, 2, 3, 4, 5, 6] } } };
+  // posições fixas do modelo (quando o desenho automático cruzaria as linhas)
+  nos.forEach((n) => { if (Array.isArray(n.pos)) { [n.x, n.y] = n.pos; delete n.pos; } });
+  return { id: null, nome: m.nome, ativa: false, origens: m.gatilho ? [] : ['anuncio_meta', 'link'], nos,
+    agente: { nome: '', liberdade: 'equilibrada', negocio: m.negocio, passar_quando: m.passar, tempo_resposta: 30, variar_tempo: true, prompt: m.prompt, horario: { inicio: '09:00', fim: '19:00', dias: [1, 2, 3, 4, 5, 6] },
+      ...(m.gatilho && m.gatilho.tipo !== 'outra_trilha' ? { repetir_dias: m.repetir || 15 } : {}) } };
 }
 const PASSAR_FIM = (id, motivo, texto) => ({ id, tipo: 'passar', titulo: motivo, texto });
+const SAIDA_PARAR = (para) => ({ quando: 'não tem interesse ou pediu pra parar', para });
+const RET = { negocio: 'local', passar: ['agendar', 'humano', 'reclamacao', 'midia'], prompt: PROMPT_LOCAL, grupo: 'Retomada e follow-up' };
+const MODELOS_RETOMADA = [
+  { ...RET, k: 'follow', nome: 'Follow-up de quem esfriou', desc: 'Recebe quem sumiu de outra trilha: a IA retoma, depois modelo e promoção. Se responder com interesse, volta pro atendimento onde parou.',
+    gatilho: { tipo: 'outra_trilha' },
+    passos: [
+      { pos: [360, 180], id: 'f1', tipo: 'followup', titulo: 'Retomada da IA', instrucoes: 'Lembre do que a pessoa queria (serviço, dia) e pergunte se ainda quer, sem pressionar. Uma mensagem curta.', minutos: 1440,
+        saidas: [SAIDA_PARAR('fim1')], respondeu: 'v1', para: 'm1' },
+      { pos: [700, 180], id: 'm1', tipo: 'modelo', titulo: 'Ainda tem horário', modelo: '', sugestao: 'Oi {{1}}! Ainda tenho horário essa semana. Quer que eu reserve um pra você?', minutos: 4320,
+        saidas: [SAIDA_PARAR('fim1')], respondeu: 'v1', para: 'm2' },
+      { pos: [1040, 180], id: 'm2', tipo: 'modelo', titulo: 'Promoção', modelo: '', sugestao: '{{1}}, essa semana o primeiro corte sai com 10% de desconto. Bora marcar?', minutos: 4320,
+        saidas: [SAIDA_PARAR('fim1')], respondeu: 'v1', para: 'fim2' },
+      { pos: [1380, 420], id: 'v1', tipo: 'trocar', titulo: 'Voltar pro atendimento', trilha_id: null, destino: 'onde_parou' },
+      { pos: [700, 520], id: 'fim1', tipo: 'fim', titulo: 'Sem interesse', texto: 'Tranquilo! Se precisar, é só chamar aqui 👊' },
+      { pos: [1380, 200], id: 'fim2', tipo: 'fim', titulo: 'Esfriou de vez', texto: '' } ] },
+  { ...RET, k: 'recompra', nome: 'Recompra (hora de voltar)', desc: 'X dias depois da última ida, manda “já tá na hora de voltar”. Se responder, a IA agenda e passa pra equipe.',
+    gatilho: { tipo: 'visita', dias: 30 }, repetir: 25,
+    passos: [
+      { pos: [360, 200], id: 'm1', tipo: 'modelo', titulo: 'Hora de voltar', modelo: '', sugestao: 'Fala {{1}}! Já faz um mês do seu último corte. Bora deixar o visual em dia essa semana?', minutos: 2880,
+        saidas: [SAIDA_PARAR('fim')], respondeu: 'ia1', para: null },
+      { pos: [720, 120], id: 'ia1', tipo: 'ia', titulo: 'Agendar o retorno', objetivo: 'A pessoa respondeu o lembrete de retorno. Confirmar o serviço, ver o melhor dia e horário e chamar a equipe pra agendar.', coletar: ['servico', 'dia_horario'], saidas: [] },
+      { pos: [720, 470], id: 'fim', tipo: 'fim', titulo: 'Não quer agora', texto: 'Beleza! Quando quiser, é só chamar 👊' } ] },
+  { ...RET, k: 'faltou', nome: 'Faltou no horário', desc: 'No mesmo dia da falta: “aconteceu alguma coisa? quer remarcar?”. A IA remarca e passa pra equipe.',
+    gatilho: { tipo: 'faltou' }, repetir: 7,
+    passos: [
+      { pos: [360, 200], id: 'm1', tipo: 'modelo', titulo: 'Sentimos sua falta', modelo: '', sugestao: 'Oi {{1}}, sentimos sua falta hoje! Aconteceu alguma coisa? Quer remarcar?', minutos: 1440, saidas: [], respondeu: 'ia1', para: null },
+      { pos: [720, 120], id: 'ia1', tipo: 'ia', titulo: 'Remarcar', objetivo: 'Acolher sem julgar, entender o que aconteceu e remarcar. Chame a equipe quando a pessoa escolher o novo dia e horário.', coletar: ['dia_horario'], saidas: [] } ] },
+  { ...RET, k: 'orcamento', nome: 'Orçamento sem resposta', desc: 'Parado X dias numa etapa (ex.: “Orçamento enviado”): retoma, tira dúvidas e contorna objeção.',
+    passar: ['agendar', 'comprar', 'humano', 'reclamacao', 'midia'], gatilho: { tipo: 'parado', dias: 2, etapa_id: null }, repetir: 10,
+    passos: [
+      { pos: [360, 200], id: 'm1', tipo: 'modelo', titulo: 'Viu o orçamento?', modelo: '', sugestao: 'Oi {{1}}! Conseguiu ver o orçamento que te mandamos? Ficou alguma dúvida?', minutos: 2880,
+        saidas: [{ quando: 'achou caro', para: 'ia1' }, SAIDA_PARAR('fim')], respondeu: 'ia1', para: null },
+      { pos: [720, 120], id: 'ia1', tipo: 'ia', titulo: 'Tirar dúvidas e objeções', objetivo: 'Tirar dúvidas do orçamento e contornar objeções (preço, prazo, confiança). Quando a pessoa quiser fechar, chame a equipe.', liberdade: 'livre', max_respostas: 6, saidas: [] },
+      { pos: [720, 470], id: 'fim', tipo: 'fim', titulo: 'Não quer', texto: 'Tudo bem! Se mudar de ideia, estamos aqui.' } ] },
+  { ...RET, k: 'passou', nome: 'Passou e não fechou', desc: 'A IA passou pro atendente e, em X dias, ninguém fechou: retoma e devolve pra equipe com o resumo.',
+    gatilho: { tipo: 'passou', dias: 2 }, repetir: 15,
+    passos: [
+      { pos: [360, 200], id: 'm1', tipo: 'modelo', titulo: 'Conseguiu resolver?', modelo: '', sugestao: 'Oi {{1}}! Passando pra saber se deu tudo certo. Ainda quer marcar seu horário?', minutos: 2880, saidas: [SAIDA_PARAR('fim')], respondeu: 'ia1', para: null },
+      { pos: [720, 120], id: 'ia1', tipo: 'ia', titulo: 'Entender o que faltou', objetivo: 'Entender o que faltou pra fechar e chamar a equipe com um resumo claro.', coletar: ['servico', 'dia_horario'], saidas: [] },
+      { pos: [720, 470], id: 'fim', tipo: 'fim', titulo: 'Não quer', texto: 'Beleza, qualquer coisa é só chamar!' } ] },
+  { ...RET, k: 'reativacao', nome: 'Reativação de base antiga', desc: 'Cliente sumido há 60 ou 90 dias: oferta de volta. Se responder, a IA agenda.',
+    gatilho: { tipo: 'visita', dias: 90 }, repetir: 60,
+    passos: [
+      { pos: [360, 200], id: 'm1', tipo: 'modelo', titulo: 'Oferta de volta', modelo: '', sugestao: '{{1}}, faz tempo que você não aparece! Separei uma condição especial pra sua volta. Quer saber?', minutos: 4320, saidas: [SAIDA_PARAR('fim')], respondeu: 'ia1', para: null },
+      { pos: [720, 120], id: 'ia1', tipo: 'ia', titulo: 'Apresentar a oferta', objetivo: 'Explicar a condição de volta (veja as instruções), tirar dúvidas e chamar a equipe pra agendar.', coletar: ['servico', 'dia_horario'], liberdade: 'livre', saidas: [] },
+      { pos: [720, 470], id: 'fim', tipo: 'fim', titulo: 'Não quer', texto: 'Tranquilo! A porta tá sempre aberta 👊' } ] },
+];
 const MODELOS_TRILHA = [
   { k: 'zero', nome: 'Começar do zero', desc: 'Só o bloco de início. Você monta tudo do seu jeito.', grupo: 'Em branco' },
   { k: 'local', nome: 'Negócio local (qualquer)', desc: 'Recebe, tira dúvidas, descobre o que a pessoa quer e passa pra equipe agendar.', grupo: 'Negócio local',
@@ -4122,6 +4279,7 @@ const MODELOS_TRILHA = [
       { id: 'q1', tipo: 'pergunta', titulo: 'Situação atual', texto: 'Oi! 👋 Antes de tudo: hoje qual é o seu maior desafio nesse assunto?', campo: 'desafio', para: 'ia1' },
       { id: 'ia1', tipo: 'ia', titulo: 'Fechar a venda', objetivo: 'Mostrar como o curso resolve o desafio que a pessoa contou, responder objeções e mandar o link de pagamento.', link: '', liberdade: 'livre', max_respostas: 10, limite_para: 'p1', saidas: [] },
       PASSAR_FIM('p1', 'Precisa de ajuda pra fechar', 'Vou chamar alguém do time pra te ajudar pessoalmente 😉') ] },
+  ...MODELOS_RETOMADA,
 ];
 function arrumarPosicoes(ed) {
   // deixa espaço pra paleta de blocos à esquerda e pro topo
@@ -4133,19 +4291,21 @@ function arrumarPosicoes(ed) {
 function trilhaDoModelo(k) {
   const m = MODELOS_TRILHA.find((x) => x.k === k);
   if (!m || k === 'zero') return { id: null, nome: 'Nova trilha', ativa: false, origens: ['anuncio_meta', 'link'], nos: [{ id: 'inicio', tipo: 'inicio', x: 60, y: 240, para: null }],
-    agente: { nome: '', liberdade: 'equilibrada', negocio: 'local', tempo_resposta: 15, variar_tempo: true, prompt: '', horario: { inicio: '09:00', fim: '19:00', dias: [1, 2, 3, 4, 5, 6] } } };
+    agente: { nome: '', liberdade: 'equilibrada', negocio: 'local', tempo_resposta: 30, variar_tempo: true, prompt: '', horario: { inicio: '09:00', fim: '19:00', dias: [1, 2, 3, 4, 5, 6] } } };
   return montarModelo(JSON.parse(JSON.stringify(m)));
 }
 
 // ---------- saídas de cada bloco ----------
-const CHAVES_DIRETAS = ['para', 'sim', 'nao', 'respondeu', 'limite_para'];
+const CHAVES_DIRETAS = ['para', 'sim', 'nao', 'respondeu', 'limite_para', 'sumiu'];
 function saidasDoNo(n) {
+  const sumiu = Number(n.sumiu_min) > 0 ? [{ k: 'sumiu', rot: `Não respondeu em ${minTxt(n.sumiu_min)}` }] : [];
   switch (n.tipo) {
     case 'inicio': return [{ k: 'para', rot: 'Começa aqui' }];
-    case 'mensagem': return (n.botoes || []).length ? n.botoes.map((b, i) => ({ k: 'b' + i, rot: b.rot || 'Opção ' + (i + 1) })) : [{ k: 'para', rot: 'Depois' }];
-    case 'pergunta': return [{ k: 'para', rot: 'Depois da resposta' }];
+    case 'mensagem': return (n.botoes || []).length ? [...n.botoes.map((b, i) => ({ k: 'b' + i, rot: b.rot || 'Opção ' + (i + 1) })), ...sumiu] : [{ k: 'para', rot: 'Depois' }];
+    case 'pergunta': return [{ k: 'para', rot: 'Depois da resposta' }, ...sumiu];
     case 'midia': return [{ k: 'para', rot: 'Depois' }];
-    case 'ia': return [...(n.saidas || []).map((s, i) => ({ k: 's' + i, rot: s.quando || 'Condição ' + (i + 1) })), ...(Number(n.max_respostas) > 0 ? [{ k: 'limite_para', rot: `Passou de ${n.max_respostas} respostas` }] : [])];
+    case 'ia': return [...(n.saidas || []).map((s, i) => ({ k: 's' + i, rot: s.quando || 'Condição ' + (i + 1) })), ...(Number(n.max_respostas) > 0 ? [{ k: 'limite_para', rot: `Passou de ${n.max_respostas} respostas` }] : []), ...sumiu];
+    case 'modelo': case 'followup': return [...(n.saidas || []).map((s, i) => ({ k: 's' + i, rot: s.quando || 'Intenção ' + (i + 1) })), { k: 'respondeu', rot: (n.saidas || []).length ? 'Respondeu (outra coisa)' : 'Respondeu' }, { k: 'para', rot: `Não respondeu em ${minTxt(n.minutos || 1440)}` }];
     case 'condicao': return [{ k: 'sim', rot: 'Sim' }, { k: 'nao', rot: 'Não' }];
     case 'esperar': return [{ k: 'para', rot: 'Passou o tempo' }, { k: 'respondeu', rot: 'Respondeu antes' }];
     case 'etapa': case 'tarefa': case 'pausar_seq': return [{ k: 'para', rot: 'Depois' }];
@@ -4163,6 +4323,54 @@ function descRegra(g) {
   return 'Está no horário de atendimento?';
 }
 const minTxt = (m) => { m = Number(m) || 60; return m % 1440 === 0 ? `${m / 1440} dia${m > 1440 ? 's' : ''}` : m % 60 === 0 ? `${m / 60} h` : `${m} min`; };
+const gatilhoDe = (ed) => ed.nos.find((n) => n.tipo === 'inicio')?.gatilho || { tipo: 'novo' };
+function descGatilho(g, ed) {
+  g = g || { tipo: 'novo' }; const d = Number(g.dias) || 0; const et = (estado.etapas || []).find((e) => e.id === Number(g.etapa_id))?.nome;
+  if (g.tipo === 'outra_trilha') return 'Quando outra trilha mandar a pessoa pra cá';
+  if (g.tipo === 'parado') return `Sem mensagem há ${d} ${d === 1 ? 'dia' : 'dias'}${et ? ` · na etapa “${et}”` : ''}`;
+  if (g.tipo === 'etapa') return `${d} ${d === 1 ? 'dia' : 'dias'} depois de entrar em “${et || 'escolha a etapa'}”`;
+  if (g.tipo === 'visita') return `${d} ${d === 1 ? 'dia' : 'dias'} desde a última ida`;
+  if (g.tipo === 'faltou') return 'Faltou no horário';
+  if (g.tipo === 'passou') return `Passou pro atendente e não fechou em ${d} ${d === 1 ? 'dia' : 'dias'}`;
+  return 'Chegou mensagem de: ' + ((ed?.origens || []).map((o) => NOME_ORIGEM_IA[o] || o).join(', ') || 'nenhuma origem marcada');
+}
+// ---------- linha do tempo de resposta (arrasta a bolinha) ----------
+const tempoNome = (x) => { x = Number(x) || 10; return x < 60 ? `${x} segundos` : x % 60 === 0 ? `${x / 60} ${x === 60 ? 'minuto' : 'minutos'}` : `${Math.floor(x / 60)} min e ${x % 60} s`; };
+function sliderTempo(pref, valor) {
+  const v = Math.max(10, Number(valor) || 10); const n = TEMPOS_IA.length;
+  let i = TEMPOS_IA.findIndex(([x]) => x === v); const custom = i < 0; if (custom) i = n;
+  const pct = (k) => (k / n) * 100; const emMin = v >= 60 && v % 60 === 0;
+  return `<div class="tr-slider" data-slider="${pref}" data-valor="${v}" data-i="${i}">
+    <p class="tr-txt">Responde em até <b>${esc(tempoNome(v))}</b></p>
+    <div class="tr-linha" tabindex="0" role="slider" aria-label="Tempo de resposta" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i}" aria-valuetext="${esc(custom ? 'Personalizado, ' + tempoNome(v) : tempoNome(v))}">
+      <div class="tr-trilho"></div><div class="tr-cheio" style="width:${pct(i)}%"></div>
+      ${Array.from({ length: n + 1 }, (_, k) => `<span class="tr-ponto${k <= i ? ' on' : ''}" style="left:${pct(k)}%"></span>`).join('')}
+      <span class="tr-bola" style="left:${pct(i)}%"></span></div>
+    <div class="tr-rotulos">${TEMPOS_IA.map(([, r], k) => `<button type="button" data-k="${k}" class="${k === i ? 'sel' : ''}" style="left:${pct(k)}%">${r}</button>`).join('')}<button type="button" data-k="${n}" class="${custom ? 'sel' : ''}" style="left:100%">Personalizado</button></div>
+    ${custom ? `<div class="linha tr-custom"><span>Em até</span><input type="number" min="1" max="1200" step="1" data-tr-num value="${emMin ? v / 60 : v}" style="width:84px" aria-label="Tempo"><select data-tr-un aria-label="Unidade"><option value="1" ${emMin ? '' : 'selected'}>segundos</option><option value="60" ${emMin ? 'selected' : ''}>minutos</option></select></div>
+      <p class="ajuda tr-erro oculto" style="color:var(--alerta); margin:0">Escolha entre 10 segundos e 20 minutos.</p>` : ''}
+  </div>`;
+}
+function ligarSlider(el, aoMudar) {
+  el.querySelectorAll('[data-slider]').forEach((box) => {
+    const n = TEMPOS_IA.length; const linha = box.querySelector('.tr-linha'); const atual = Number(box.dataset.i);
+    const valorDe = (k) => (k < n ? TEMPOS_IA[k][0] : (TEMPOS_IA.some(([x]) => x === Number(box.dataset.valor)) ? 300 : Number(box.dataset.valor)));
+    const escolher = (k) => { k = Math.max(0, Math.min(n, k)); if (k === atual && k < n) return; aoMudar(box.dataset.slider, valorDe(k)); };
+    const mostrar = (k) => { const p = (k / n) * 100; box.querySelector('.tr-bola').style.left = p + '%'; box.querySelector('.tr-cheio').style.width = p + '%'; box.querySelectorAll('.tr-ponto').forEach((x, j) => x.classList.toggle('on', j <= k)); };
+    const kDe = (ev) => { const r = linha.getBoundingClientRect(); return Math.round(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) * n); };
+    let k0 = null;
+    linha.addEventListener('pointerdown', (ev) => { ev.preventDefault(); linha.setPointerCapture?.(ev.pointerId); k0 = kDe(ev); mostrar(k0);
+      const mover = (e) => { k0 = kDe(e); mostrar(k0); };
+      const soltar = () => { linha.removeEventListener('pointermove', mover); linha.removeEventListener('pointerup', soltar); linha.removeEventListener('pointercancel', soltar); escolher(k0); };
+      linha.addEventListener('pointermove', mover); linha.addEventListener('pointerup', soltar); linha.addEventListener('pointercancel', soltar); });
+    linha.addEventListener('keydown', (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') { ev.preventDefault(); escolher(atual + 1); } if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') { ev.preventDefault(); escolher(atual - 1); } });
+    box.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => escolher(Number(b.dataset.k))));
+    const num = box.querySelector('[data-tr-num]'); const un = box.querySelector('[data-tr-un]');
+    const custom = () => { const seg = Math.round((Number(num.value) || 0) * Number(un.value)); const ok = seg >= 10 && seg <= 1200; box.querySelector('.tr-erro').classList.toggle('oculto', ok); if (ok) aoMudar(box.dataset.slider, seg); };
+    num?.addEventListener('change', custom); un?.addEventListener('change', custom);
+    num?.addEventListener('input', () => box.querySelector('.tr-erro').classList.add('oculto'));
+  });
+}
 
 // ---------- lista de trilhas ----------
 async function telaIA() {
@@ -4204,7 +4412,7 @@ async function telaIA() {
           return `<article class="trilha-card ${t.ativa ? 'ativa' : ''}">
             <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px"><h3>${esc(t.nome)}</h3>
               <label class="chave" title="${t.ativa ? 'Desativar' : 'Ativar'} trilha"><input type="checkbox" data-tr-ativa="${t.id}" ${t.ativa ? 'checked' : ''} aria-label="Trilha ativa"><span class="trilho" aria-hidden="true"></span></label></div>
-            <div class="chips">${(t.origens || []).map((o) => `<span class="chip">${esc(NOME_ORIGEM_IA[o] || o)}</span>`).join('') || '<span class="chip">Nenhuma origem</span>'}</div>
+            <div class="chips">${(gatilhoDe(t).tipo || 'novo') === 'novo' ? ((t.origens || []).map((o) => `<span class="chip">${esc(NOME_ORIGEM_IA[o] || o)}</span>`).join('') || '<span class="chip">Nenhuma origem</span>') + (t.agente?.sempre_primeiro ? `<span class="chip">${icone('raio', 11)} IA sempre primeiro</span>` : '') : `<span class="chip">${icone('relogio', 11)} ${esc(descGatilho(gatilhoDe(t), t))}</span>`}</div>
             <div style="font-size:13px; color:var(--tx2)">${nEt} ${nEt === 1 ? 'bloco' : 'blocos'} · Liberdade: ${esc(lib)} · ${nConv} ${nConv === 1 ? 'conversa' : 'conversas'}</div>
             <div class="acoes"><button class="btn-sec" type="button" data-tr-ed="${t.id}">Editar trilha</button><button class="btn-sec bt-ic" type="button" data-tr-dup="${t.id}" title="Duplicar trilha" aria-label="Duplicar trilha">${icone('copiar', 16)}</button><button class="btn-sec bt-ic" type="button" data-tr-apagar="${t.id}" title="Apagar trilha" aria-label="Apagar trilha">${icone('lixo', 16)}</button></div>
           </article>`;
@@ -4245,7 +4453,7 @@ async function telaIA() {
 function abrirModelos() {
   let dlg = $('modal-modelos');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'modal modal-modelos'; dlg.id = 'modal-modelos'; dlg.setAttribute('aria-labelledby', 'mm-titulo'); document.body.appendChild(dlg); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); }
-  const grupos = ['Em branco', 'Negócio local', 'Venda online'];
+  const grupos = ['Em branco', 'Negócio local', 'Venda online', 'Retomada e follow-up'];
   dlg.innerHTML = `<div class="ml-topo"><div style="flex:1"><h2 id="mm-titulo" style="margin:0; font-size:18px">Criar trilha</h2><span style="font-size:13px; color:var(--tx2)">Comece de um modelo pronto e mude o que quiser, ou monte do zero.</span></div><button class="btn-sec bt-ic" type="button" id="mm-fechar" aria-label="Fechar">✕</button></div>
     <div class="modelos">${grupos.map((g) => `<div class="modelos-grupo"><span class="cv-rot">${g}</span><div class="modelos-lista">${MODELOS_TRILHA.filter((m) => m.grupo === g).map((m) => `<button type="button" class="modelo-card${m.k === 'zero' ? ' zero' : ''}" data-modelo="${m.k}"><b>${esc(m.nome)}</b><span>${esc(m.desc)}</span></button>`).join('')}</div></div>`).join('')}</div>`;
   $('mm-fechar').addEventListener('click', () => dlg.close());
@@ -4262,7 +4470,11 @@ function noHTML(n, ed) {
   const T = TIPOS_NO[n.tipo] || TIPOS_NO.mensagem;
   const titulo = n.tipo === 'inicio' ? 'Início' : (n.titulo || T.nome);
   let corpo = '';
-  if (n.tipo === 'inicio') corpo = 'Chegou mensagem de: ' + ((ed.origens || []).map((o) => NOME_ORIGEM_IA[o] || o).join(', ') || 'nenhuma origem marcada');
+  if (n.tipo === 'inicio') corpo = descGatilho(n.gatilho, ed);
+  else if (n.tipo === 'followup') corpo = n.instrucoes || n.objetivo || 'A IA retoma a conversa de onde parou';
+  else if (n.tipo === 'modelo') corpo = n.modelo ? `Manda o modelo “${n.modelo}”` : 'Escolha o modelo aprovado';
+  else if (n.tipo === 'trocar') { const t = (estado.trilhas || []).find((x) => x.id === Number(n.trilha_id)); const alvoNo = n.destino === 'bloco' ? (t?.nos || []).find((x) => x.id === n.no_id) : null;
+    corpo = t ? `Vai pra “${t.nome}” · ${n.destino === 'bloco' ? 'no bloco “' + (alvoNo?.titulo || TIPOS_NO[alvoNo?.tipo]?.nome || '?') + '”' : n.destino === 'inicio' ? 'do começo' : 'onde parou'}` : 'Escolha a trilha de destino'; }
   else if (n.tipo === 'ia') corpo = n.objetivo || 'Defina o objetivo desta etapa';
   else if (n.tipo === 'pergunta') corpo = (n.texto || 'Escreva a pergunta') + (n.campo ? ` · guarda em “${nomeCampoIA(n.campo)}”` : '');
   else if (n.tipo === 'condicao') corpo = descRegra(n.regra);
@@ -4303,19 +4515,34 @@ function opcoesDestino(ed, atualId, valor) {
 }
 const selDestino = (ed, n, k, rot) => `<div><label>${rot}</label><select data-dest="${k}">${opcoesDestino(ed, n.id, paraDe(n, k))}</select></div>`;
 
+const unidadeDe = (m) => (m % 1440 === 0 ? 1440 : m % 60 === 0 ? 60 : 1);
+const campoTempo = (id, m, rot) => { m = Number(m) || 60; const u = unidadeDe(m); return `<div><label for="${id}-num">${rot}</label><div class="linha"><input id="${id}-num" type="number" min="1" value="${m / u}" style="width:84px"><select id="${id}-un" aria-label="Unidade"><option value="1" ${u === 1 ? 'selected' : ''}>minutos</option><option value="60" ${u === 60 ? 'selected' : ''}>horas</option><option value="1440" ${u === 1440 ? 'selected' : ''}>dias</option></select></div></div>`; };
+const blocoSumiu = (ed, n) => `<div class="secao-ed"><label class="linha-chk"><input type="checkbox" id="no-sumiu-on" ${Number(n.sumiu_min) > 0 ? 'checked' : ''}> Fazer algo se a pessoa não responder</label>
+  ${Number(n.sumiu_min) > 0 ? `${campoTempo('no-sumiu', n.sumiu_min, 'Se não responder em')}${selDestino(ed, n, 'sumiu', 'Vai para')}<p class="ajuda" style="margin:0">Ex.: ligue num bloco “Mandar pra outra trilha” pra levar a pessoa pro follow-up.</p>` : ''}</div>`;
+const listaSaidas = (ed, n, rot, ajuda, ph) => { const ss = n.saidas || []; return `<div><label>${rot}</label><div class="lista-ed">${ss.map((x, i) => `<div class="saida-ed"><div class="linha"><input type="text" data-sd-q="${i}" value="${esc(x.quando || '')}" placeholder="${ph}" aria-label="Situação ${i + 1}"><button class="btn-sec bt-ic" type="button" data-sd-rm="${i}" aria-label="Tirar saída">${icone('fechar_x', 14)}</button></div><select data-sd-para="${i}" aria-label="Vai para">${opcoesDestino(ed, n.id, x.para)}</select></div>`).join('')}
+    <div class="chips-intencao">${INTENCOES.filter((t) => !ss.some((x) => x.quando === t)).map((t) => `<button type="button" data-intencao="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
+    <button class="btn-sec" type="button" id="sd-add">+ Escrever outra</button></div><p class="ajuda">${ajuda}</p></div>`; };
+function modelosAprovados() {
+  if (!estado.modelosCache || estado.modelosCache.site !== estado.site) {
+    if (!modelosAprovados._carregando) { modelosAprovados._carregando = true; chamarWhats({ acao: 'listar_modelos', site_id: estado.site }).then((r) => { estado.modelosCache = { site: estado.site, lista: r.ok ? r.modelos : [], erro: r.ok ? null : r.erro }; modelosAprovados._carregando = false; if (telaIA._ed) desenharEditor(); }); }
+    return null;
+  }
+  return (estado.modelosCache.lista || []).filter((m) => m.status === 'APPROVED');
+}
+
 function painelAgente(ed) {
   const ag = ed.agente || {}; const lib = ag.liberdade || 'equilibrada'; const neg = ag.negocio || 'local';
   const pq = Array.isArray(ag.passar_quando) ? ag.passar_quando : neg === 'online' ? ['comprar', 'humano', 'reclamacao', 'midia'] : ['agendar', 'humano', 'reclamacao', 'midia'];
   const h = ag.horario || { inicio: '09:00', fim: '19:00', dias: [1, 2, 3, 4, 5, 6] };
   const nServ = (estado.servicosIA || []).length;
-  const tempo = Number(ag.tempo_resposta || 7);
+  const tempo = Number(ag.tempo_resposta || 10); const g = gatilhoDe(ed);
   return `<div class="ep-topo"><h3>${icone('m_ia', 16)} Agente IA</h3><button class="btn-sec bt-ic" type="button" data-fechar-painel aria-label="Fechar">${icone('fechar_x', 14)}</button></div>
     <div><label for="ag-nome">Nome do atendente</label><input id="ag-nome" type="text" value="${esc(ag.nome || '')}" placeholder="Ex.: Léo, da Barbearia Avante"></div>
     <div><label>Tipo de negócio</label><div class="lib" role="group" aria-label="Tipo de negócio">${[['local', 'Negócio local'], ['online', 'Venda online']].map(([k, t]) => `<button type="button" data-neg="${k}" aria-pressed="${neg === k}">${t}</button>`).join('')}</div>
       <p class="ajuda">${neg === 'online' ? 'A venda acontece pelo WhatsApp: a IA leva até a compra.' : 'A pessoa vai até o local: a IA leva até o agendamento ou a visita.'}</p></div>
     <div><label>Liberdade da IA</label><div class="lib" role="group" aria-label="Liberdade da IA">${LIBS.map(([k, t]) => `<button type="button" data-lib="${k}" aria-pressed="${lib === k}">${t}</button>`).join('')}</div><p class="ajuda">${LIB_AJUDA[lib]}</p></div>
-    <div><label for="ag-tempo">Tempo pra responder</label><select id="ag-tempo">${TEMPOS_IA.map(([s, t]) => `<option value="${s}" ${tempo === s ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      <label class="linha-chk"><input type="checkbox" id="ag-variar" ${ag.variar_tempo ? 'checked' : ''}> Variar um pouco, pra parecer uma pessoa</label>
+    <div><label>Tempo pra responder</label>${sliderTempo('ag', tempo)}
+      <label class="linha-chk"><input type="checkbox" id="ag-variar" ${ag.variar_tempo ? 'checked' : ''}> Variar um pouco o tempo, pra parecer uma pessoa</label>
       <p class="ajuda">Quanto a IA espera depois da última mensagem da pessoa. Se ela mandar outra nesse tempo, a IA espera de novo e responde tudo junto.</p></div>
     <div><label>Passar pro atendente quando a pessoa…</label><div class="origens">${PASSAR_OPCOES.map(([k, t]) => `<label><input type="checkbox" data-passar="${k}" ${pq.includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>
     <div><label for="ag-prompt">Instruções e informações do negócio</label><textarea id="ag-prompt" rows="10" placeholder="${esc(neg === 'online' ? PROMPT_ONLINE : PROMPT_LOCAL)}">${esc(ag.prompt || '')}</textarea>
@@ -4326,8 +4553,18 @@ function painelAgente(ed) {
     <div><label>Mídias que a IA pode mandar sozinha</label>
       ${(estado.biblioteca || []).filter((m) => m.ia_pode).map((m) => `<div class="chip" style="display:block; margin-bottom:6px">${esc(descMidia(m))}${m.quando ? `<br><small style="color:var(--tx3)">${esc(m.quando)}</small>` : ''}</div>`).join('') || '<p class="ajuda" style="margin:0">Nenhuma ainda. Na biblioteca, marque “A Atendente IA pode mandar sozinha” e diga quando mandar.</p>'}
       <button class="btn-sec" type="button" data-abrir-bib style="margin-top:6px">${icone('biblioteca', 14)} Abrir a biblioteca</button></div>
-    <div><label>Quem a IA atende nesta trilha</label><div class="origens">${ORIGENS_IA.map(([k, t]) => `<label><input type="checkbox" data-origem="${k}" ${(ed.origens || []).includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div>
-      <p class="ajuda">Só conversas novas. Quem já falava com a equipe continua com a equipe.</p></div>`;
+    ${g.tipo === 'novo' ? `<div><label>Quem a IA atende nesta trilha</label><div class="origens">${ORIGENS_IA.map(([k, t]) => `<label><input type="checkbox" data-origem="${k}" ${(ed.origens || []).includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+      <p class="ajuda">${ag.sempre_primeiro ? 'Conversas novas e quem volta depois do tempo escolhido abaixo.' : 'Só conversas novas. Quem já falava com a equipe continua com a equipe.'}</p></div>
+    <div class="secao-ed"><label class="chave"><input type="checkbox" id="ag-sempre" ${ag.sempre_primeiro ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span><b>IA sempre primeiro</b></span></label>
+      <p class="ajuda" style="margin:0">A IA é sempre a primeira a responder. Mensagem da equipe ou resposta automática do celular não tiram a IA da conversa: ela só para quando passar pro atendente, encerrar ou alguém clicar em “Assumir conversa”.</p>
+      ${ag.sempre_primeiro ? `<div><label for="ag-voltar">Atender de novo quem volta depois de</label><div class="linha"><input id="ag-voltar" type="number" min="0" max="365" value="${Number(ag.voltar_dias ?? 7)}" style="width:90px"><span class="ajuda" style="margin:0">dias sem conversa</span></div></div>` : ''}</div>`
+      : `<div><label>Quem entra nesta trilha</label><p class="ajuda" style="margin:0">${esc(descGatilho(g, ed))}. Mude no bloco <b>Início</b>.</p></div>`}
+    <div class="secao-ed"><b>Regras entre trilhas</b>
+      <div><label for="ag-prio">Prioridade</label><select id="ag-prio">${[[0, 'Normal'], [1, 'Alta'], [2, 'Muito alta']].map(([v, t]) => `<option value="${v}" ${Number(ag.prioridade || 0) === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <p class="ajuda">Se a mesma pessoa puder entrar em duas trilhas, entra na de prioridade maior. Uma pessoa fica em uma trilha por vez.</p></div>
+      <div><label for="ag-idas">Limite de idas e voltas entre trilhas</label><div class="linha"><input id="ag-idas" type="number" min="1" max="10" value="${Number(ag.max_idas ?? 3)}" style="width:90px"><span class="ajuda" style="margin:0">depois disso, passa pro atendente</span></div></div>
+      ${g.tipo === 'novo' || g.tipo === 'outra_trilha' ? '' : `<div><label for="ag-repetir">Não repetir esta trilha pra mesma pessoa por</label><div class="linha"><input id="ag-repetir" type="number" min="1" max="365" value="${Number(ag.repetir_dias ?? 15)}" style="width:90px"><span class="ajuda" style="margin:0">dias</span></div></div>`}
+    </div>`;
 }
 
 function painelBloco(ed, n) {
@@ -4335,15 +4572,23 @@ function painelBloco(ed, n) {
   const topo = `<div class="ep-topo"><h3>${icone(T.ic, 16)} ${T.nome}</h3><button class="btn-sec bt-ic" type="button" data-fechar-painel aria-label="Fechar">${icone('fechar_x', 14)}</button></div>`;
   const tit = n.tipo === 'inicio' ? '' : `<div><label for="no-titulo">${n.tipo === 'passar' ? 'Motivo (o atendente vê)' : 'Nome do bloco'}</label><input id="no-titulo" type="text" value="${esc(n.titulo || '')}"></div>`;
   let meio = '';
-  if (n.tipo === 'inicio') meio = `<p class="ajuda" style="margin:0">A trilha começa quando chega a primeira mensagem de alguém que veio pelas origens marcadas no agente.</p>${selDestino(ed, n, 'para', 'Primeiro bloco')}
-    <button class="btn-sec" type="button" data-abrir-agente>${icone('engrenagem', 14)} Configurar o agente</button>`;
+  if (n.tipo === 'inicio') {
+    const g = n.gatilho || { tipo: 'novo' }; const gt = GATILHOS.find(([k]) => k === g.tipo) || GATILHOS[0];
+    const porTempo = !['novo', 'outra_trilha'].includes(g.tipo);
+    meio = `<div><label for="gt-tipo">Quando a trilha começa</label><select id="gt-tipo">${GATILHOS.map(([k, t]) => `<option value="${k}" ${g.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select><p class="ajuda">${gt[2]}</p></div>
+      ${GAT_TEMPO.includes(g.tipo) ? `<div><label for="gt-dias">${g.tipo === 'parado' ? 'Sem mensagem há' : g.tipo === 'passou' ? 'Sem fechar em' : 'Depois de'}</label><div class="linha"><input id="gt-dias" type="number" min="1" max="365" value="${Number(g.dias) || 1}" style="width:90px"><span class="ajuda" style="margin:0">dias</span></div></div>` : ''}
+      ${g.tipo === 'parado' || g.tipo === 'etapa' ? `<div><label for="gt-etapa">${g.tipo === 'parado' ? 'Só quem está na etapa (opcional)' : 'Etapa do funil'}</label><select id="gt-etapa"><option value="">${g.tipo === 'parado' ? 'Qualquer etapa' : 'Escolha…'}</option>${(estado.etapas || []).map((e) => `<option value="${e.id}" ${Number(g.etapa_id) === e.id ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select></div>` : ''}
+      ${porTempo ? '<p class="ajuda" style="margin:0">Roda sozinha de 10 em 10 minutos, das 9h às 20h. Quem já está em outra trilha, pediu pra parar ou já tem horário marcado não entra. Como a pessoa pode estar há mais de 24h sem falar, comece com um bloco <b>Modelo da Meta</b>.</p>' : ''}
+      ${selDestino(ed, n, 'para', 'Primeiro bloco')}
+      <button class="btn-sec" type="button" data-abrir-agente>${icone('engrenagem', 14)} Configurar o agente</button>`;
+  }
   if (n.tipo === 'mensagem') {
     const bts = n.botoes || [];
     meio = `<div><label for="no-texto">Mensagem</label><textarea id="no-texto" rows="4">${esc(n.texto || '')}</textarea></div>
       <div><label>Opções pra tocar (até 10)</label><div class="lista-ed">${bts.map((b, i) => `<div class="saida-ed"><div class="linha"><input type="text" maxlength="24" data-bt-rot="${i}" value="${esc(b.rot || '')}" placeholder="Texto da opção" aria-label="Opção ${i + 1}"><button class="btn-sec bt-ic" type="button" data-bt-rm="${i}" aria-label="Tirar opção">${icone('fechar_x', 14)}</button></div><select data-bt-para="${i}" aria-label="Vai para">${opcoesDestino(ed, n.id, b.para)}</select></div>`).join('')}
         ${bts.length < 10 ? '<button class="btn-sec" type="button" id="bt-add">+ Opção</button>' : ''}</div>
         <p class="ajuda">Até 3 opções aparecem como botões; de 4 a 10 viram uma lista. Se a pessoa escrever outra coisa, a IA responde e convida a escolher.</p></div>
-      ${bts.length ? '' : selDestino(ed, n, 'para', 'Depois vai para')}`;
+      ${bts.length ? blocoSumiu(ed, n) : selDestino(ed, n, 'para', 'Depois vai para')}`;
   }
   if (n.tipo === 'pergunta') {
     const outro = n.campo && !CAMPOS_IA.some(([k]) => k === n.campo);
@@ -4351,7 +4596,7 @@ function painelBloco(ed, n) {
       <div><label for="no-campo">Guardar a resposta em</label><select id="no-campo"><option value="">Não guardar</option>${CAMPOS_IA.map(([k, t]) => `<option value="${k}" ${n.campo === k ? 'selected' : ''}>${t}</option>`).join('')}<option value="_outro" ${outro ? 'selected' : ''}>Outro…</option></select>
         ${outro ? `<input id="no-campo-outro" type="text" value="${esc(n.campo)}" placeholder="Nome do campo" style="margin-top:6px">` : ''}
         <p class="ajuda">Aparece no resumo pro atendente e a IA usa nas próximas respostas.</p></div>
-      ${selDestino(ed, n, 'para', 'Depois da resposta vai para')}`;
+      ${selDestino(ed, n, 'para', 'Depois da resposta vai para')}${blocoSumiu(ed, n)}`;
   }
   if (n.tipo === 'ia') {
     const ss = n.saidas || []; const col = n.coletar || [];
@@ -4366,9 +4611,9 @@ function painelBloco(ed, n) {
       <label class="linha-chk"><input type="checkbox" id="no-passar" ${n.passar_auto !== false ? 'checked' : ''}> Passar pro atendente quando a pessoa quiser agendar ou comprar</label>
       <div><label for="no-max">Limite de respostas nesta etapa</label><div class="linha"><input id="no-max" type="number" min="0" max="50" value="${Number(n.max_respostas) || 0}" style="width:90px"><span class="ajuda" style="margin:0">0 = sem limite</span></div>
         ${Number(n.max_respostas) > 0 ? selDestino(ed, n, 'limite_para', 'Ao passar do limite, vai para') + '<p class="ajuda">Sem destino, passa pro atendente.</p>' : ''}</div>
-      <div><label>Saídas (quando acontecer…)</label><div class="lista-ed">${ss.map((s, i) => `<div class="saida-ed"><div class="linha"><input type="text" data-sd-q="${i}" value="${esc(s.quando || '')}" placeholder="Ex.: a pessoa perguntou da assinatura" aria-label="Condição ${i + 1}"><button class="btn-sec bt-ic" type="button" data-sd-rm="${i}" aria-label="Tirar saída">${icone('fechar_x', 14)}</button></div><select data-sd-para="${i}" aria-label="Vai para">${opcoesDestino(ed, n.id, s.para)}</select></div>`).join('')}
-        <button class="btn-sec" type="button" id="sd-add">+ Saída</button></div>
-        <p class="ajuda">A IA escolhe a saída quando a condição acontecer na conversa.</p></div>`;
+      ${listaSaidas(ed, n, 'Saídas por intenção (quando a pessoa…)', 'A IA lê o que a pessoa disse e segue pela saída que você criou. Ela nunca inventa caminho: se nenhuma combinar, continua conversando nesta etapa.', 'Ex.: perguntou da assinatura')}
+      ${blocoSumiu(ed, n)}
+      <div class="secao-ed"><label class="linha-chk"><input type="checkbox" id="no-tempo-on" ${n.tempo_resposta ? 'checked' : ''}> Tempo de resposta próprio nesta etapa</label>${n.tempo_resposta ? sliderTempo('no', n.tempo_resposta) : '<p class="ajuda" style="margin:0">Usa o tempo do agente.</p>'}</div>`;
   }
   if (n.tipo === 'condicao') {
     const g = n.regra || { tipo: 'horario' };
@@ -4396,6 +4641,34 @@ function painelBloco(ed, n) {
       <p class="ajuda">${m?.tipo === 'audio' ? (m.voz ? 'Chega como áudio gravado (com o microfone).' : 'Chega como arquivo de áudio. Pra parecer gravado, suba o áudio do WhatsApp (.opus/.ogg).') : 'Áudio, vídeo, foto ou arquivo salvo na biblioteca.'}</p></div>
       ${m && m.tipo !== 'audio' ? `<div><label for="md-leg">Legenda (opcional)</label><textarea id="md-leg" rows="2" placeholder="${esc(m.legenda || '')}">${esc(n.legenda || '')}</textarea></div>` : ''}
       ${selDestino(ed, n, 'para', 'Depois vai para')}`;
+  }
+  if (n.tipo === 'followup') meio = `<div><label for="no-instr">Direções do follow-up</label><textarea id="no-instr" rows="4" placeholder="Ex.: lembre do horário que ela perguntou, sem pressionar. Se for o 2º follow-up, ofereça 10% no primeiro corte.">${esc(n.instrucoes || '')}</textarea>
+      <p class="ajuda">A IA escreve a retomada com base na conversa e nessas direções. Só funciona até 24h depois da última mensagem da pessoa; depois disso use o Modelo da Meta.</p></div>
+      <div><label for="no-lib">Liberdade nesta etapa</label><select id="no-lib"><option value="">Igual ao agente</option>${LIBS.map(([k, t]) => `<option value="${k}" ${n.liberdade === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      ${campoTempo('no-min', n.minutos || 1440, 'Esperar a resposta por')}
+      ${listaSaidas(ed, n, 'Se responder, saídas por intenção', 'A IA lê a resposta e escolhe uma das saídas. Se nenhuma combinar, segue por “Respondeu”.', 'Ex.: perguntou o preço')}
+      ${selDestino(ed, n, 'respondeu', 'Respondeu (outra coisa), vai para')}${selDestino(ed, n, 'para', 'Não respondeu, vai para')}`;
+  if (n.tipo === 'modelo') {
+    const ms = modelosAprovados(); const m = (ms || []).find((x) => x.nome === n.modelo);
+    meio = `<div><label for="mo-sel">Modelo aprovado</label>${ms === null ? '<p class="ajuda" style="margin:0">Carregando os modelos aprovados…</p>' : estado.modelosCache?.erro ? `<p class="ajuda" style="margin:0; color:var(--alerta)">${esc(estado.modelosCache.erro)}</p>`
+        : `<select id="mo-sel"><option value="">Escolha…</option>${ms.map((x) => `<option value="${esc(x.nome)}" ${x.nome === n.modelo ? 'selected' : ''}>${esc(x.nome)} · ${x.categoria === 'MARKETING' ? 'Marketing (10 créditos)' : 'Utilidade (1 crédito)'}</option>`).join('')}${n.modelo && !m ? `<option value="${esc(n.modelo)}" selected>${esc(n.modelo)} (não aprovado)</option>` : ''}</select>`}
+      ${m ? `<div class="previa" style="margin-top:8px">${esc(String(m.texto || '').replace(/\{\{1\}\}/g, 'João'))}</div>` : ''}
+      ${n.modelo && ms && !m ? '<p class="ajuda" style="color:var(--alerta)">Esse modelo não está aprovado nesse WhatsApp. Crie e aprove em Mensagens.</p>' : ''}
+      ${n.sugestao && !m ? `<div class="previa" style="margin-top:8px"><small style="color:var(--tx3)">Texto sugerido pra criar o modelo em Mensagens:</small><br>${esc(n.sugestao)}</div>` : ''}
+      <p class="ajuda">Pode sair a qualquer hora, mesmo depois das 24h. {{1}} vira o primeiro nome da pessoa. Cada envio usa créditos.</p></div>
+      ${campoTempo('no-min', n.minutos || 1440, 'Esperar a resposta por')}
+      ${listaSaidas(ed, n, 'Se responder, saídas por intenção', 'A IA lê a resposta e escolhe uma das saídas. Se nenhuma combinar, segue por “Respondeu”.', 'Ex.: quer outro horário')}
+      ${selDestino(ed, n, 'respondeu', 'Respondeu (outra coisa), vai para')}${selDestino(ed, n, 'para', 'Não respondeu, vai para')}`;
+  }
+  if (n.tipo === 'trocar') {
+    const outras = (estado.trilhas || []).filter((t) => t.id !== ed.id); const alvo = outras.find((t) => t.id === Number(n.trilha_id));
+    const dest = n.destino || 'onde_parou';
+    meio = `<div><label for="tc-trilha">Mandar pra trilha</label><select id="tc-trilha"><option value="">Escolha…</option>${outras.map((t) => `<option value="${t.id}" ${t.id === Number(n.trilha_id) ? 'selected' : ''}>${esc(t.nome)}${t.ativa ? '' : ' (desativada)'}</option>`).join('')}</select>
+      ${outras.length ? '' : '<p class="ajuda">Salve outra trilha primeiro (ex.: uma trilha de follow-up que começa “Vindo de outra trilha”).</p>'}</div>
+      <div><label for="tc-dest">Entrar em que ponto</label><select id="tc-dest">${[['onde_parou', 'Onde a pessoa parou nessa trilha'], ['bloco', 'Num bloco que eu escolho'], ['inicio', 'Do começo']].map(([k, t]) => `<option value="${k}" ${dest === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <p class="ajuda">${dest === 'onde_parou' ? 'Volta pro bloco em que a pessoa estava quando saiu dessa trilha (se ela nunca passou por lá, começa do início). A IA lembra do que já foi conversado e não repete áudio ou mensagem.' : dest === 'bloco' ? 'Ex.: direto pro “Dúvidas e convite”, pulando a apresentação.' : 'A trilha recomeça do primeiro bloco.'}</p></div>
+      ${dest === 'bloco' ? `<div><label for="tc-no">Bloco</label><select id="tc-no"><option value="">Escolha…</option>${(alvo?.nos || []).filter((x) => x.tipo !== 'inicio').map((x) => `<option value="${x.id}" ${x.id === n.no_id ? 'selected' : ''}>${esc(x.titulo || TIPOS_NO[x.tipo]?.nome || x.id)}</option>`).join('')}</select></div>` : ''}
+      <p class="ajuda" style="margin:0">A pessoa sai desta trilha (o que estava agendado aqui é cancelado) e entra na outra. Uma trilha por vez.</p>`;
   }
   if (n.tipo === 'pausar_seq') meio = `<p class="ajuda" style="margin:0">Essa pessoa para de receber as sequências automáticas (follow-up).</p>${selDestino(ed, n, 'para', 'Depois vai para')}`;
   if (n.tipo === 'passar') meio = `<div><label for="no-texto">Mensagem antes de passar (opcional)</label><textarea id="no-texto" rows="3">${esc(n.texto || '')}</textarea><p class="ajuda">Depois disso a IA para e a conversa aparece em “Passadas pela IA”, com uma tarefa URGENTE.</p></div>`;
@@ -4481,6 +4754,9 @@ function desenharEditor() {
     if (tipo === 'condicao') n.regra = { tipo: 'horario' };
     if (tipo === 'esperar') n.minutos = 60;
     if (tipo === 'passar') { n.titulo = 'Quer fechar'; n.texto = 'Já vou chamar a equipe pra te atender, só um minutinho 🙂'; }
+    if (tipo === 'followup') { n.instrucoes = ''; n.minutos = 1440; n.saidas = []; }
+    if (tipo === 'modelo') { n.modelo = ''; n.minutos = 2880; n.saidas = []; }
+    if (tipo === 'trocar') { n.destino = 'onde_parou'; n.trilha_id = null; }
     ed.nos.push(n); telaIA._sel = n.id; redesenhar();
   }));
 
@@ -4562,7 +4838,13 @@ function ligarPainelAgente(ed, el, mudou, redesenhar) {
   ed.agente = ed.agente || {}; const ag = ed.agente;
   $('ag-nome').addEventListener('input', (e) => { ag.nome = e.target.value; mudou(); });
   $('ag-prompt').addEventListener('input', (e) => { ag.prompt = e.target.value; mudou(); });
-  $('ag-tempo').addEventListener('change', (e) => { ag.tempo_resposta = Number(e.target.value); mudou(); });
+  ligarSlider(el, (_, v) => { ag.tempo_resposta = v; redesenhar(); });
+  const onA = (id, fn) => { const x = $(id); if (x) x.addEventListener('change', fn); };
+  onA('ag-sempre', (e) => { ag.sempre_primeiro = e.target.checked; if (ag.sempre_primeiro && ag.voltar_dias == null) ag.voltar_dias = 7; redesenhar(); });
+  onA('ag-voltar', (e) => { ag.voltar_dias = Math.max(0, Number(e.target.value) || 0); mudou(); });
+  onA('ag-prio', (e) => { ag.prioridade = Number(e.target.value) || 0; mudou(); });
+  onA('ag-idas', (e) => { ag.max_idas = Math.max(1, Number(e.target.value) || 3); mudou(); });
+  onA('ag-repetir', (e) => { ag.repetir_dias = Math.max(1, Number(e.target.value) || 15); mudou(); });
   $('ag-variar').addEventListener('change', (e) => { ag.variar_tempo = e.target.checked; mudou(); });
   el.querySelectorAll('[data-abrir-bib]').forEach((b) => b.addEventListener('click', () => abrirBiblioteca({ aoMudar: () => desenharEditor() })));
   el.querySelectorAll('[data-lib]').forEach((b) => b.addEventListener('click', () => { ag.liberdade = b.dataset.lib; redesenhar(); }));
@@ -4612,6 +4894,25 @@ function ligarPainelBloco(ed, n, el, mudou, redesenhar) {
   }));
   on('no-col-add', 'click', () => { const v = semAc($('no-col-novo').value).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); if (!v) return; n.coletar = [...new Set([...(n.coletar || []), v])]; redesenhar(); });
   el.querySelectorAll('[data-col-rm]').forEach((b) => b.addEventListener('click', () => { n.coletar = (n.coletar || []).filter((k) => k !== b.dataset.colRm); redesenhar(); }));
+  el.querySelectorAll('[data-intencao]').forEach((b) => b.addEventListener('click', () => { n.saidas = n.saidas || []; n.saidas.push({ quando: b.dataset.intencao, para: null }); redesenhar(); }));
+  // início: quando a trilha começa
+  on('gt-tipo', 'change', (e) => { const t = e.target.value; n.gatilho = { tipo: t, ...(GAT_TEMPO.includes(t) ? { dias: t === 'visita' ? 30 : t === 'parado' ? 2 : 3 } : {}) }; redesenhar(); });
+  on('gt-dias', 'change', (e) => { n.gatilho = { ...(n.gatilho || {}), dias: Math.max(1, Number(e.target.value) || 1) }; redesenhar(); });
+  on('gt-etapa', 'change', (e) => { n.gatilho = { ...(n.gatilho || {}), etapa_id: Number(e.target.value) || null }; redesenhar(); });
+  // não respondeu em X
+  on('no-sumiu-on', 'change', (e) => { n.sumiu_min = e.target.checked ? 120 : 0; if (!e.target.checked) n.sumiu = null; redesenhar(); });
+  const tSumiu = () => { n.sumiu_min = Math.max(1, Number($('no-sumiu-num').value) || 1) * Number($('no-sumiu-un').value); redesenhar(); };
+  on('no-sumiu-num', 'change', tSumiu); on('no-sumiu-un', 'change', tSumiu);
+  const tMin = () => { n.minutos = Math.max(1, Number($('no-min-num').value) || 1) * Number($('no-min-un').value); redesenhar(); };
+  on('no-min-num', 'change', tMin); on('no-min-un', 'change', tMin);
+  // tempo de resposta só desta etapa
+  on('no-tempo-on', 'change', (e) => { n.tempo_resposta = e.target.checked ? Number(ed.agente?.tempo_resposta) || 30 : undefined; redesenhar(); });
+  if (n.tempo_resposta) ligarSlider(el, (_, v) => { n.tempo_resposta = v; redesenhar(); });
+  // modelo da Meta e troca de trilha
+  on('mo-sel', 'change', (e) => { n.modelo = e.target.value || ''; if (n.modelo && (!n.titulo || n.titulo === TIPOS_NO.modelo.nome || n._tituloAuto)) { n.titulo = n.modelo.replace(/_/g, ' '); n._tituloAuto = true; } redesenhar(); });
+  on('tc-trilha', 'change', (e) => { n.trilha_id = Number(e.target.value) || null; n.no_id = null; const t = (estado.trilhas || []).find((x) => x.id === n.trilha_id); if (t && (!n.titulo || n.titulo === TIPOS_NO.trocar.nome || n._tituloAuto)) { n.titulo = 'Vai pra ' + t.nome; n._tituloAuto = true; } redesenhar(); });
+  on('tc-dest', 'change', (e) => { n.destino = e.target.value; if (n.destino !== 'bloco') n.no_id = null; redesenhar(); });
+  on('tc-no', 'change', (e) => { n.no_id = e.target.value || null; redesenhar(); });
   // condição
   on('cd-tipo', 'change', (e) => { n.regra = { tipo: e.target.value }; redesenhar(); });
   el.querySelectorAll('[data-cd-origem]').forEach((c) => c.addEventListener('change', () => { n.regra.valor = [...el.querySelectorAll('[data-cd-origem]')].filter((x) => x.checked).map((x) => x.dataset.cdOrigem).join(','); redesenhar(); }));
@@ -4639,7 +4940,7 @@ function problemasDaTrilha(ed) {
   const p = [];
   const ini = ed.nos.find((n) => n.tipo === 'inicio');
   if (!ini?.para) p.push('Ligue o Início no primeiro bloco.');
-  if (!(ed.origens || []).length) p.push('Marque pelo menos uma origem em “Agente IA → Quem a IA atende”.');
+  if ((ini?.gatilho?.tipo || 'novo') === 'novo' && !(ed.origens || []).length) p.push('Marque pelo menos uma origem em “Agente IA → Quem a IA atende”.');
   ed.nos.forEach((n) => {
     const nome = n.titulo || TIPOS_NO[n.tipo]?.nome;
     if ((n.tipo === 'mensagem' || n.tipo === 'pergunta') && !String(n.texto || '').trim()) p.push(`O bloco “${nome}” está sem texto.`);
@@ -4647,7 +4948,14 @@ function problemasDaTrilha(ed) {
     if (n.tipo === 'ia' && !String(n.objetivo || '').trim()) p.push(`O bloco “${nome}” está sem objetivo.`);
     if (n.tipo === 'etapa' && !n.etapa_id) p.push(`O bloco “${nome}” está sem etapa escolhida.`);
     if (n.tipo === 'midia' && !midiaPorId(n.midia_id)) p.push(`O bloco “${nome}” está sem mídia escolhida.`);
+    if (n.tipo === 'modelo' && !n.modelo) p.push(`O bloco “${nome}” está sem modelo escolhido.`);
+    if (n.tipo === 'trocar' && !n.trilha_id) p.push(`O bloco “${nome}” está sem trilha de destino.`);
+    if (n.tipo === 'trocar' && n.destino === 'bloco' && !n.no_id) p.push(`O bloco “${nome}” está sem o bloco de destino.`);
   });
+  const g = ini?.gatilho || { tipo: 'novo' };
+  if (g.tipo === 'etapa' && !g.etapa_id) p.push('No Início, escolha a etapa do funil.');
+  const prim = ed.nos.find((n) => n.id === ini?.para);
+  if (!['novo', 'outra_trilha'].includes(g.tipo) && prim && !['modelo', 'condicao', 'etapa', 'tarefa', 'pausar_seq', 'esperar'].includes(prim.tipo)) p.push('Trilhas que começam por tempo precisam começar com um Modelo da Meta (a pessoa pode estar há mais de 24h sem falar).');
   return p;
 }
 
@@ -4669,14 +4977,16 @@ async function abrirTesteTrilha() {
   const ed = telaIA._ed; if (!ed) return;
   let dlg = $('modal-teste');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'modal modal-teste'; dlg.id = 'modal-teste'; dlg.setAttribute('aria-labelledby', 'mt-titulo'); document.body.appendChild(dlg); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); }
-  const T = { conversa: [], ctx: { no: null, dados: {} }, estado: 'atendendo', fim: null, esperando: false };
+  const T = { conversa: [], ctx: { no: null, dados: {} }, estado: 'atendendo', fim: null, esperando: false, trilha: ed.id || 0, trilhaNome: ed.nome, rota: {} };
+  const porTempo = !['novo'].includes(gatilhoDe(ed).tipo);
   const desenhar = () => {
     const ult = T.conversa.length - 1;
     const dados = Object.entries(T.ctx.dados || {}).filter(([k, v]) => !k.startsWith('_') && v);
     dlg.innerHTML = `<div class="ml-topo"><div style="flex:1"><h2 id="mt-titulo" style="margin:0; font-size:17px">Testar “${esc(ed.nome)}”</h2><span style="font-size:12.5px; color:var(--tx2)">Você é o cliente. Nada é enviado no WhatsApp e nenhuma ação acontece de verdade.</span></div><button class="btn-sec bt-ic" type="button" id="mt-fechar" aria-label="Fechar">✕</button></div>
       <div style="padding:16px 22px 20px; display:flex; flex-direction:column; gap:12px">
+        ${(T.rota.caminho || []).length > 1 ? `<div class="rota-ia">${icone('setas', 12)} ${(T.rota.caminho || []).map((c) => esc(c.nome || 'trilha')).join(' → ')}</div>` : ''}
         <div class="teste" id="mt-msgs">${T.conversa.map((m, i) => m.de === 'acao' ? `<div class="teste-acao">${icone('engrenagem', 12)} ${esc(m.texto)}</div>`
-          : `<div class="bolha ${m.de === 'cliente' ? 'entrada' : 'saida ia'}">${m.de === 'cliente' ? '' : `<span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>`}${m.midia ? `<span class="midia-env">${esc(descMidia(midiaPorId(m.midia) || { tipo: 'documento', nome: m.midia_nome || 'mídia' }))}</span>${m.texto ? '<br>' : ''}` : ''}${esc(m.texto)}${m.botoes ? `<div class="bts">${m.botoes.map((b) => i === ult || T.conversa.slice(i + 1).every((x) => x.de === 'acao') ? `<button class="btn-sec" type="button" data-mt-bt="${esc(b)}">${esc(b)}</button>` : `<span class="chip">${esc(b)}</span>`).join('')}</div>` : ''}</div>`).join('') || '<div class="vazio">Mande uma mensagem como se tivesse vindo do anúncio. Ex.: “Vi o anúncio, quanto custa?”</div>'}
+          : `<div class="bolha ${m.de === 'cliente' ? 'entrada' : 'saida ia'}">${m.de === 'cliente' ? '' : `<span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>`}${m.modelo ? `<span class="midia-env">${icone('modelo_meta', 12)} Modelo da Meta: ${esc(m.modelo)}</span>` : ''}${m.midia ? `<span class="midia-env">${esc(descMidia(midiaPorId(m.midia) || { tipo: 'documento', nome: m.midia_nome || 'mídia' }))}</span>${m.texto ? '<br>' : ''}` : ''}${esc(m.texto)}${m.botoes ? `<div class="bts">${m.botoes.map((b) => i === ult || T.conversa.slice(i + 1).every((x) => x.de === 'acao') ? `<button class="btn-sec" type="button" data-mt-bt="${esc(b)}">${esc(b)}</button>` : `<span class="chip">${esc(b)}</span>`).join('')}</div>` : ''}</div>`).join('') || (porTempo ? `<div class="vazio">Esta trilha começa sozinha (${esc(descGatilho(gatilhoDe(ed), ed))}).<br><button class="btn" type="button" id="mt-comecar" style="margin-top:10px">${icone('play', 14)} Simular o começo</button></div>` : '<div class="vazio">Mande uma mensagem como se tivesse vindo do anúncio. Ex.: “Vi o anúncio, quanto custa?”</div>')}
           ${T.fim ? `<div class="aviso-ia">${icone('m_ia', 13)} ${esc(T.fim)}</div>` : ''}
           ${T.resumo && T.estado === 'passou' ? `<div class="resumo-ia"><b>${icone('m_ia', 12)} Resumo da IA</b><p>${esc(T.resumo)}</p></div>` : ''}
         </div>
@@ -4687,27 +4997,30 @@ async function abrirTesteTrilha() {
       </div>`;
     const box = $('mt-msgs'); box.scrollTop = box.scrollHeight;
     $('mt-fechar').addEventListener('click', () => dlg.close());
-    $('mt-reset').addEventListener('click', () => { T.conversa = []; T.ctx = { no: null, dados: {} }; T.estado = 'atendendo'; T.fim = null; T.resumo = ''; T.esperando = false; desenhar(); });
+    $('mt-reset').addEventListener('click', () => { T.conversa = []; T.ctx = { no: null, dados: {} }; T.estado = 'atendendo'; T.fim = null; T.resumo = ''; T.esperando = false; T.trilha = ed.id || 0; T.rota = {}; desenhar(); });
+    if ($('mt-comecar')) $('mt-comecar').addEventListener('click', () => enviar(null, 'entrar'));
     $('mt-form').addEventListener('submit', (e) => { e.preventDefault(); const t = $('mt-texto').value.trim(); if (t) enviar(t); });
     dlg.querySelectorAll('[data-mt-bt]').forEach((b) => b.addEventListener('click', () => enviar(b.dataset.mtBt)));
     if ($('mt-pular')) $('mt-pular').addEventListener('click', () => enviar(null));
     if ($('mt-texto') && !$('mt-texto').disabled) $('mt-texto').focus();
   };
-  const enviar = async (texto) => {
+  const enviar = async (texto, modoForcado) => {
     if (texto) T.conversa.push({ de: 'cliente', texto });
     desenhar(); $('mt-status').textContent = 'A IA está escrevendo…';
     const { data: { session } } = await sb.auth.getSession();
     let r;
     try {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/radar-ia`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session?.access_token}`, apikey: SUPABASE_KEY },
-        body: JSON.stringify({ acao: 'testar', modo: texto ? 'resposta' : 'acordar', site_id: estado.site, trilha: { nos: ed.nos, agente: ed.agente || {} }, estado: T.ctx,
-          conversa: T.conversa.filter((m) => m.de !== 'acao').map((m) => ({ de: m.de, texto: (m.midia ? `[mídia enviada: ${m.midia_nome || ''}] ` : '') + m.texto + (m.botoes ? ' [opções: ' + m.botoes.join(' | ') + ']' : '') })) }) });
+        body: JSON.stringify({ acao: 'testar', modo: modoForcado || (texto ? 'resposta' : 'acordar'), site_id: estado.site, trilha: { id: ed.id || 0, nome: ed.nome, nos: ed.nos, agente: ed.agente || {} }, estado: T.ctx,
+          trilhas: (estado.trilhas || []).filter((t) => t.id !== ed.id).map((t) => ({ id: t.id, nome: t.nome, ativa: t.ativa, nos: t.nos, agente: t.agente })), trilha_atual: T.trilha, rota: T.rota,
+          conversa: T.conversa.filter((m) => m.de !== 'acao').map((m) => ({ de: m.de, texto: (m.modelo ? `[modelo da Meta enviado: ${m.modelo}] ` : '') + (m.midia ? `[mídia enviada: ${m.midia_nome || ''}] ` : '') + (m.texto || '') + (m.botoes ? ' [opções: ' + m.botoes.join(' | ') + ']' : '') })) }) });
       r = await res.json().catch(() => ({ erro: 'Resposta inválida.' }));
     } catch (_) { r = { erro: 'Sem conexão com a IA.' }; }
     if (!r.ok) { desenhar(); $('mt-status').textContent = r.erro || 'A IA não respondeu.'; $('mt-status').style.color = 'var(--alerta)'; return; }
     (r.acoes || []).forEach((a) => T.conversa.push({ de: 'acao', texto: a }));
-    (r.enviadas || []).forEach((e) => T.conversa.push({ de: 'ia', texto: e.texto, botoes: e.botoes, midia: e.midia, midia_nome: e.midia_nome }));
+    (r.enviadas || []).forEach((e) => T.conversa.push({ de: 'ia', texto: e.texto, botoes: e.botoes, midia: e.midia, midia_nome: e.midia_nome, modelo: e.modelo }));
     T.ctx = r.ctx || { no: r.no, dados: T.ctx.dados }; T.estado = r.estado; T.resumo = r.resumo || T.resumo || '';
+    if (r.trilha_atual != null) { T.trilha = r.trilha_atual; T.trilhaNome = r.trilha_nome || T.trilhaNome; } if (r.rota) T.rota = r.rota;
     T.esperando = !!r.ctx?.espera;
     T.fim = r.estado === 'passou' ? `A IA passou a conversa pro atendente · ${r.motivo || ''}` : r.estado === 'encerrado' ? 'A trilha terminou.' : null;
     desenhar();
@@ -4884,6 +5197,246 @@ async function assumirConversa(id) {
   const c = estado.contatos.find((x) => x.id === id); if (c) { if (c.ia_estado === 'atendendo') c.ia_estado = 'assumido'; c.ia_visto = true; }
   toast('Pronto, a conversa é sua. A IA não responde mais essa pessoa.');
   abrirConversa(id);
+}
+
+// ================= PLANOS E ACESSOS =================
+// Cada cliente tem sites.acessos: módulos (rastreio, automação, IA) e limites (números, atendentes, conversas da IA no mês).
+// Só o admin muda (salvar_acessos). O cliente vê o que não está liberado com cadeado e "Liberar".
+Object.assign(IC, {
+  cadeado: SV('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  subir: SV('<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/>'),
+  plano: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),
+  perfil: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  chaves: SV('<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/>'),
+  seta_baixo: SV('<path d="m6 9 6 6 6-6"/>'),
+  ok_circ: SV('<path d="M5 12.5 10 17l9-10"/>', 2.4),
+});
+const MODULOS = [
+  ['rastreio', 'Rastreio', 'Links rastreáveis, origem de cada cliente e vendas enviadas pra Meta'],
+  ['automacao', 'Mensagens automáticas', 'Sequências, lembrete de horário e reativação'],
+  ['ia', 'Atendente IA 24h', 'Responde, qualifica e passa pra sua equipe quem quer fechar'],
+];
+const ATALHOS_PLANO = [
+  ['rastreio', 'Rastreio', { rastreio: true, automacao: false, ia: false }],
+  ['rastreio_automacao', 'Rastreio + Automação', { rastreio: true, automacao: true, ia: false }],
+  ['rastreio_ia', 'Rastreio + IA', { rastreio: true, automacao: false, ia: true }],
+  ['completo', 'Completo', { rastreio: true, automacao: true, ia: true }],
+];
+const WHATS_JOTA = '5521969584264';
+function acessosDe(site) {
+  const a = site?.acessos || {};
+  const m = a.modulos || {}; const l = a.limites || {};
+  return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal',
+    modulos: { rastreio: m.rastreio !== false, automacao: m.automacao !== false, ia: m.ia !== false },
+    limites: { numeros: Number(l.numeros ?? 1), atendentes: Number(l.atendentes ?? 3), ia_conversas: Number(l.ia_conversas ?? 300) } };
+}
+const nomePlano = (a) => ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[1] || 'Personalizado';
+const ehAdmin = () => estado.perfil?.papel === 'admin';
+const siteAtual = () => (estado.sites || []).find((s) => s.id === estado.site);
+// telas que dependem de um módulo (só trava pra cliente; o admin vê tudo)
+const TELA_MODULO = { links: 'rastreio', ia: 'ia' };
+function telaTrancada(tela) {
+  if (ehAdmin()) return null;
+  const k = TELA_MODULO[tela]; if (!k) return null;
+  return acessosDe(siteAtual()).modulos[k] ? null : k;
+}
+const linkLiberar = (nome) => `https://wa.me/${WHATS_JOTA}?text=${encodeURIComponent(`Oi, Jota! Quero liberar ${nome} no Radar${siteAtual()?.nome ? ' (' + siteAtual().nome + ')' : ''}.`)}`;
+const seloLiberar = `<span class="selo-liberar">${icone('subir', 13)}Liberar</span>`;
+function blocoTrancado(k) {
+  const m = MODULOS.find(([x]) => x === k) || ['', 'Esse recurso', ''];
+  return `<div class="card trancado"><div class="trancado-ic">${icone('cadeado', 26)}</div>
+    <h2>${esc(m[1])} não está no seu plano</h2><p>${esc(m[2])}.</p>
+    <button class="btn" type="button" data-liberar="${k}">${icone('subir', 16)} Pedir pra liberar</button>
+    <p class="ajuda" style="margin:0">Abre o WhatsApp da Jota Ads com a mensagem pronta.</p></div>`;
+}
+function ligarTrancados(el) {
+  el.querySelectorAll('[data-liberar]').forEach((b) => b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); avisoTrancado(b.dataset.liberar); }));
+}
+function avisoTrancado(k) {
+  const m = MODULOS.find(([x]) => x === k) || ['', 'Esse recurso', ''];
+  const dlg = document.createElement('dialog'); dlg.className = 'modal';
+  dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('subir', 22)}</div><div><h2>${esc(m[1])} não está no seu plano</h2><p>${esc(m[2])}.</p></div></div>
+    <div class="pl-corpo"><div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Agora não</button><a class="btn" href="${esc(linkLiberar(m[1]))}" target="_blank" rel="noopener">${icone('subir', 16)} Pedir pra liberar</a></div>
+    <p class="ajuda" style="margin:0; text-align:right">Abre o WhatsApp da Jota Ads com a mensagem pronta.</p></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close()); dlg.showModal();
+}
+
+// ---------- menu do perfil (topo do menu lateral) ----------
+function desenharEu() {
+  const p = estado.perfil; if (!p) return;
+  $('eu-topo-av').innerHTML = fotoHTML(p.foto_path, p.nome, 32);
+  $('eu-topo-nome').textContent = p.nome || (ehAdmin() ? 'Admin' : 'Você');
+  $('eu-topo-plano').textContent = ehAdmin() ? 'Admin · Jota Ads' : 'Plano ' + nomePlano(acessosDe(siteAtual()));
+}
+function fecharMenuEu() { $('menu-eu').classList.add('oculto'); $('bt-eu').setAttribute('aria-expanded', 'false'); }
+$('bt-eu').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  const m = $('menu-eu');
+  if (!m.classList.contains('oculto')) return fecharMenuEu();
+  m.innerHTML = `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>
+    ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="acessos">${icone('chaves', 16)} Acessos dos clientes</button>` : ''}
+    <button role="menuitem" type="button" data-eu="perfil">${icone('perfil', 16)} Perfil</button>
+    <hr><button role="menuitem" type="button" data-eu="sair">${icone('sair', 16)} Sair</button>`;
+  m.style.top = ($('bt-eu').offsetTop + $('bt-eu').offsetHeight + 6) + 'px';
+  m.classList.remove('oculto'); $('bt-eu').setAttribute('aria-expanded', 'true');
+  m.querySelector('[data-eu]').focus();
+  m.querySelectorAll('[data-eu]').forEach((b) => b.addEventListener('click', () => {
+    fecharMenuEu();
+    const k = b.dataset.eu;
+    if (k === 'sair') return $('bt-sair').click();
+    if (k === 'perfil') return abrirPerfil();
+    if (k === 'plano') return abrirSeuPlano();
+    if (k === 'acessos') { estado.tela = 'acessos'; marcarMenu(); desenhar(); }
+  }));
+});
+document.addEventListener('click', (ev) => { if (!$('menu-eu').classList.contains('oculto') && !$('menu-eu').contains(ev.target)) fecharMenuEu(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('menu-eu').classList.contains('oculto')) { fecharMenuEu(); $('bt-eu').focus(); } });
+
+// trava os itens do menu e a área de mensagens automáticas conforme o plano
+function aplicarAcessos() {
+  desenharEu();
+  document.querySelectorAll('nav .menu .tranca').forEach((x) => x.remove());
+  document.querySelectorAll('nav .menu button.trancado-menu').forEach((b) => b.classList.remove('trancado-menu'));
+  if (ehAdmin()) return;
+  const a = acessosDe(siteAtual());
+  const ia = $('menu-ia');
+  if (!a.modulos.ia) ia.classList.remove('oculto'); else ia.classList.add('oculto');
+  Object.entries(TELA_MODULO).forEach(([tela, k]) => {
+    if (a.modulos[k]) return;
+    const b = document.querySelector(`nav .menu button[data-tela="${tela}"]`); if (!b) return;
+    b.classList.add('trancado-menu');
+    b.insertAdjacentHTML('beforeend', `<span class="tranca" aria-label="Bloqueado no seu plano">${icone('cadeado', 13)}${seloLiberar}</span>`);
+  });
+}
+// a seção de mensagens automáticas fica travada sem o módulo
+function travarAutomacoes() {
+  if (ehAdmin() || acessosDe(siteAtual()).modulos.automacao) return;
+  const c = $('seq-card'); if (!c) return;
+  c.classList.add('area-trancada');
+  c.insertAdjacentHTML('beforeend', `<div class="cobre-trancado">${icone('cadeado', 22)}<b>Mensagens automáticas não estão no seu plano</b><button class="btn" type="button" data-liberar="automacao">${icone('subir', 16)} Pedir pra liberar</button></div>`);
+  ligarTrancados(c);
+}
+
+// ---------- Seu plano ----------
+async function abrirSeuPlano() {
+  const site = siteAtual(); const a = acessosDe(site);
+  const dlg = document.createElement('dialog'); dlg.className = 'modal';
+  const lim = (rot, usado, total, dica) => { const p = total ? Math.min(100, Math.round((usado / total) * 100)) : 0;
+    return `<div class="pl-lim"><div class="pl-lim-l"><span>${rot}</span><b>${usado} de ${total}</b></div><div class="pl-barra ${usado >= total ? 'cheia' : ''}"><i style="width:${p}%"></i></div>${dica ? `<span class="ajuda" style="margin:0">${dica}</span>` : ''}</div>`; };
+  const desenhar = (uso) => {
+    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('plano', 22)}</div><div><h2>Seu plano</h2><p>${esc(nomePlano(a))} · ${a.ciclo === 'anual' ? 'anual' : 'mensal'}${site?.nome ? ' · ' + esc(site.nome) : ''}</p></div></div>
+      <div class="pl-corpo">
+        <div class="pl-lista">
+          <div class="pl-mod"><span class="pl-ok">${icone('ok_circ', 12)}</span><span>Plataforma<small>Conversas, funil, tarefas e resultados</small></span></div>
+          ${MODULOS.map(([k, n, d]) => `<div class="pl-mod ${a.modulos[k] ? '' : 'off'}">${a.modulos[k] ? `<span class="pl-ok">${icone('ok_circ', 12)}</span>` : `<span class="pl-no">${icone('cadeado', 12)}</span>`}<span>${n}<small>${d}</small></span>${a.modulos[k] ? '' : `<button type="button" class="pl-fim" data-liberar="${k}">${seloLiberar}</button>`}</div>`).join('')}
+        </div>
+        ${uso ? `<div style="display:flex; flex-direction:column; gap:14px">
+          ${lim('Números de WhatsApp', uso.numeros, a.limites.numeros, uso.numeros >= a.limites.numeros ? 'Precisa de outra unidade? Peça pra liberar mais um número.' : '')}
+          ${lim('Atendentes', uso.atendentes, a.limites.atendentes, uso.atendentes < a.limites.atendentes ? `Você pode ter mais ${a.limites.atendentes - uso.atendentes} ${a.limites.atendentes - uso.atendentes === 1 ? 'pessoa' : 'pessoas'}.` : 'Chegou no limite de atendentes.')}
+          ${a.modulos.ia ? lim('Conversas da IA neste mês', uso.ia_conversas, a.limites.ia_conversas, '') : ''}
+        </div>` : '<p class="ajuda" style="margin:0">Carregando o uso…</p>'}
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button>
+          ${ehAdmin() ? `<button class="btn" type="button" data-editar>${icone('chaves', 16)} Editar acessos</button>` : `<a class="btn" href="${esc(linkLiberar('mais recursos'))}" target="_blank" rel="noopener">${icone('subir', 16)} Quero mais recursos</a>`}</div>
+      </div>`;
+    dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-editar]')?.addEventListener('click', () => { dlg.close(); editarAcessos(site); });
+    ligarTrancados(dlg);
+  };
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  desenhar(null); dlg.showModal();
+  const { data, error } = await sb.rpc('uso_do_plano', { p_site: estado.site });
+  if (dlg.open) desenhar(error ? { numeros: site?.whatsapp_phone_number_id ? 1 : 0, atendentes: 0, ia_conversas: 0 } : data);
+}
+
+// ---------- Perfil ----------
+function abrirPerfil() {
+  const p = estado.perfil;
+  const dlg = document.createElement('dialog'); dlg.className = 'modal';
+  dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('perfil', 22)}</div><div><h2>Perfil</h2><p>${esc(p.nome || '')} · ${ehAdmin() ? 'Administrador' : 'Cliente'}</p></div></div>
+    <div class="pl-corpo">
+      <div class="linha" style="align-items:center; gap:14px"><span class="eu-topo-av grande">${fotoHTML(p.foto_path, p.nome, 56)}</span><button class="btn-sec" type="button" id="pf-foto">Trocar foto</button></div>
+      <form id="pf-form" style="display:flex; flex-direction:column; gap:10px">
+        <div><label for="pf-senha">Nova senha</label><input id="pf-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Pelo menos 8 caracteres"></div>
+        <div><label for="pf-senha2">Repita a nova senha</label><input id="pf-senha2" type="password" autocomplete="new-password" minlength="8"></div>
+        <p class="ajuda" id="pf-status" role="status" style="margin:0"></p>
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button><button class="btn" type="submit">Trocar senha</button></div>
+      </form></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+  dlg.querySelector('#pf-foto').addEventListener('click', () => { dlg.close(); $('quem-arq').click(); });
+  dlg.querySelector('#pf-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const s1 = dlg.querySelector('#pf-senha').value, s2 = dlg.querySelector('#pf-senha2').value; const st = dlg.querySelector('#pf-status');
+    if (s1.length < 8) { st.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; st.style.color = 'var(--alerta)'; return; }
+    if (s1 !== s2) { st.textContent = 'As duas senhas estão diferentes.'; st.style.color = 'var(--alerta)'; return; }
+    st.textContent = 'Salvando…'; st.style.color = 'var(--tx2)';
+    const { error } = await sb.auth.updateUser({ password: s1 });
+    st.textContent = error ? 'Não trocou: ' + error.message : 'Senha trocada.'; st.style.color = error ? 'var(--alerta)' : 'var(--verde)';
+    if (!error) { dlg.querySelector('#pf-senha').value = ''; dlg.querySelector('#pf-senha2').value = ''; }
+  });
+  dlg.showModal();
+}
+
+// ---------- tela do admin: Acessos dos clientes ----------
+async function telaAcessos() {
+  const el = $('tela-acessos');
+  if (!ehAdmin()) { el.innerHTML = '<div class="card">Só o administrador vê essa tela.</div>'; return; }
+  const sites = estado.sites || [];
+  const usos = {};
+  await Promise.all(sites.map(async (s) => { const { data } = await sb.rpc('uso_do_plano', { p_site: s.id }); usos[s.id] = data || {}; }));
+  el.innerHTML = `<div class="ac-lista">
+    <div class="ac-linha cab"><span>Cliente</span><span>Plano</span><span>Módulos</span><span>Números</span><span>Atendentes</span><span></span></div>
+    ${sites.map((s) => { const a = acessosDe(s); const u = usos[s.id] || {}; const np = nomePlano(a);
+      return `<div class="ac-linha"><span><b>${esc(s.nome)}</b><small>${a.ciclo === 'anual' ? 'Anual' : 'Mensal'}</small></span>
+        <span><span class="chip ${np === 'Personalizado' ? '' : 'verde'}">${esc(np)}</span></span>
+        <span class="ac-mods">${MODULOS.map(([k, n]) => `<span class="ac-mi ${a.modulos[k] ? '' : 'off'}">${icone(a.modulos[k] ? 'ok_circ' : 'cadeado', 11)}${n === 'Mensagens automáticas' ? 'Automação' : n === 'Atendente IA 24h' ? 'IA' : n}</span>`).join('')}</span>
+        <span class="ac-num">${u.numeros ?? 0} de ${a.limites.numeros}</span><span class="ac-num">${u.atendentes ?? 0} de ${a.limites.atendentes}</span>
+        <span><button class="btn-sec" type="button" data-ac="${esc(s.id)}">Editar acessos</button></span></div>`; }).join('') || '<div class="card">Nenhum cliente ainda.</div>'}
+  </div>`;
+  el.querySelectorAll('[data-ac]').forEach((b) => b.addEventListener('click', () => editarAcessos(sites.find((s) => s.id === b.dataset.ac))));
+}
+function editarAcessos(site) {
+  if (!site) return;
+  const a = JSON.parse(JSON.stringify(acessosDe(site)));
+  const dlg = document.createElement('dialog'); dlg.className = 'modal modal-lead';
+  const desenhar = () => {
+    if (a.modulos.ia && !a.limites.ia_conversas) a.limites.ia_conversas = 300;
+    const atalho = ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[0] || 'personalizado';
+    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('chaves', 22)}</div><div><h2>Acessos · ${esc(site.nome)}</h2><p>Escolha um atalho e ajuste o que quiser só pra esse cliente.</p></div></div>
+      <div class="pl-corpo">
+        <div><label>Atalho de plano</label><div class="ac-seg">${ATALHOS_PLANO.map(([k, n]) => `<button type="button" data-atalho="${k}" aria-pressed="${atalho === k}">${n}</button>`).join('')}<button type="button" disabled aria-pressed="${atalho === 'personalizado'}">Personalizado</button></div></div>
+        <div><label>Cobrança</label><div class="ac-seg">${[['mensal', 'Mensal'], ['anual', 'Anual']].map(([k, n]) => `<button type="button" data-ciclo="${k}" aria-pressed="${a.ciclo === k}">${n}</button>`).join('')}</div></div>
+        <div class="ac-grade">
+          <div class="ac-card"><h3>Módulos</h3><p>Desligado: o cliente vê com cadeado e “Liberar”.</p>
+            <div class="ac-tog"><span><b>Plataforma</b><small>Sempre inclusa: conversas, funil, tarefas, resultados</small></span><label class="chave"><input type="checkbox" checked disabled><span class="trilho" aria-hidden="true"></span><span class="oculto">Plataforma</span></label></div>
+            ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}</div>
+          <div class="ac-card"><h3>Limites</h3><p>O cliente não passa disso. Pedido a mais chega pra você.</p>
+            ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}</span>
+              <span class="ac-ctl"><button type="button" data-menos="${k}" data-passo="${passo}" data-min="${min}" aria-label="Menos ${n}">−</button><input type="number" data-lim="${k}" min="${min}" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-mais="${k}" data-passo="${passo}" aria-label="Mais ${n}">+</button></span></div>`).join('')}
+          </div>
+        </div>
+        <p class="ajuda" id="ac-status" role="status" style="margin:0"></p>
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Cancelar</button><button class="btn" type="button" data-salvar>Salvar acessos</button></div>
+      </div>`;
+    dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+    dlg.querySelectorAll('[data-atalho]').forEach((b) => b.addEventListener('click', () => { const at = ATALHOS_PLANO.find(([k]) => k === b.dataset.atalho); a.plano = at[0]; a.modulos = { ...at[2] }; desenhar(); }));
+    dlg.querySelectorAll('[data-ciclo]').forEach((b) => b.addEventListener('click', () => { a.ciclo = b.dataset.ciclo; desenhar(); }));
+    dlg.querySelectorAll('[data-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.mod] = i.checked; a.plano = 'personalizado'; desenhar(); }));
+    dlg.querySelectorAll('[data-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lim] = Math.max(Number(i.min) || 0, Math.round(Number(i.value) || 0)); desenhar(); }));
+    dlg.querySelectorAll('[data-menos]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.menos; a.limites[k] = Math.max(Number(b.dataset.min), a.limites[k] - Number(b.dataset.passo)); desenhar(); }));
+    dlg.querySelectorAll('[data-mais]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.mais; a.limites[k] = a.limites[k] + Number(b.dataset.passo); desenhar(); }));
+    dlg.querySelector('[data-salvar]').addEventListener('click', async () => {
+      const st = dlg.querySelector('#ac-status'); st.textContent = 'Salvando…'; st.style.color = 'var(--tx2)';
+      const atalho2 = ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[0];
+      const { data, error } = await sb.rpc('salvar_acessos', { p_site: site.id, p_acessos: { ...a, plano: atalho2 || 'personalizado' } });
+      if (error) { st.textContent = 'Não salvou: ' + error.message; st.style.color = 'var(--alerta)'; return; }
+      site.acessos = data; dlg.close(); toast('Acessos salvos'); desenhar2();
+    });
+  };
+  const desenhar2 = () => { aplicarAcessos(); if (estado.tela === 'acessos') telaAcessos(); };
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  desenhar(); dlg.showModal();
 }
 
 // ================= NAVEGAÇÃO =================
