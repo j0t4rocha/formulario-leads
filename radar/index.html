@@ -2513,13 +2513,21 @@ async function atualizarListaConversas() {
   const { data } = await sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000);
   if (!data) return;
   estado.contatos = data;
-  atualizarBadges();
+  atualizarBadges(); atualizarScan();
   const lista = listaConversas(data);
   const itens = document.querySelector('.conv-lista .itens'); if (!itens) return;
   itens.innerHTML = lista.map(itemConversa).join('') || '<div class="vazio" style="padding:16px">Nenhuma conversa ainda.</div>';
   itens.querySelectorAll('[data-contato]').forEach((b) => b.addEventListener('click', () => abrirConversa(Number(b.dataset.contato))));
 }
 setInterval(atualizarListaConversas, 15000);
+// recados do Scan: confere a cada 1 minuto em qualquer tela (em Conversas a lista já atualiza sozinha)
+async function atualizarRecados() {
+  if (document.hidden || !estado.site || estado.tela === 'conversas' || typeof scanLigado !== 'function' || !scanLigado()) return;
+  const { data } = await sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000);
+  if (!data) return;
+  estado.contatos = data; atualizarBadges(); atualizarScan();
+}
+setInterval(atualizarRecados, 60000);
 
 // ================= CRM =================
 function cardCRM(c, etapas, e) {
