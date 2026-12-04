@@ -106,6 +106,14 @@ async function iniciar() {
   const app = d.client?.name || d.client?.client_name || 'Claude';
   let host = ''; try { host = new URL(d.redirect_uri || d.client?.redirect_uris?.[0] || '').host; } catch (_) {}
   const local = /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
+  // trava: só o Claude (claude.ai / claude.com) ou o Claude Code no próprio computador
+  const doClaude = /^(claude\.ai|claude\.com|www\.claude\.ai|www\.claude\.com)$/.test(host) || local;
+  if (!doClaude) {
+    tela(`<h1>Esse app não é autorizado</h1><p>O Radar só conecta com o Claude. Esse pedido veio de <b>${esc(app)}</b>${host ? ` (${esc(host)})` : ''}, então foi bloqueado e nada foi compartilhado.</p>
+      <p>Se você não pediu essa conexão, pode ignorar. Se foi um link que alguém te mandou, não clique de novo.</p>`);
+    try { await sb.auth.oauth.denyAuthorization(authId); } catch (_) {}
+    return;
+  }
   const quem = perfil.papel === 'admin' ? 'de todos os seus clientes' : (site ? `da ${site}` : 'da sua empresa');
   const ve = perfil.papel === 'atendente' ? 'o que o seu acesso de atendente já permite' : perfil.papel === 'gerente' ? 'o que o seu acesso de gerente já permite' : `os dados ${quem}`;
   tela(`<div class="ponte" aria-hidden="true"><div class="app">${esc(app.slice(0, 1).toUpperCase())}</div><span class="seta">• • •</span><div class="app radar">◎</div></div>
