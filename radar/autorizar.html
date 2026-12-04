@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Permitir acesso ao Radar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=2"></script>
+<style>
+  :root { color-scheme: dark; --bg: #050607; --card: #121417; --line: rgba(255,255,255,.09); --tx: #F4F6F5; --tx2: #A6B0AA; --tx3: #85908A;
+    --verde: #10B981; --verde-claro: #34D399; --verde-bg: rgba(16,185,129,.12); --verde-bd: rgba(16,185,129,.38); --campo: rgba(255,255,255,.04); --campo-bd: rgba(255,255,255,.13); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(1200px 600px at 50% -10%, rgba(16,185,129,.12), transparent 60%), var(--bg);
+    color: var(--tx); font-family: 'Geist', system-ui, sans-serif; font-size: 15px; }
+  .caixa { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+  .logo i { width: 36px; height: 36px; border-radius: 11px; background: var(--verde); display: grid; place-items: center; color: #04130C; font-style: normal; }
+  .logo span b { color: var(--verde); }
+  h1 { font-size: 21px; margin: 0; line-height: 1.25; } p { margin: 0; color: var(--tx2); line-height: 1.5; }
+  .ponte { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 0; }
+  .ponte .app { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; font-weight: 800; font-size: 20px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+  .ponte .app.radar { background: var(--verde); color: #04130C; border-color: var(--verde); }
+  .ponte .seta { color: var(--tx3); letter-spacing: 3px; }
+  .conta { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  .conta .av { width: 32px; height: 32px; border-radius: 50%; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; font-weight: 700; flex: none; }
+  .conta small { display: block; color: var(--tx3); font-size: 12.5px; } .conta button { margin-left: auto; }
+  ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  li { display: flex; gap: 10px; font-size: 14px; color: var(--tx2); line-height: 1.45; } li b { color: var(--tx); font-weight: 600; }
+  li::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--verde-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334D399' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat; }
+  .aviso { font-size: 12.5px; color: var(--tx3); border-top: 1px solid var(--line); padding-top: 14px; line-height: 1.5; } .aviso b { color: var(--tx2); }
+  .bts { display: flex; gap: 10px; } .bts button { flex: 1; }
+  button { font: inherit; cursor: pointer; border-radius: 12px; min-height: 46px; padding: 10px 16px; font-weight: 600; }
+  .btn { background: var(--verde); color: #04130C; border: 1px solid var(--verde); } .btn:hover { filter: brightness(1.08); }
+  .btn-sec { background: none; color: var(--tx); border: 1px solid var(--campo-bd); } .btn-sec:hover { border-color: var(--tx3); }
+  .link { background: none; border: 0; color: var(--verde-claro); min-height: 0; padding: 4px; font-size: 13px; }
+  button:disabled { opacity: .55; cursor: wait; }
+  label { display: block; font-size: 13px; color: var(--tx2); margin-bottom: 6px; }
+  input { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--campo-bd); background: var(--campo); color: var(--tx); font: inherit; padding: 10px 14px; }
+  input:focus, button:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+  form { display: flex; flex-direction: column; gap: 14px; }
+  .erro { color: #FCA5A5; font-size: 13.5px; min-height: 1em; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<main class="caixa" id="caixa" aria-live="polite">
+  <div class="logo"><i>◎</i><span>Radar<b>.</b></span></div>
+  <p id="msg">Carregando…</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CFG = window.RADAR || {};
+const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+const authId = new URLSearchParams(location.search).get('authorization_id');
+const caixa = $('caixa');
+const LOGO = '<div class="logo"><i>◎</i><span>Radar<b>.</b></span></div>';
+const PAPEL = { admin: 'Administrador', cliente: 'Dono', gerente: 'Gerente', atendente: 'Atendente' };
+
+function tela(html) { caixa.innerHTML = LOGO + html; }
+function falha(titulo, texto) { tela(`<h1>${esc(titulo)}</h1><p>${esc(texto)}</p>`); }
+
+// ---------- login (com "não sou robô" se estiver ligado) ----------
+let captchaToken = null, captchaId = null;
+function telaLogin(erro) {
+  tela(`<div><h1>Entre no Radar</h1><p style="margin-top:6px">Pra ligar o Radar ao Claude, entre com o mesmo e-mail e senha que você usa no painel.</p></div>
+    <form id="f-login">
+      <div><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+      <div><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
+      <div id="captcha"></div>
+      <button class="btn" type="submit" id="bt-entrar">Entrar</button>
+      <div class="erro" id="erro" role="alert">${esc(erro || '')}</div>
+    </form>`);
+  if (CFG.TURNSTILE_SITEKEY) {
+    const pintar = () => { try { captchaId = window.turnstile.render('#captcha', { sitekey: CFG.TURNSTILE_SITEKEY, theme: 'dark', language: 'pt-br', callback: (t) => { captchaToken = t; }, 'expired-callback': () => { captchaToken = null; } }); } catch (_) {} };
+    if (window.turnstile) pintar(); else { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = pintar; document.head.appendChild(s); }
+  }
+  $('email').focus();
+  $('f-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (CFG.TURNSTILE_SITEKEY && !captchaToken) { $('erro').textContent = 'Confirme que você não é um robô.'; return; }
+    $('bt-entrar').disabled = true; $('erro').textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('senha').value, options: captchaToken ? { captchaToken } : undefined });
+    $('bt-entrar').disabled = false;
+    if (captchaId !== null) { try { window.turnstile.reset(captchaId); } catch (_) {} captchaToken = null; }
+    if (error) { $('erro').textContent = error.status === 429 ? 'Muitas tentativas. Espere alguns minutos.' : /captcha/i.test(error.message) ? 'Confirme que você não é um robô e tente de novo.' : 'E-mail ou senha incorretos.'; return; }
+    iniciar();
+  });
+}
+
+// ---------- pedido de acesso ----------
+async function iniciar() {
+  if (!authId) return falha('Link incompleto', 'Abra a conexão de novo pelo Claude (Conectores → Radar → Conectar).');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return telaLogin();
+  const { data: perfil } = await sb.from('perfis').select('nome, papel, site_id').eq('user_id', session.user.id).maybeSingle();
+  if (!perfil) return falha('Esse login não tem acesso ao Radar', 'Peça um convite pra quem cuida do Radar da sua empresa.');
+  const { data: d, error } = await sb.auth.oauth.getAuthorizationDetails(authId);
+  if (error) return falha('Esse pedido de acesso venceu', 'Volte no Claude e clique em Conectar de novo. O pedido vale por poucos minutos.');
+  if (!d.authorization_id && d.redirect_url) { location.href = d.redirect_url; return; } // já tinha permitido
+  let site = null;
+  if (perfil.site_id) { const { data: s } = await sb.from('sites').select('nome').eq('id', perfil.site_id).maybeSingle(); site = s?.nome; }
+  const app = d.client?.name || d.client?.client_name || 'Claude';
+  let host = ''; try { host = new URL(d.redirect_uri || d.client?.redirect_uris?.[0] || '').host; } catch (_) {}
+  const local = /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
+  const quem = perfil.papel === 'admin' ? 'de todos os seus clientes' : (site ? `da ${site}` : 'da sua empresa');
+  const ve = perfil.papel === 'atendente' ? 'o que o seu acesso de atendente já permite' : perfil.papel === 'gerente' ? 'o que o seu acesso de gerente já permite' : `os dados ${quem}`;
+  tela(`<div class="ponte" aria-hidden="true"><div class="app">${esc(app.slice(0, 1).toUpperCase())}</div><span class="seta">• • •</span><div class="app radar">◎</div></div>
+    <div><h1>${esc(app)} quer acessar o seu Radar</h1><p style="margin-top:6px">Com a sua permissão, ele vai poder:</p></div>
+    <ul>
+      <li><span><b>Ver</b> ${esc(ve)}: conversas, funil, clientes, campanhas e tarefas.</span></li>
+      <li><span><b>Agir por você</b>: mover etapa, registrar ida, criar tarefa e responder no WhatsApp, com o seu nome. Ele pergunta antes.</span></li>
+    </ul>
+    <div class="conta"><span class="av">${esc((perfil.nome || session.user.email || '?').slice(0, 1).toUpperCase())}</span><span>${esc(perfil.nome || '')}<small>${esc(session.user.email || '')} · ${esc(PAPEL[perfil.papel] || '')}</small></span><button class="link" type="button" id="bt-trocar">Trocar</button></div>
+    <div class="bts"><button class="btn-sec" type="button" id="bt-nao">Recusar</button><button class="btn" type="button" id="bt-sim">Permitir</button></div>
+    <div class="aviso">Depois de permitir você volta pra <b>${esc(host || 'o app')}</b>.${local ? ' <b>Atenção:</b> esse endereço é do próprio computador; só permita se foi você que iniciou a conexão agora.' : ''} Pra desligar depois, é só remover o conector no Claude.</div>`);
+  $('bt-trocar').addEventListener('click', async () => { await sb.auth.signOut(); telaLogin(); });
+  const decidir = async (sim) => {
+    $('bt-sim').disabled = true; $('bt-nao').disabled = true;
+    const { data: r, error: e2 } = sim ? await sb.auth.oauth.approveAuthorization(authId) : await sb.auth.oauth.denyAuthorization(authId);
+    if (e2 || !r?.redirect_url) { $('bt-sim').disabled = false; $('bt-nao').disabled = false; return falha('Não deu certo', 'O pedido pode ter vencido. Volte no Claude e conecte de novo.'); }
+    tela(`<h1>${sim ? 'Pronto!' : 'Acesso recusado'}</h1><p>${sim ? 'Voltando pro Claude…' : 'Nada foi compartilhado. Voltando…'}</p>`);
+    location.href = r.redirect_url;
+  };
+  $('bt-sim').addEventListener('click', () => decidir(true));
+  $('bt-nao').addEventListener('click', () => decidir(false));
+}
+iniciar().catch(() => falha('Algo deu errado', 'Recarregue a página ou volte no Claude e conecte de novo.'));
+</script>
+</body>
+</html>
