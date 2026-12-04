@@ -329,7 +329,7 @@
   code, .mono, pre, .codigo { font-family: var(--mono); }
   /* vidro calibrado: sólido onde se lê muito, vidro nos destaques */
   .card { background: var(--solido); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: rgba(255,255,255,.07); box-shadow: none; }
-  #tela-dashboard > .card, #tela-dashboard .linha > .card, .detalhe, .vidro, .login-box {
+  #tela-dashboard > .card, #tela-dashboard .linha > .card, .detalhe, .vidro, .login-box, #tela-clientes > .card, #tela-clientes .linha > .card {
     background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border-color: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 20px 60px rgba(0,0,0,.28);
   }
@@ -366,7 +366,7 @@
   @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (max-width: 700px) { #toast { left: 16px; right: 16px; bottom: 16px; } .gs { gap: 6px; } .gs-rot { font-size: 11px; } }
   .selo, .pill, .tag { line-height: 1.4; }
-  #tela-dashboard > .linha { margin-bottom: 16px; }
+  #tela-dashboard > .linha, #tela-clientes > .linha { margin-bottom: 16px; }
 
 
   /* ===== Fase 3 · telas ===== */
@@ -440,7 +440,7 @@
   .pilulas button[aria-pressed="true"] { background: #10B981; color: #04130C; font-weight: 700; border-color: #10B981; }
   #bt-atualizar { width: 40px; min-height: 40px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
-  #tela-dashboard .kpis > .kpi-card { background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-color: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 20px 60px rgba(0,0,0,.28); }
+  #tela-dashboard .kpis > .kpi-card, #tela-clientes .kpis > .kpi-card { background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-color: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 20px 60px rgba(0,0,0,.28); }
   .kpi-card { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
   .kpi-rot { font-size: 13px; color: var(--tx2); }
   .kpi-num { font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
@@ -452,18 +452,18 @@
   .tab-ult td { padding: 11px 10px; border-top: 1px solid var(--line2); }
   .ul-linha { cursor: pointer; } .ul-linha:hover td { background: var(--verde-bg); }
   .badge-nova { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #10B981; color: #04130C; }
-  #tela-dashboard .card h2 { font-size: 17px; font-weight: 600; }
+  #tela-dashboard .card h2, #tela-clientes .card h2 { font-size: 17px; font-weight: 600; }
   @media (max-width: 900px) { nav { position: static; min-height: 0; } }
   @media (max-width: 700px) { .topo { padding: 14px; } .pilulas { width: 100%; } .pilulas button { flex: 1; padding: 0 8px; } #bloco-cliente { width: 100%; } #bloco-cliente .sel { flex: 1; min-width: 0; } }
   html[data-tema="claro"] .topo { box-shadow: 0 1px 2px rgba(15,26,19,.05); }
   html[data-tema="claro"] .pilulas { background: rgba(15,26,19,.04); border-color: var(--line); }
 
 
-  #tela-dashboard .filtros { padding: 12px 14px; gap: 10px; background: transparent; border: 1px solid rgba(255,255,255,.07); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; align-items: center; }
-  #tela-dashboard .filtros > div { flex: 1 1 180px; }
-  #tela-dashboard .filtros label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  #tela-dashboard .filtros .sel-bt { min-height: 38px; padding: 8px 12px; font-size: 13px; }
-  #tela-dashboard .filtros::before { content: 'Filtrar'; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); flex: 0 0 auto; padding: 0 4px; }
+  #tela-dashboard .filtros, #tela-clientes .filtros { padding: 12px 14px; gap: 10px; background: transparent; border: 1px solid rgba(255,255,255,.07); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; align-items: center; }
+  #tela-dashboard .filtros > div, #tela-clientes .filtros > div { flex: 1 1 180px; }
+  #tela-dashboard .filtros label, #tela-clientes .filtros label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #tela-dashboard .filtros .sel-bt, #tela-clientes .filtros .sel-bt { min-height: 38px; padding: 8px 12px; font-size: 13px; }
+  #tela-dashboard .filtros::before, #tela-clientes .filtros::before { content: 'Filtrar'; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); flex: 0 0 auto; padding: 0 4px; }
 
 
   /* ===== Conversas nova ===== */
@@ -892,6 +892,10 @@
   .ac-ctl { display: flex; align-items: center; gap: 6px; } .ac-ctl button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--solido-2); color: var(--tx); font-size: 18px; cursor: pointer; }
   .ac-ctl input { width: 70px; text-align: center; font-weight: 800; }
   @media (max-width: 860px) { .ac-grade { grid-template-columns: 1fr; } .ac-linha { grid-template-columns: 1fr 1fr; } .ac-linha.cab { display: none; } }
+  .ir-clientes { display: flex; align-items: center; gap: 14px; margin-top: 16px; text-decoration: none; color: var(--tx); padding: 14px 18px; }
+  .ir-clientes > span:first-child { width: 40px; height: 40px; border-radius: 12px; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; flex: none; }
+  .ir-clientes b { display: block; font-size: 15px; } .ir-clientes small { color: var(--tx2); font-size: 13px; } .ir-clientes .ir-seta { margin-left: auto; font-size: 26px; color: var(--tx3); }
+  .ir-clientes:hover { border-color: var(--verde-bd); }
   /* equipe */
   nav .menu button.sem-acesso, nav .menu .grupo.sem-acesso { display: none !important; }
   .eq-topo { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(220px,1fr) auto; gap: 24px; align-items: center; margin-bottom: 16px; }
@@ -1014,6 +1018,7 @@
     <div class="menu">
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
+      <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Clientes</span></button>
       <button data-tela="rotina"><span class="mi" data-ic="m_tarefas"></span><span class="mt">Tarefas</span><span class="badge oculto" id="badge-hoje"></span></button>
       <div class="grupo">Atendimento</div>
       <button data-tela="conversas"><span class="mi" data-ic="m_conversas"></span><span class="mt">Conversas</span><span class="badge oculto" id="badge-conv" title="Esperando resposta"></span></button>
@@ -1060,6 +1065,7 @@
     </div>
 
     <section id="tela-dashboard"></section>
+    <section id="tela-clientes" class="oculto"></section>
     <section id="tela-rotina" class="oculto"></section>
     <section id="tela-conversas" class="oculto"></section>
     <section id="tela-crm" class="oculto"></section>
@@ -1099,6 +1105,7 @@ const IC = {
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>',
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>',
   m_resultados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-6"/></svg>',
+  m_clientes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16 11 2 2 4-4"/></svg>',
   m_tarefas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
   m_conversas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l1.5-3.5A7.5 7.5 0 1 1 9 17.5z"/></svg>',
   m_funil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>',
@@ -1431,10 +1438,10 @@ function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[camp
 
 function desenhar() {
   if (estado.perfil) aplicarEquipe();
-  ['dashboard', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe' }[estado.tela];
+  ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
+  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Clientes', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe' }[estado.tela];
   aplicarMenu();
-  const comPeriodo = estado.tela === 'dashboard';
+  const comPeriodo = estado.tela === 'dashboard' || estado.tela === 'clientes';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
   document.querySelectorAll('[data-per]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.per === $('sel-periodo').value)));
   $('periodo-datas').classList.toggle('oculto', !comPeriodo || $('sel-periodo').value !== 'custom');
@@ -1446,6 +1453,7 @@ function desenhar() {
   const trava = telaTrancada(estado.tela);
   if (trava) { $('tela-' + estado.tela).innerHTML = blocoTrancado(trava); ligarTrancados($('tela-' + estado.tela)); return; }
   if (estado.tela === 'dashboard') telaDashboard();
+  if (estado.tela === 'clientes') telaClientes();
   if (estado.tela === 'rotina') telaRotina();
   if (estado.tela === 'conversas') telaConversas();
   if (estado.tela === 'crm') telaCRM();
@@ -1735,21 +1743,9 @@ function telaDashboard() {
       <span style="font-size:15px; font-weight:600">${esc(e.nome)}</span><span style="display:flex; align-items:center; gap:8px"><span style="font-size:24px; font-weight:800">${chegaram[i]}</span><span class="seta">${aberto ? '▴' : '▾'}</span></span></button></div>`;
   }).join('');
 
-  const opc = (vals, atual, todos) => `<option value="">${todos}</option>` + vals.map((v) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(v)}</option>`).join('');
-  const temFiltro = f.origem || f.campanha || f.lugar;
-  const modoTab = telaDashboard._por || 'campanha';
-  const g = {};
-  lista.forEach((c) => { const k = c[modoTab] || (modoTab === 'campanha' ? 'Sem campanha' : 'Não informado'); g[k] = g[k] || { n: 0, av: 0, origem: c.origem }; g[k].n++; if ((etapaDe(c)?.ordem ?? 0) >= 2) g[k].av++; });
-  const linhasTab = Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
 
   $('tela-dashboard').innerHTML = `
-    <div class="card filtros" style="margin-bottom:12px">
-      <div><label for="fl-origem">De onde veio</label><select id="fl-origem">${`<option value="">Todas as origens</option>` + Object.entries(ORIGEM).map(([k, o]) => `<option value="${k}" ${k === f.origem ? 'selected' : ''}>${o.nome}</option>`).join('')}</select></div>
-      <div><label for="fl-campanha">Campanha</label><select id="fl-campanha">${opc(valoresDe('campanha'), f.campanha, 'Todas as campanhas')}</select></div>
-      <div><label for="fl-lugar">Lugar</label><select id="fl-lugar">${opc(valoresDe('lugar'), f.lugar, 'Todos os lugares')}</select></div>
-      ${temFiltro ? '<div style="flex:0 0 auto"><button class="btn-sec" id="fl-limpar">Limpar filtros</button></div>' : ''}
-    </div>
-    <div style="font-size:13px; color:var(--tx3); margin:0 0 12px">Período: ${esc(textoPeriodo())}${temFiltro ? ` · mostrando ${total} de ${doPeriodo.length} conversas` : ''}</div>
+    ${filtrosResultados(total, doPeriodo.length)}
     <div class="kpis">
       ${kpiCard('Conversas novas', total, `${total === 1 ? 'conversa' : 'conversas'} no WhatsApp`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
       ${iMeio >= 0 && iMeio !== iVenda ? kpiCard(etapas[iMeio].nome, chegaram[iMeio], `${pct(chegaram[iMeio], total)}% das conversas (${chegaram[iMeio]} de ${total})`, chegaramAnt ? deltaHTML(chegaram[iMeio], chegaramAnt[iMeio]) : '') : ''}
@@ -1772,6 +1768,50 @@ function telaDashboard() {
       ${ultimasConversas(lista)}
     </div>
     ${listaEtapa(lista)}
+    <a class="ir-clientes card" href="#" id="ir-clientes"><span>${icone('m_clientes', 20)}</span><span><b>Quem virou cliente?</b><small>Qualidade por fonte, clientes novos e fidelizados, ${esc(etapaVenda()?.nome || 'vendas')} e por campanha agora ficam em Clientes.</small></span><span class="ir-seta">›</span></a>`;
+  ligarFiltros(telaDashboard);
+  $('ir-clientes').addEventListener('click', (ev2) => { ev2.preventDefault(); estado.tela = 'clientes'; marcarMenu(); desenhar(); window.scrollTo(0, 0); });
+  document.querySelectorAll('[data-etapa-res]').forEach((b) => b.addEventListener('click', () => {
+    const id = Number(b.dataset.etapaRes); telaDashboard._etapa = telaDashboard._etapa === id ? null : id;
+    telaDashboard._soAqui = false; telaDashboard();
+    if (telaDashboard._etapa) $('lista-etapa')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }));
+  if ($('le-fechar')) $('le-fechar').addEventListener('click', () => { telaDashboard._etapa = null; telaDashboard(); });
+  if ($('le-so')) $('le-so').addEventListener('change', (ev) => { telaDashboard._soAqui = ev.target.checked; telaDashboard(); $('lista-etapa')?.scrollIntoView({ block: 'nearest' }); });
+  document.querySelectorAll('[data-abrir-lead]').forEach((tr) => { const ir = () => { estado.aberto = Number(tr.dataset.abrirLead); estado.tela = 'conversas'; marcarMenu(); desenhar(); }; tr.addEventListener('click', ir); tr.addEventListener('keydown', (k) => { if (k.key === 'Enter') ir(); }); });
+  $('tm-segunda').addEventListener('change', (ev2) => { telaDashboard._segunda = ev2.target.checked; tempoResposta(lista); });
+  tempoResposta(lista);
+}
+
+// filtros de origem/campanha/lugar (Resultados e Clientes usam os mesmos)
+function filtrosResultados(total, totalPeriodo) {
+  const f = estado.filtro; const temFiltro = f.origem || f.campanha || f.lugar;
+  const opc = (vals, atual, todos) => `<option value="">${todos}</option>` + vals.map((v) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  return `<div class="card filtros" style="margin-bottom:12px">
+      <div><label for="fl-origem">De onde veio</label><select id="fl-origem">${`<option value="">Todas as origens</option>` + Object.entries(ORIGEM).map(([k, o]) => `<option value="${k}" ${k === f.origem ? 'selected' : ''}>${o.nome}</option>`).join('')}</select></div>
+      <div><label for="fl-campanha">Campanha</label><select id="fl-campanha">${opc(valoresDe('campanha'), f.campanha, 'Todas as campanhas')}</select></div>
+      <div><label for="fl-lugar">Lugar</label><select id="fl-lugar">${opc(valoresDe('lugar'), f.lugar, 'Todos os lugares')}</select></div>
+      ${temFiltro ? '<div style="flex:0 0 auto"><button class="btn-sec" id="fl-limpar">Limpar filtros</button></div>' : ''}
+    </div>
+    <div style="font-size:13px; color:var(--tx3); margin:0 0 12px">Período: ${esc(textoPeriodo())}${temFiltro ? ` · mostrando ${total} de ${totalPeriodo} conversas` : ''}</div>`;
+}
+function ligarFiltros(redesenhar) {
+  ['origem', 'campanha', 'lugar'].forEach((k) => $('fl-' + k).addEventListener('change', (ev2) => { estado.filtro[k] = ev2.target.value; redesenhar(); }));
+  if ($('fl-limpar')) $('fl-limpar').addEventListener('click', () => { estado.filtro = { origem: '', campanha: '', lugar: '' }; redesenhar(); });
+}
+
+// ================= CLIENTES =================
+// Quem virou cliente de verdade: qualidade por fonte, novos e fidelizados, vendas (etapa de compra) e por campanha/lugar.
+function telaClientes() {
+  const doPeriodo = noPeriodo(estado.contatos.filter((c) => !c.importado));
+  const lista = comFiltro(doPeriodo);
+  const total = lista.length;
+  const modoTab = telaClientes._por || 'campanha';
+  const g = {};
+  lista.forEach((c) => { const k = c[modoTab] || (modoTab === 'campanha' ? 'Sem campanha' : 'Não informado'); g[k] = g[k] || { n: 0, av: 0, origem: c.origem }; g[k].n++; if ((etapaDe(c)?.ordem ?? 0) >= 2) g[k].av++; });
+  const linhasTab = Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
+  $('tela-clientes').innerHTML = `
+    ${filtrosResultados(total, doPeriodo.length)}
     ${cardQualidade(comFiltro(noPeriodo(estado.contatos)))}
     ${cardFidelizados(lista)}
     <div class="linha">
@@ -1784,20 +1824,9 @@ function telaDashboard() {
           : '<div class="vazio">Nada neste período.</div>'}
       </div>
     </div>`;
-  ['origem', 'campanha', 'lugar'].forEach((k) => $('fl-' + k).addEventListener('change', (ev2) => { estado.filtro[k] = ev2.target.value; telaDashboard(); }));
-  if ($('fl-limpar')) $('fl-limpar').addEventListener('click', () => { estado.filtro = { origem: '', campanha: '', lugar: '' }; telaDashboard(); });
-  document.querySelectorAll('[data-por]').forEach((b) => b.addEventListener('click', () => { telaDashboard._por = b.dataset.por; telaDashboard(); }));
-  document.querySelectorAll('[data-etapa-res]').forEach((b) => b.addEventListener('click', () => {
-    const id = Number(b.dataset.etapaRes); telaDashboard._etapa = telaDashboard._etapa === id ? null : id;
-    telaDashboard._soAqui = false; telaDashboard();
-    if (telaDashboard._etapa) $('lista-etapa')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }));
+  ligarFiltros(telaClientes);
+  document.querySelectorAll('#tela-clientes [data-por]').forEach((b) => b.addEventListener('click', () => { telaClientes._por = b.dataset.por; telaClientes(); }));
   if ($('bt-importar')) $('bt-importar').addEventListener('click', abrirImportar);
-  if ($('le-fechar')) $('le-fechar').addEventListener('click', () => { telaDashboard._etapa = null; telaDashboard(); });
-  if ($('le-so')) $('le-so').addEventListener('change', (ev) => { telaDashboard._soAqui = ev.target.checked; telaDashboard(); $('lista-etapa')?.scrollIntoView({ block: 'nearest' }); });
-  document.querySelectorAll('[data-abrir-lead]').forEach((tr) => { const ir = () => { estado.aberto = Number(tr.dataset.abrirLead); estado.tela = 'conversas'; marcarMenu(); desenhar(); }; tr.addEventListener('click', ir); tr.addEventListener('keydown', (k) => { if (k.key === 'Enter') ir(); }); });
-  $('tm-segunda').addEventListener('change', (ev2) => { telaDashboard._segunda = ev2.target.checked; tempoResposta(lista); });
-  tempoResposta(lista);
   carregarVendas();
 }
 
@@ -5507,7 +5536,8 @@ const TELAS_EQUIPE = [
   ['conversas', 'Conversas', 'Responder os clientes'],
   ['crm', 'Funil', 'Mudar a etapa de cada cliente'],
   ['rotina', 'Tarefas', 'Lembretes do dia e quem chamar'],
-  ['dashboard', 'Resultados', 'Faturamento, vendas e de onde vem cada cliente'],
+  ['dashboard', 'Resultados', 'Conversas, funil e de onde vem cada cliente'],
+  ['clientes', 'Clientes', 'Quem virou cliente, voltou e quanto gastou'],
   ['links', 'Links rastreáveis', 'Criar e ver os links'],
   ['modelos', 'Mensagens', 'Modelos e mensagens automáticas'],
   ['ia', 'Atendente IA 24h', 'Montar e mudar as trilhas da IA'],
