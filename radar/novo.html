@@ -836,6 +836,62 @@
   .lista-ed { display: flex; flex-direction: column; gap: 8px; }
   .lib { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--solido-2); border: 1px solid var(--line); }
   .lib button { flex: 1; min-height: 36px; padding: 0 6px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--tx2); cursor: pointer; font: inherit; font-size: 12.5px; }
+  /* ---- planos e acessos ---- */
+  nav { position: relative; }
+  .eu-topo { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--card-solido); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 2px 0 8px; color: var(--tx); cursor: pointer; font: inherit; text-align: left; }
+  .eu-topo:hover, .eu-topo[aria-expanded="true"] { border-color: var(--verde-bd); }
+  .eu-topo-av { width: 32px; height: 32px; border-radius: 50%; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; font-weight: 800; flex: none; overflow: hidden; }
+  .eu-topo-av.grande { width: 56px; height: 56px; }
+  .eu-topo-txt { min-width: 0; flex: 1; } .eu-topo-txt b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eu-topo-txt small { display: block; font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eu-topo-seta { color: var(--tx3); display: inline-flex; }
+  .menu-eu { position: absolute; z-index: 60; left: 14px; right: 14px; top: 132px; background: var(--card-solido); border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .menu-eu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--tx); font: inherit; font-size: 14px; padding: 10px; border-radius: 9px; cursor: pointer; text-align: left; }
+  .menu-eu button:hover, .menu-eu button:focus-visible { background: var(--solido-2); outline: none; }
+  .menu-eu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+  #app.menu-mini nav .eu-topo { justify-content: center; padding: 6px 0; } #app.menu-mini nav .eu-topo-txt, #app.menu-mini nav .eu-topo-seta { display: none; }
+  #app.menu-mini .menu-eu { left: 10px; right: auto; width: 220px; }
+  nav .menu button.trancado-menu .mt, nav .menu button.trancado-menu .mi { opacity: .6; }
+  .tranca { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--tx3); }
+  #app.menu-mini nav .tranca .selo-liberar { display: none; } #app.menu-mini nav .tranca { position: absolute; top: 2px; right: 2px; }
+  .selo-liberar { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--verde-claro); background: var(--verde-bg); border: 1px solid var(--verde-bd); border-radius: 99px; padding: 2px 7px 2px 5px; white-space: nowrap; }
+  .card.trancado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 48px 24px; }
+  .card.trancado h2 { margin: 0; font-size: 20px; } .card.trancado p { margin: 0; color: var(--tx2); max-width: 460px; }
+  .trancado-ic { width: 56px; height: 56px; border-radius: 16px; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; }
+  .area-trancada { position: relative; } .area-trancada > *:not(.cobre-trancado) { filter: blur(2px); opacity: .45; pointer-events: none; user-select: none; }
+  .cobre-trancado { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--tx); z-index: 2; padding: 20px; }
+  .pl-cab { padding: 20px 22px 6px; display: flex; gap: 12px; align-items: flex-start; }
+  .pl-cab h2 { margin: 0; font-size: 19px; } .pl-cab p { margin: 4px 0 0; color: var(--tx2); font-size: 13.5px; }
+  .pl-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; flex: none; }
+  .pl-corpo { padding: 10px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .pl-lista { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+  .pl-mod { display: flex; align-items: center; gap: 10px; padding: 10px; font-size: 14px; }
+  .pl-mod small { display: block; color: var(--tx3); font-size: 12px; } .pl-mod.off { color: var(--tx3); }
+  .pl-ok, .pl-no { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .pl-ok { background: var(--verde); color: #04130C; } .pl-no { background: var(--solido-2); color: var(--tx3); }
+  .pl-fim { margin-left: auto; border: 0; background: none; padding: 0; cursor: pointer; }
+  .pl-lim { display: flex; flex-direction: column; gap: 6px; } .pl-lim-l { display: flex; justify-content: space-between; font-size: 14px; } .pl-lim-l b { font-variant-numeric: tabular-nums; }
+  .pl-barra { height: 8px; border-radius: 99px; background: var(--solido-2); overflow: hidden; } .pl-barra i { display: block; height: 100%; background: var(--verde); border-radius: 99px; } .pl-barra.cheia i { background: #F59E0B; }
+  .pl-bts { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; } .pl-bts a.btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .ac-lista { display: flex; flex-direction: column; gap: 10px; }
+  .ac-linha { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-solido); }
+  .ac-linha.cab { background: none; border: 0; padding: 0 16px; font-size: 12px; color: var(--tx3); text-transform: uppercase; letter-spacing: .06em; }
+  .ac-linha b { font-size: 14.5px; display: block; } .ac-linha small { color: var(--tx3); font-size: 12px; }
+  .ac-mods { display: flex; gap: 8px; flex-wrap: wrap; } .ac-mi { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tx2); } .ac-mi.off { color: var(--tx3); opacity: .7; }
+  .ac-num { font-variant-numeric: tabular-nums; }
+  .ac-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ac-seg button { border: 1px solid var(--line); background: none; color: var(--tx2); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .ac-seg button[aria-pressed="true"] { border-color: var(--verde); background: var(--verde-bg); color: var(--verde-claro); font-weight: 700; }
+  .ac-seg button:disabled { cursor: default; }
+  .ac-grade { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+  .ac-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card-solido); }
+  .ac-card > h3 { margin: 0; padding: 14px 14px 4px; font-size: 14px; } .ac-card > p { margin: 0; padding: 0 14px 6px; font-size: 12.5px; color: var(--tx3); }
+  .ac-tog, .ac-step { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+  .ac-tog + .ac-tog, .ac-step + .ac-step { border-top: 1px solid var(--line); }
+  .ac-tog b, .ac-step b { font-size: 14px; display: block; } .ac-tog small, .ac-step small { color: var(--tx3); font-size: 12px; display: block; }
+  .ac-ctl { display: flex; align-items: center; gap: 6px; } .ac-ctl button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--solido-2); color: var(--tx); font-size: 18px; cursor: pointer; }
+  .ac-ctl input { width: 70px; text-align: center; font-weight: 800; }
+  @media (max-width: 860px) { .ac-grade { grid-template-columns: 1fr; } .ac-linha { grid-template-columns: 1fr 1fr; } .ac-linha.cab { display: none; } }
   .lib button[aria-pressed="true"] { background: var(--verde); color: #04130C; font-weight: 700; }
   .tr-slider { display: flex; flex-direction: column; gap: 4px; }
   .tr-txt { margin: 0; font-size: 13px; color: var(--tx2); }
@@ -915,6 +971,8 @@
 <div id="app" class="oculto">
   <nav aria-label="Menu principal">
     <div class="logo"><div class="logo-nome"><div class="logo-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg></div><span>Radar</span></div><button type="button" class="nav-recolher" id="bt-menu" aria-label="Recolher menu" title="Recolher menu" aria-expanded="true"><span data-ic="voltar"></span></button></div>
+    <button type="button" class="eu-topo" id="bt-eu" aria-haspopup="menu" aria-expanded="false"><span class="eu-topo-av" id="eu-topo-av" aria-hidden="true"></span><span class="eu-topo-txt"><b id="eu-topo-nome"></b><small id="eu-topo-plano"></small></span><span class="eu-topo-seta" data-ic="seta_baixo"></span></button>
+    <div class="menu-eu oculto" id="menu-eu" role="menu"></div>
     <div class="menu">
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
@@ -930,10 +988,10 @@
     </div>
     <div id="saldo-creditos" class="creditos oculto" title="Créditos pra enviar mensagens pelo Radar"></div>
     <div class="rodape">
-      <div class="eu"><button type="button" class="eu-av" id="quem-av" title="Trocar minha foto" aria-label="Trocar minha foto">?</button><input type="file" id="quem-arq" class="oculto" accept="image/jpeg,image/png,image/webp"><span class="eu-txt"><b id="quem-nome"></b><span id="quem"></span></span></div>
+      <div class="eu oculto"><button type="button" class="eu-av" id="quem-av" title="Trocar minha foto" aria-label="Trocar minha foto">?</button><input type="file" id="quem-arq" class="oculto" accept="image/jpeg,image/png,image/webp"><span class="eu-txt"><b id="quem-nome"></b><span id="quem"></span></span></div>
       <div class="rodape-bts">
         <button class="btn-sec bt-tema" id="bt-tema" type="button"><span class="bola" aria-hidden="true"></span><span id="bt-tema-txt">Tema claro</span></button>
-        <button class="btn-sec bt-sair" id="bt-sair" type="button" aria-label="Sair"></button>
+        <button class="btn-sec bt-sair oculto" id="bt-sair" type="button" aria-label="Sair"></button>
       </div>
     </div>
   </nav>
@@ -971,6 +1029,7 @@
     <section id="tela-links" class="oculto"></section>
     <section id="tela-modelos" class="oculto"></section>
     <section id="tela-config" class="oculto"></section>
+    <section id="tela-acessos" class="oculto"></section>
   </main>
 </div>
 <div id="toast" class="oculto" role="status"></div>
@@ -1126,7 +1185,7 @@ async function iniciar() {
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
 
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   const sel = $('sel-site');
   sel.innerHTML = (sites || []).map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
@@ -1331,21 +1390,25 @@ function comFiltro(lista) {
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
 function desenhar() {
-  ['dashboard', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações' }[estado.tela];
+  ['dashboard', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
+  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes' }[estado.tela];
   aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
   document.querySelectorAll('[data-per]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.per === $('sel-periodo').value)));
   $('periodo-datas').classList.toggle('oculto', !comPeriodo || $('sel-periodo').value !== 'custom');
   atualizarBadges();
+  aplicarAcessos();
+  if (estado.tela === 'acessos') { $('subtitulo').textContent = 'O que cada cliente pode usar no Radar'; return telaAcessos(); }
+  const trava = telaTrancada(estado.tela);
+  if (trava) { $('tela-' + estado.tela).innerHTML = blocoTrancado(trava); ligarTrancados($('tela-' + estado.tela)); return; }
   if (estado.tela === 'dashboard') telaDashboard();
   if (estado.tela === 'rotina') telaRotina();
   if (estado.tela === 'conversas') telaConversas();
   if (estado.tela === 'crm') telaCRM();
   if (estado.tela === 'ia') telaIA();
   if (estado.tela === 'links') telaLinks();
-  if (estado.tela === 'modelos') telaModelos();
+  if (estado.tela === 'modelos') Promise.resolve(telaModelos()).then(travarAutomacoes);
   if (estado.tela === 'config') telaConfig();
 }
 
@@ -3217,7 +3280,7 @@ async function conectarWhatsapp(siteId) {
     if (!r.ok) { st.textContent = r.erro || 'Erro ao conectar.'; st.style.color = 'var(--alerta)'; return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   })(); }, {
@@ -3879,7 +3942,7 @@ async function salvarCliente() {
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
   if (!r.ok) { $('cf-status').textContent = r.erro || 'Erro ao salvar.'; $('cf-status').style.color = 'var(--alerta)'; return false; }
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   estado.site = r.id; $('sel-site').value = r.id; estado.novoCliente = false;
@@ -5134,6 +5197,246 @@ async function assumirConversa(id) {
   const c = estado.contatos.find((x) => x.id === id); if (c) { if (c.ia_estado === 'atendendo') c.ia_estado = 'assumido'; c.ia_visto = true; }
   toast('Pronto, a conversa é sua. A IA não responde mais essa pessoa.');
   abrirConversa(id);
+}
+
+// ================= PLANOS E ACESSOS =================
+// Cada cliente tem sites.acessos: módulos (rastreio, automação, IA) e limites (números, atendentes, conversas da IA no mês).
+// Só o admin muda (salvar_acessos). O cliente vê o que não está liberado com cadeado e "Liberar".
+Object.assign(IC, {
+  cadeado: SV('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  subir: SV('<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/>'),
+  plano: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),
+  perfil: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  chaves: SV('<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/>'),
+  seta_baixo: SV('<path d="m6 9 6 6 6-6"/>'),
+  ok_circ: SV('<path d="M5 12.5 10 17l9-10"/>', 2.4),
+});
+const MODULOS = [
+  ['rastreio', 'Rastreio', 'Links rastreáveis, origem de cada cliente e vendas enviadas pra Meta'],
+  ['automacao', 'Mensagens automáticas', 'Sequências, lembrete de horário e reativação'],
+  ['ia', 'Atendente IA 24h', 'Responde, qualifica e passa pra sua equipe quem quer fechar'],
+];
+const ATALHOS_PLANO = [
+  ['rastreio', 'Rastreio', { rastreio: true, automacao: false, ia: false }],
+  ['rastreio_automacao', 'Rastreio + Automação', { rastreio: true, automacao: true, ia: false }],
+  ['rastreio_ia', 'Rastreio + IA', { rastreio: true, automacao: false, ia: true }],
+  ['completo', 'Completo', { rastreio: true, automacao: true, ia: true }],
+];
+const WHATS_JOTA = '5521969584264';
+function acessosDe(site) {
+  const a = site?.acessos || {};
+  const m = a.modulos || {}; const l = a.limites || {};
+  return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal',
+    modulos: { rastreio: m.rastreio !== false, automacao: m.automacao !== false, ia: m.ia !== false },
+    limites: { numeros: Number(l.numeros ?? 1), atendentes: Number(l.atendentes ?? 3), ia_conversas: Number(l.ia_conversas ?? 300) } };
+}
+const nomePlano = (a) => ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[1] || 'Personalizado';
+const ehAdmin = () => estado.perfil?.papel === 'admin';
+const siteAtual = () => (estado.sites || []).find((s) => s.id === estado.site);
+// telas que dependem de um módulo (só trava pra cliente; o admin vê tudo)
+const TELA_MODULO = { links: 'rastreio', ia: 'ia' };
+function telaTrancada(tela) {
+  if (ehAdmin()) return null;
+  const k = TELA_MODULO[tela]; if (!k) return null;
+  return acessosDe(siteAtual()).modulos[k] ? null : k;
+}
+const linkLiberar = (nome) => `https://wa.me/${WHATS_JOTA}?text=${encodeURIComponent(`Oi, Jota! Quero liberar ${nome} no Radar${siteAtual()?.nome ? ' (' + siteAtual().nome + ')' : ''}.`)}`;
+const seloLiberar = `<span class="selo-liberar">${icone('subir', 13)}Liberar</span>`;
+function blocoTrancado(k) {
+  const m = MODULOS.find(([x]) => x === k) || ['', 'Esse recurso', ''];
+  return `<div class="card trancado"><div class="trancado-ic">${icone('cadeado', 26)}</div>
+    <h2>${esc(m[1])} não está no seu plano</h2><p>${esc(m[2])}.</p>
+    <button class="btn" type="button" data-liberar="${k}">${icone('subir', 16)} Pedir pra liberar</button>
+    <p class="ajuda" style="margin:0">Abre o WhatsApp da Jota Ads com a mensagem pronta.</p></div>`;
+}
+function ligarTrancados(el) {
+  el.querySelectorAll('[data-liberar]').forEach((b) => b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); avisoTrancado(b.dataset.liberar); }));
+}
+function avisoTrancado(k) {
+  const m = MODULOS.find(([x]) => x === k) || ['', 'Esse recurso', ''];
+  const dlg = document.createElement('dialog'); dlg.className = 'modal';
+  dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('subir', 22)}</div><div><h2>${esc(m[1])} não está no seu plano</h2><p>${esc(m[2])}.</p></div></div>
+    <div class="pl-corpo"><div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Agora não</button><a class="btn" href="${esc(linkLiberar(m[1]))}" target="_blank" rel="noopener">${icone('subir', 16)} Pedir pra liberar</a></div>
+    <p class="ajuda" style="margin:0; text-align:right">Abre o WhatsApp da Jota Ads com a mensagem pronta.</p></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close()); dlg.showModal();
+}
+
+// ---------- menu do perfil (topo do menu lateral) ----------
+function desenharEu() {
+  const p = estado.perfil; if (!p) return;
+  $('eu-topo-av').innerHTML = fotoHTML(p.foto_path, p.nome, 32);
+  $('eu-topo-nome').textContent = p.nome || (ehAdmin() ? 'Admin' : 'Você');
+  $('eu-topo-plano').textContent = ehAdmin() ? 'Admin · Jota Ads' : 'Plano ' + nomePlano(acessosDe(siteAtual()));
+}
+function fecharMenuEu() { $('menu-eu').classList.add('oculto'); $('bt-eu').setAttribute('aria-expanded', 'false'); }
+$('bt-eu').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  const m = $('menu-eu');
+  if (!m.classList.contains('oculto')) return fecharMenuEu();
+  m.innerHTML = `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>
+    ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="acessos">${icone('chaves', 16)} Acessos dos clientes</button>` : ''}
+    <button role="menuitem" type="button" data-eu="perfil">${icone('perfil', 16)} Perfil</button>
+    <hr><button role="menuitem" type="button" data-eu="sair">${icone('sair', 16)} Sair</button>`;
+  m.style.top = ($('bt-eu').offsetTop + $('bt-eu').offsetHeight + 6) + 'px';
+  m.classList.remove('oculto'); $('bt-eu').setAttribute('aria-expanded', 'true');
+  m.querySelector('[data-eu]').focus();
+  m.querySelectorAll('[data-eu]').forEach((b) => b.addEventListener('click', () => {
+    fecharMenuEu();
+    const k = b.dataset.eu;
+    if (k === 'sair') return $('bt-sair').click();
+    if (k === 'perfil') return abrirPerfil();
+    if (k === 'plano') return abrirSeuPlano();
+    if (k === 'acessos') { estado.tela = 'acessos'; marcarMenu(); desenhar(); }
+  }));
+});
+document.addEventListener('click', (ev) => { if (!$('menu-eu').classList.contains('oculto') && !$('menu-eu').contains(ev.target)) fecharMenuEu(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('menu-eu').classList.contains('oculto')) { fecharMenuEu(); $('bt-eu').focus(); } });
+
+// trava os itens do menu e a área de mensagens automáticas conforme o plano
+function aplicarAcessos() {
+  desenharEu();
+  document.querySelectorAll('nav .menu .tranca').forEach((x) => x.remove());
+  document.querySelectorAll('nav .menu button.trancado-menu').forEach((b) => b.classList.remove('trancado-menu'));
+  if (ehAdmin()) return;
+  const a = acessosDe(siteAtual());
+  const ia = $('menu-ia');
+  if (!a.modulos.ia) ia.classList.remove('oculto'); else ia.classList.add('oculto');
+  Object.entries(TELA_MODULO).forEach(([tela, k]) => {
+    if (a.modulos[k]) return;
+    const b = document.querySelector(`nav .menu button[data-tela="${tela}"]`); if (!b) return;
+    b.classList.add('trancado-menu');
+    b.insertAdjacentHTML('beforeend', `<span class="tranca" aria-label="Bloqueado no seu plano">${icone('cadeado', 13)}${seloLiberar}</span>`);
+  });
+}
+// a seção de mensagens automáticas fica travada sem o módulo
+function travarAutomacoes() {
+  if (ehAdmin() || acessosDe(siteAtual()).modulos.automacao) return;
+  const c = $('seq-card'); if (!c) return;
+  c.classList.add('area-trancada');
+  c.insertAdjacentHTML('beforeend', `<div class="cobre-trancado">${icone('cadeado', 22)}<b>Mensagens automáticas não estão no seu plano</b><button class="btn" type="button" data-liberar="automacao">${icone('subir', 16)} Pedir pra liberar</button></div>`);
+  ligarTrancados(c);
+}
+
+// ---------- Seu plano ----------
+async function abrirSeuPlano() {
+  const site = siteAtual(); const a = acessosDe(site);
+  const dlg = document.createElement('dialog'); dlg.className = 'modal';
+  const lim = (rot, usado, total, dica) => { const p = total ? Math.min(100, Math.round((usado / total) * 100)) : 0;
+    return `<div class="pl-lim"><div class="pl-lim-l"><span>${rot}</span><b>${usado} de ${total}</b></div><div class="pl-barra ${usado >= total ? 'cheia' : ''}"><i style="width:${p}%"></i></div>${dica ? `<span class="ajuda" style="margin:0">${dica}</span>` : ''}</div>`; };
+  const desenhar = (uso) => {
+    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('plano', 22)}</div><div><h2>Seu plano</h2><p>${esc(nomePlano(a))} · ${a.ciclo === 'anual' ? 'anual' : 'mensal'}${site?.nome ? ' · ' + esc(site.nome) : ''}</p></div></div>
+      <div class="pl-corpo">
+        <div class="pl-lista">
+          <div class="pl-mod"><span class="pl-ok">${icone('ok_circ', 12)}</span><span>Plataforma<small>Conversas, funil, tarefas e resultados</small></span></div>
+          ${MODULOS.map(([k, n, d]) => `<div class="pl-mod ${a.modulos[k] ? '' : 'off'}">${a.modulos[k] ? `<span class="pl-ok">${icone('ok_circ', 12)}</span>` : `<span class="pl-no">${icone('cadeado', 12)}</span>`}<span>${n}<small>${d}</small></span>${a.modulos[k] ? '' : `<button type="button" class="pl-fim" data-liberar="${k}">${seloLiberar}</button>`}</div>`).join('')}
+        </div>
+        ${uso ? `<div style="display:flex; flex-direction:column; gap:14px">
+          ${lim('Números de WhatsApp', uso.numeros, a.limites.numeros, uso.numeros >= a.limites.numeros ? 'Precisa de outra unidade? Peça pra liberar mais um número.' : '')}
+          ${lim('Atendentes', uso.atendentes, a.limites.atendentes, uso.atendentes < a.limites.atendentes ? `Você pode ter mais ${a.limites.atendentes - uso.atendentes} ${a.limites.atendentes - uso.atendentes === 1 ? 'pessoa' : 'pessoas'}.` : 'Chegou no limite de atendentes.')}
+          ${a.modulos.ia ? lim('Conversas da IA neste mês', uso.ia_conversas, a.limites.ia_conversas, '') : ''}
+        </div>` : '<p class="ajuda" style="margin:0">Carregando o uso…</p>'}
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button>
+          ${ehAdmin() ? `<button class="btn" type="button" data-editar>${icone('chaves', 16)} Editar acessos</button>` : `<a class="btn" href="${esc(linkLiberar('mais recursos'))}" target="_blank" rel="noopener">${icone('subir', 16)} Quero mais recursos</a>`}</div>
+      </div>`;
+    dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-editar]')?.addEventListener('click', () => { dlg.close(); editarAcessos(site); });
+    ligarTrancados(dlg);
+  };
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  desenhar(null); dlg.showModal();
+  const { data, error } = await sb.rpc('uso_do_plano', { p_site: estado.site });
+  if (dlg.open) desenhar(error ? { numeros: site?.whatsapp_phone_number_id ? 1 : 0, atendentes: 0, ia_conversas: 0 } : data);
+}
+
+// ---------- Perfil ----------
+function abrirPerfil() {
+  const p = estado.perfil;
+  const dlg = document.createElement('dialog'); dlg.className = 'modal';
+  dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('perfil', 22)}</div><div><h2>Perfil</h2><p>${esc(p.nome || '')} · ${ehAdmin() ? 'Administrador' : 'Cliente'}</p></div></div>
+    <div class="pl-corpo">
+      <div class="linha" style="align-items:center; gap:14px"><span class="eu-topo-av grande">${fotoHTML(p.foto_path, p.nome, 56)}</span><button class="btn-sec" type="button" id="pf-foto">Trocar foto</button></div>
+      <form id="pf-form" style="display:flex; flex-direction:column; gap:10px">
+        <div><label for="pf-senha">Nova senha</label><input id="pf-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Pelo menos 8 caracteres"></div>
+        <div><label for="pf-senha2">Repita a nova senha</label><input id="pf-senha2" type="password" autocomplete="new-password" minlength="8"></div>
+        <p class="ajuda" id="pf-status" role="status" style="margin:0"></p>
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button><button class="btn" type="submit">Trocar senha</button></div>
+      </form></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+  dlg.querySelector('#pf-foto').addEventListener('click', () => { dlg.close(); $('quem-arq').click(); });
+  dlg.querySelector('#pf-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const s1 = dlg.querySelector('#pf-senha').value, s2 = dlg.querySelector('#pf-senha2').value; const st = dlg.querySelector('#pf-status');
+    if (s1.length < 8) { st.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; st.style.color = 'var(--alerta)'; return; }
+    if (s1 !== s2) { st.textContent = 'As duas senhas estão diferentes.'; st.style.color = 'var(--alerta)'; return; }
+    st.textContent = 'Salvando…'; st.style.color = 'var(--tx2)';
+    const { error } = await sb.auth.updateUser({ password: s1 });
+    st.textContent = error ? 'Não trocou: ' + error.message : 'Senha trocada.'; st.style.color = error ? 'var(--alerta)' : 'var(--verde)';
+    if (!error) { dlg.querySelector('#pf-senha').value = ''; dlg.querySelector('#pf-senha2').value = ''; }
+  });
+  dlg.showModal();
+}
+
+// ---------- tela do admin: Acessos dos clientes ----------
+async function telaAcessos() {
+  const el = $('tela-acessos');
+  if (!ehAdmin()) { el.innerHTML = '<div class="card">Só o administrador vê essa tela.</div>'; return; }
+  const sites = estado.sites || [];
+  const usos = {};
+  await Promise.all(sites.map(async (s) => { const { data } = await sb.rpc('uso_do_plano', { p_site: s.id }); usos[s.id] = data || {}; }));
+  el.innerHTML = `<div class="ac-lista">
+    <div class="ac-linha cab"><span>Cliente</span><span>Plano</span><span>Módulos</span><span>Números</span><span>Atendentes</span><span></span></div>
+    ${sites.map((s) => { const a = acessosDe(s); const u = usos[s.id] || {}; const np = nomePlano(a);
+      return `<div class="ac-linha"><span><b>${esc(s.nome)}</b><small>${a.ciclo === 'anual' ? 'Anual' : 'Mensal'}</small></span>
+        <span><span class="chip ${np === 'Personalizado' ? '' : 'verde'}">${esc(np)}</span></span>
+        <span class="ac-mods">${MODULOS.map(([k, n]) => `<span class="ac-mi ${a.modulos[k] ? '' : 'off'}">${icone(a.modulos[k] ? 'ok_circ' : 'cadeado', 11)}${n === 'Mensagens automáticas' ? 'Automação' : n === 'Atendente IA 24h' ? 'IA' : n}</span>`).join('')}</span>
+        <span class="ac-num">${u.numeros ?? 0} de ${a.limites.numeros}</span><span class="ac-num">${u.atendentes ?? 0} de ${a.limites.atendentes}</span>
+        <span><button class="btn-sec" type="button" data-ac="${esc(s.id)}">Editar acessos</button></span></div>`; }).join('') || '<div class="card">Nenhum cliente ainda.</div>'}
+  </div>`;
+  el.querySelectorAll('[data-ac]').forEach((b) => b.addEventListener('click', () => editarAcessos(sites.find((s) => s.id === b.dataset.ac))));
+}
+function editarAcessos(site) {
+  if (!site) return;
+  const a = JSON.parse(JSON.stringify(acessosDe(site)));
+  const dlg = document.createElement('dialog'); dlg.className = 'modal modal-lead';
+  const desenhar = () => {
+    if (a.modulos.ia && !a.limites.ia_conversas) a.limites.ia_conversas = 300;
+    const atalho = ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[0] || 'personalizado';
+    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('chaves', 22)}</div><div><h2>Acessos · ${esc(site.nome)}</h2><p>Escolha um atalho e ajuste o que quiser só pra esse cliente.</p></div></div>
+      <div class="pl-corpo">
+        <div><label>Atalho de plano</label><div class="ac-seg">${ATALHOS_PLANO.map(([k, n]) => `<button type="button" data-atalho="${k}" aria-pressed="${atalho === k}">${n}</button>`).join('')}<button type="button" disabled aria-pressed="${atalho === 'personalizado'}">Personalizado</button></div></div>
+        <div><label>Cobrança</label><div class="ac-seg">${[['mensal', 'Mensal'], ['anual', 'Anual']].map(([k, n]) => `<button type="button" data-ciclo="${k}" aria-pressed="${a.ciclo === k}">${n}</button>`).join('')}</div></div>
+        <div class="ac-grade">
+          <div class="ac-card"><h3>Módulos</h3><p>Desligado: o cliente vê com cadeado e “Liberar”.</p>
+            <div class="ac-tog"><span><b>Plataforma</b><small>Sempre inclusa: conversas, funil, tarefas, resultados</small></span><label class="chave"><input type="checkbox" checked disabled><span class="trilho" aria-hidden="true"></span><span class="oculto">Plataforma</span></label></div>
+            ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}</div>
+          <div class="ac-card"><h3>Limites</h3><p>O cliente não passa disso. Pedido a mais chega pra você.</p>
+            ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}</span>
+              <span class="ac-ctl"><button type="button" data-menos="${k}" data-passo="${passo}" data-min="${min}" aria-label="Menos ${n}">−</button><input type="number" data-lim="${k}" min="${min}" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-mais="${k}" data-passo="${passo}" aria-label="Mais ${n}">+</button></span></div>`).join('')}
+          </div>
+        </div>
+        <p class="ajuda" id="ac-status" role="status" style="margin:0"></p>
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Cancelar</button><button class="btn" type="button" data-salvar>Salvar acessos</button></div>
+      </div>`;
+    dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+    dlg.querySelectorAll('[data-atalho]').forEach((b) => b.addEventListener('click', () => { const at = ATALHOS_PLANO.find(([k]) => k === b.dataset.atalho); a.plano = at[0]; a.modulos = { ...at[2] }; desenhar(); }));
+    dlg.querySelectorAll('[data-ciclo]').forEach((b) => b.addEventListener('click', () => { a.ciclo = b.dataset.ciclo; desenhar(); }));
+    dlg.querySelectorAll('[data-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.mod] = i.checked; a.plano = 'personalizado'; desenhar(); }));
+    dlg.querySelectorAll('[data-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lim] = Math.max(Number(i.min) || 0, Math.round(Number(i.value) || 0)); desenhar(); }));
+    dlg.querySelectorAll('[data-menos]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.menos; a.limites[k] = Math.max(Number(b.dataset.min), a.limites[k] - Number(b.dataset.passo)); desenhar(); }));
+    dlg.querySelectorAll('[data-mais]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.mais; a.limites[k] = a.limites[k] + Number(b.dataset.passo); desenhar(); }));
+    dlg.querySelector('[data-salvar]').addEventListener('click', async () => {
+      const st = dlg.querySelector('#ac-status'); st.textContent = 'Salvando…'; st.style.color = 'var(--tx2)';
+      const atalho2 = ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[0];
+      const { data, error } = await sb.rpc('salvar_acessos', { p_site: site.id, p_acessos: { ...a, plano: atalho2 || 'personalizado' } });
+      if (error) { st.textContent = 'Não salvou: ' + error.message; st.style.color = 'var(--alerta)'; return; }
+      site.acessos = data; dlg.close(); toast('Acessos salvos'); desenhar2();
+    });
+  };
+  const desenhar2 = () => { aplicarAcessos(); if (estado.tela === 'acessos') telaAcessos(); };
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  desenhar(); dlg.showModal();
 }
 
 // ================= NAVEGAÇÃO =================
