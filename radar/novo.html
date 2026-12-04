@@ -892,6 +892,44 @@
   .ac-ctl { display: flex; align-items: center; gap: 6px; } .ac-ctl button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--solido-2); color: var(--tx); font-size: 18px; cursor: pointer; }
   .ac-ctl input { width: 70px; text-align: center; font-weight: 800; }
   @media (max-width: 860px) { .ac-grade { grid-template-columns: 1fr; } .ac-linha { grid-template-columns: 1fr 1fr; } .ac-linha.cab { display: none; } }
+  /* equipe */
+  nav .menu button.sem-acesso, nav .menu .grupo.sem-acesso { display: none !important; }
+  .eq-topo { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(220px,1fr) auto; gap: 24px; align-items: center; margin-bottom: 16px; }
+  .eq-topo h2 { margin: 0; font-size: 20px; } .eq-topo p { margin: 6px 0 0; color: var(--tx2); font-size: 14px; max-width: 560px; }
+  .eq-uso { display: flex; flex-direction: column; gap: 6px; }
+  .eq-lista { display: flex; flex-direction: column; gap: 10px; }
+  .eq-pessoa { display: grid; grid-template-columns: 44px minmax(0,1.5fr) minmax(0,1.3fr) 130px 130px 220px; gap: 16px; align-items: center; padding: 14px 18px; }
+  .eq-pessoa.pendente { border-style: dashed; background: none; }
+  .eq-av { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; font-weight: 800; }
+  .eq-av.vazio { background: var(--solido-2); color: var(--tx3); }
+  .eq-quem { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .eq-quem b { font-size: 15px; } .eq-quem b small { color: var(--tx3); font-weight: 400; }
+  .eq-quem > small { color: var(--tx3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eq-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center; }
+  .eq-papel { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; border-radius: 99px; padding: 2px 9px; border: 1px solid var(--line); color: var(--tx2); }
+  .eq-papel.cliente { background: var(--verde); border-color: var(--verde); color: #04130C; } .eq-papel.gerente { background: var(--verde-bg); border-color: var(--verde-bd); color: var(--verde-claro); }
+  .eq-num { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tx2); }
+  .eq-pend { font-size: 12px; color: #F59E0B; }
+  .eq-ve { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; min-width: 0; } .eq-ve small, .eq-stat small { color: var(--tx3); font-size: 11.5px; line-height: 1.3; }
+  .eq-stat { display: flex; flex-direction: column; gap: 2px; } .eq-stat b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .eq-acoes { display: flex; gap: 6px; justify-content: flex-end; } .eq-acoes .btn-sec { display: inline-flex; align-items: center; gap: 6px; }
+  .btn-sec.perigo { color: var(--alerta); } .btn-sec.perigo:hover { border-color: var(--alerta); }
+  .btn.perigo { background: var(--alerta); border-color: var(--alerta); color: #fff; } .pl-ic.alerta { background: rgba(239,68,68,.12); color: var(--alerta); }
+  .eq-papeis { margin-top: 16px; } .eq-papeis h3 { margin: 0 0 12px; font-size: 14px; }
+  .eq-papeis-g { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; } .eq-papeis-g p { margin: 8px 0 0; font-size: 13px; color: var(--tx2); }
+  .eq-papel-esc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .eq-papel-esc button { text-align: left; border: 1px solid var(--line); background: none; color: var(--tx); border-radius: 12px; padding: 12px 14px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+  .eq-papel-esc button small { color: var(--tx3); font-size: 12.5px; } .eq-papel-esc button[aria-pressed="true"] { border-color: var(--verde); background: var(--verde-bg); }
+  .eq-papel-esc button[aria-pressed="true"] b { color: var(--verde-claro); } .eq-papel-esc button:disabled { opacity: .45; cursor: not-allowed; }
+  .eq-checks { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; } .eq-checks.duas { display: grid; grid-template-columns: 1fr 1fr; }
+  .eq-check { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; cursor: pointer; margin: 0; font-weight: 400; }
+  .eq-check + .eq-check { border-top: 1px solid var(--line); } .eq-checks.duas .eq-check:nth-child(2) { border-top: 0; } .eq-checks.duas .eq-check:nth-child(odd) { border-right: 1px solid var(--line); }
+  .eq-check input { margin-top: 3px; accent-color: var(--verde); width: 16px; height: 16px; flex: none; }
+  .eq-check b { display: block; font-size: 13.5px; color: var(--tx); } .eq-check small { display: block; font-size: 12px; color: var(--tx3); } .eq-check.apagado { opacity: .55; }
+  .eq-link { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 12px; background: var(--solido-2); }
+  .eq-link code { flex: 1; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); } .eq-link .btn-sec { display: inline-flex; gap: 6px; align-items: center; }
+  .bolha small .autor { color: var(--tx); font-weight: 700; }
+  @media (max-width: 1100px) { .eq-pessoa { grid-template-columns: 44px minmax(0,1fr) auto; } .eq-ve, .eq-stat { grid-column: 2 / -1; } .eq-stat { flex-direction: row; align-items: baseline; gap: 8px; } .eq-stat small br { display: none; } .eq-topo { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .eq-papel-esc, .eq-checks.duas, .eq-papeis-g { grid-template-columns: 1fr; } .eq-checks.duas .eq-check { border-right: 0 !important; border-top: 1px solid var(--line) !important; } .eq-checks.duas .eq-check:first-child { border-top: 0 !important; } }
   .lib button[aria-pressed="true"] { background: var(--verde); color: #04130C; font-weight: 700; }
   .tr-slider { display: flex; flex-direction: column; gap: 4px; }
   .tr-txt { margin: 0; font-size: 13px; color: var(--tx2); }
@@ -1030,6 +1068,7 @@
     <section id="tela-modelos" class="oculto"></section>
     <section id="tela-config" class="oculto"></section>
     <section id="tela-acessos" class="oculto"></section>
+    <section id="tela-equipe" class="oculto"></section>
   </main>
 </div>
 <div id="toast" class="oculto" role="status"></div>
@@ -1152,7 +1191,7 @@ $('form-login').addEventListener('submit', async (e) => {
   e.preventDefault();
   if ((loginEstado().ate || 0) > Date.now()) { loginBloqueio(); return; }
   if (window.RADAR && window.RADAR.TURNSTILE_SITEKEY && !captchaToken) { $('erro-login').textContent = 'Confirme que você não é um robô.'; return; }
-  $('bt-entrar').disabled = true; $('erro-login').textContent = '';
+  $('bt-entrar').disabled = true; $('erro-login').textContent = ''; $('erro-login').style.color = '';
   const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('senha').value, options: captchaToken ? { captchaToken } : undefined });
   $('bt-entrar').disabled = false;
   if (captchaId !== null) { try { window.turnstile.reset(captchaId); } catch (_) { /* ok */ } captchaToken = null; }
@@ -1181,7 +1220,7 @@ async function iniciar() {
     await sb.auth.signOut(); return;
   }
   estado.perfil = perfil;
-  $('quem').textContent = perfil.papel === 'admin' ? 'Administrador' : 'Cliente';
+  $('quem').textContent = perfil.papel === 'admin' ? 'Administrador' : (PAPEIS[papelDe(perfil)]?.nome || 'Cliente');
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
 
@@ -1238,6 +1277,7 @@ async function carregar() {
   const nomeSite = $('sel-site').selectedOptions[0]?.textContent ?? '';
   $('subtitulo').textContent = nomeSite;
   mostrarLogoTopo();
+  carregarNomesEquipe();
 
   const [{ data: etapas }, { data: contatos }] = await Promise.all([
     sb.from('etapas').select('*').eq('site_id', estado.site).order('ordem'),
@@ -1390,8 +1430,9 @@ function comFiltro(lista) {
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
 function desenhar() {
-  ['dashboard', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes' }[estado.tela];
+  if (estado.perfil) aplicarEquipe();
+  ['dashboard', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
+  $('titulo').textContent = { dashboard: 'Resultados', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe' }[estado.tela];
   aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
@@ -1399,6 +1440,8 @@ function desenhar() {
   $('periodo-datas').classList.toggle('oculto', !comPeriodo || $('sel-periodo').value !== 'custom');
   atualizarBadges();
   aplicarAcessos();
+  aplicarEquipe();
+  if (estado.tela === 'equipe') { $('subtitulo').textContent = siteAtual()?.nome || ''; return telaEquipe(); }
   if (estado.tela === 'acessos') { $('subtitulo').textContent = 'O que cada cliente pode usar no Radar'; return telaAcessos(); }
   const trava = telaTrancada(estado.tela);
   if (trava) { $('tela-' + estado.tela).innerHTML = blocoTrancado(trava); ligarTrancados($('tela-' + estado.tela)); return; }
@@ -1960,6 +2003,7 @@ function bolhaHTML(m) {
     : m.automatico ? `<b>Automático</b> · ${m.tipo === 'template' ? 'modelo' : 'grátis'}`
     : m.tipo === 'template' ? '<b>Modelo enviado pelo Radar</b>'
     : m.tipo === 'celular' ? 'Respondido pelo celular · grátis'
+    : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar · 1 crédito`
     : '<b>Enviado pelo Radar</b> · 1 crédito';
   const midia = m.midia_path ? `<div class="midia" data-path="${esc(m.midia_path)}" data-mime="${esc(m.midia_mime || '')}" data-nome="${esc(m.midia_nome || '')}"><span style="font-size:12px; color:var(--tx3)">Carregando ${rotuloMidia(m)}…</span></div>` : '';
   const txt = m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
@@ -5267,14 +5311,15 @@ function desenharEu() {
   const p = estado.perfil; if (!p) return;
   $('eu-topo-av').innerHTML = fotoHTML(p.foto_path, p.nome, 32);
   $('eu-topo-nome').textContent = p.nome || (ehAdmin() ? 'Admin' : 'Você');
-  $('eu-topo-plano').textContent = ehAdmin() ? 'Admin · Jota Ads' : 'Plano ' + nomePlano(acessosDe(siteAtual()));
+  $('eu-topo-plano').textContent = ehAdmin() ? 'Admin · Jota Ads' : ehEquipe() ? `${PAPEIS[papelDe(p)].nome} · ${siteAtual()?.nome || ''}` : 'Plano ' + nomePlano(acessosDe(siteAtual()));
 }
 function fecharMenuEu() { $('menu-eu').classList.add('oculto'); $('bt-eu').setAttribute('aria-expanded', 'false'); }
 $('bt-eu').addEventListener('click', (ev) => {
   ev.stopPropagation();
   const m = $('menu-eu');
   if (!m.classList.contains('oculto')) return fecharMenuEu();
-  m.innerHTML = `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>
+  m.innerHTML = `${ehEquipe() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
+    ${cuidaDaEquipe() ? `<button role="menuitem" type="button" data-eu="equipe">${icone('equipe', 16)} Equipe</button>` : ''}
     ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="acessos">${icone('chaves', 16)} Acessos dos clientes</button>` : ''}
     <button role="menuitem" type="button" data-eu="perfil">${icone('perfil', 16)} Perfil</button>
     <hr><button role="menuitem" type="button" data-eu="sair">${icone('sair', 16)} Sair</button>`;
@@ -5287,7 +5332,7 @@ $('bt-eu').addEventListener('click', (ev) => {
     if (k === 'sair') return $('bt-sair').click();
     if (k === 'perfil') return abrirPerfil();
     if (k === 'plano') return abrirSeuPlano();
-    if (k === 'acessos') { estado.tela = 'acessos'; marcarMenu(); desenhar(); }
+    if (k === 'acessos' || k === 'equipe') { estado.tela = k; marcarMenu(); desenhar(); }
   }));
 });
 document.addEventListener('click', (ev) => { if (!$('menu-eu').classList.contains('oculto') && !$('menu-eu').contains(ev.target)) fecharMenuEu(); });
@@ -5353,7 +5398,7 @@ async function abrirSeuPlano() {
 function abrirPerfil() {
   const p = estado.perfil;
   const dlg = document.createElement('dialog'); dlg.className = 'modal';
-  dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('perfil', 22)}</div><div><h2>Perfil</h2><p>${esc(p.nome || '')} · ${ehAdmin() ? 'Administrador' : 'Cliente'}</p></div></div>
+  dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('perfil', 22)}</div><div><h2>Perfil</h2><p>${esc(p.nome || '')} · ${ehAdmin() ? 'Administrador' : PAPEIS[papelDe(p)].nome}</p></div></div>
     <div class="pl-corpo">
       <div class="linha" style="align-items:center; gap:14px"><span class="eu-topo-av grande">${fotoHTML(p.foto_path, p.nome, 56)}</span><button class="btn-sec" type="button" id="pf-foto">Trocar foto</button></div>
       <form id="pf-form" style="display:flex; flex-direction:column; gap:10px">
@@ -5439,6 +5484,280 @@ function editarAcessos(site) {
   desenhar(); dlg.showModal();
 }
 
+// ================= EQUIPE E ATENDENTES =================
+// perfis.papel: admin (Jota) · cliente (= Dono) · gerente · atendente. Cada pessoa da equipe tem
+// perfis.numeros (quais números vê; vazio = todos) e perfis.telas (o que vê no menu; vazio = padrão do papel).
+// Convite: o dono/gerente cria um link (7 dias) e manda pela pessoa no WhatsApp; ela cria a senha e entra.
+// mensagens.autor_id: quem da equipe mandou cada mensagem.
+Object.assign(IC, {
+  equipe: SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 5.5 5.8"/>'),
+  convite: SV('<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 11-5.7M18 14v6M15 17h6"/>'),
+  copiar: SV('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+  whats: SV('<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .9a4 4 0 0 1-2.3-2.3l.9-1-1-2z"/>'),
+  lapis: SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  lixo: SV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+  numero: SV('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'),
+});
+const PAPEIS = {
+  cliente: { nome: 'Dono', desc: 'Vê e mexe em tudo, inclusive no plano e na equipe.' },
+  gerente: { nome: 'Gerente', desc: 'Vê tudo e cuida dos atendentes. Não mexe no plano.' },
+  atendente: { nome: 'Atendente', desc: 'Atende as conversas. Você escolhe o que mais ele vê.' },
+};
+const TELAS_EQUIPE = [
+  ['conversas', 'Conversas', 'Responder os clientes'],
+  ['crm', 'Funil', 'Mudar a etapa de cada cliente'],
+  ['rotina', 'Tarefas', 'Lembretes do dia e quem chamar'],
+  ['dashboard', 'Resultados', 'Faturamento, vendas e de onde vem cada cliente'],
+  ['links', 'Links rastreáveis', 'Criar e ver os links'],
+  ['modelos', 'Mensagens', 'Modelos e mensagens automáticas'],
+  ['ia', 'Atendente IA 24h', 'Montar e mudar as trilhas da IA'],
+];
+const TELAS_PADRAO = { gerente: TELAS_EQUIPE.map(([k]) => k), atendente: ['conversas', 'crm', 'rotina'] };
+const papelDe = (p) => p?.papel === 'admin' ? 'admin' : p?.papel === 'gerente' ? 'gerente' : p?.papel === 'atendente' ? 'atendente' : 'cliente';
+const ehEquipe = () => ['gerente', 'atendente'].includes(papelDe(estado.perfil));
+const cuidaDaEquipe = () => ['admin', 'cliente', 'gerente'].includes(papelDe(estado.perfil));
+const telasDe = (p) => (Array.isArray(p?.telas) && p.telas.length ? p.telas : TELAS_PADRAO[papelDe(p)] || TELAS_PADRAO.atendente);
+function podeVer(tela) {
+  if (!ehEquipe()) return true;
+  if (tela === 'config' || tela === 'acessos') return false;
+  if (tela === 'equipe') return cuidaDaEquipe();
+  return telasDe(estado.perfil).includes(tela);
+}
+// números de WhatsApp do cliente (hoje 1; com vários números vem de sites.numeros)
+function numerosDoSite(site) {
+  if (Array.isArray(site?.numeros) && site.numeros.length) return site.numeros;
+  return site?.whatsapp_phone_number_id ? [{ id: site.whatsapp_phone_number_id, nome: 'WhatsApp principal', tel: site.whatsapp_tel || '' }] : [];
+}
+const nomeNumero = (site, id) => numerosDoSite(site).find((n) => n.id === id)?.nome || 'Número';
+// esconde do menu o que a pessoa da equipe não vê
+function aplicarEquipe() {
+  document.querySelectorAll('nav .menu button[data-tela]').forEach((b) => { if (ehEquipe()) b.classList.toggle('sem-acesso', !podeVer(b.dataset.tela)); else b.classList.remove('sem-acesso'); });
+  document.querySelectorAll('nav .menu .grupo').forEach((g) => {
+    let n = g.nextElementSibling, algum = false;
+    while (n && !n.classList.contains('grupo')) { if (n.matches('button[data-tela]') && !n.classList.contains('sem-acesso') && !n.classList.contains('oculto')) algum = true; n = n.nextElementSibling; }
+    g.classList.toggle('sem-acesso', ehEquipe() && !algum);
+  });
+  if (!podeVer(estado.tela)) { estado.tela = telasDe(estado.perfil)[0] || 'conversas'; marcarMenu(); }
+}
+// nome de quem da equipe mandou cada mensagem
+async function carregarNomesEquipe() {
+  const site = estado.site; const { data } = await sb.rpc('nomes_da_equipe', { p_site: site });
+  if (site === estado.site) estado.nomesEquipe = Object.fromEntries((data || []).map((x) => [x.user_id, x.nome]));
+}
+const nomeAutor = (m) => m.autor_nome || (m.autor_id && estado.nomesEquipe?.[m.autor_id]) || '';
+const papelChip = (papel) => `<span class="eq-papel ${papel}">${esc(PAPEIS[papel]?.nome || 'Atendente')}</span>`;
+const diasAte = (iso) => Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 864e5));
+const linkConvite = (token) => `${location.origin}${location.pathname}#convite=${token}`;
+
+async function telaEquipe() {
+  const el = $('tela-equipe');
+  if (!cuidaDaEquipe()) { el.innerHTML = '<div class="card">Só o dono e o gerente cuidam da equipe.</div>'; return; }
+  const site = siteAtual(); const a = acessosDe(site);
+  el.innerHTML = '<div class="card vazio">Carregando a equipe…</div>';
+  const { data, error } = await sb.rpc('equipe_do_site', { p_site: estado.site });
+  if (error) { el.innerHTML = `<div class="card">Não consegui carregar a equipe: ${esc(error.message)}</div>`; return; }
+  const membros = data?.membros || []; const convites = data?.convites || [];
+  const usados = membros.length + convites.length; const lim = a.limites.atendentes; const cheio = usados >= lim;
+  const pct = Math.min(100, Math.round((usados / Math.max(1, lim)) * 100));
+  const eu = estado.perfil?.user_id;
+  const nums = numerosDoSite(site);
+  const vendo = (m) => {
+    if (m.papel === 'cliente') return 'Tudo';
+    const t = telasDe(m); const nomes = TELAS_EQUIPE.filter(([k]) => t.includes(k)).map(([, n]) => n);
+    return nomes.length === TELAS_EQUIPE.length ? 'Tudo, menos o plano' : nomes.join(', ');
+  };
+  const quaisNumeros = (m) => nums.length <= 1 ? '' : `<span class="eq-num">${icone('numero', 12)} ${!m.numeros?.length ? 'Todos os números' : m.numeros.map((id) => esc(nomeNumero(site, id))).join(', ')}</span>`;
+  const podeMexer = (m) => m.user_id !== eu && m.papel !== 'cliente' && !(papelDe(estado.perfil) === 'gerente' && m.papel === 'gerente');
+  el.innerHTML = `
+    <div class="eq-topo card">
+      <div class="eq-topo-txt"><h2>Quem atende no Radar</h2>
+        <p>Cada pessoa entra com o próprio e-mail e senha. Você escolhe o que ela vê e sabe quem respondeu cada cliente.</p></div>
+      <div class="eq-uso"><div class="pl-lim-l"><span>Pessoas com acesso</span><b>${usados} de ${lim}</b></div><div class="pl-barra ${cheio ? 'cheia' : ''}"><i style="width:${pct}%"></i></div>
+        <span class="ajuda" style="margin:0">${cheio ? 'Chegou no limite do plano.' : `Cabe mais ${lim - usados} ${lim - usados === 1 ? 'pessoa' : 'pessoas'}.`}</span></div>
+      ${cheio ? `<button class="btn" type="button" data-liberar-eq>${icone('subir', 16)} Liberar mais pessoas</button>` : `<button class="btn" type="button" id="eq-convidar">${icone('convite', 16)} Convidar pessoa</button>`}
+    </div>
+    <div class="eq-lista">
+      ${membros.map((m) => `<div class="eq-pessoa card">
+        <span class="eq-av">${fotoHTML(m.foto_path, m.nome, 44)}</span>
+        <span class="eq-quem"><b>${esc(m.nome || m.email)}${m.user_id === eu ? ' <small>(você)</small>' : ''}</b><small>${esc(m.email || '')}</small>
+          <span class="eq-tags">${papelChip(m.papel)}${quaisNumeros(m)}</span></span>
+        <span class="eq-ve"><small>Vê no Radar</small><span>${esc(vendo(m))}</span></span>
+        <span class="eq-stat"><b>${Number(m.conversas_7d) || 0}</b><small>conversas respondidas<br>nos últimos 7 dias</small></span>
+        <span class="eq-stat"><b>${m.tempo_medio_min == null ? '—' : duracao(m.tempo_medio_min * 60000)}</b><small>tempo médio pra<br>responder</small></span>
+        <span class="eq-acoes">${podeMexer(m) ? `<button class="btn-sec" type="button" data-eq-editar="${esc(m.user_id)}">${icone('lapis', 14)} Editar</button><button class="btn-sec perigo" type="button" data-eq-tirar="${esc(m.user_id)}" aria-label="Tirar ${esc(m.nome || '')} da equipe">${icone('lixo', 14)}</button>` : ''}</span>
+      </div>`).join('')}
+      ${convites.map((c) => `<div class="eq-pessoa card pendente">
+        <span class="eq-av vazio">${icone('convite', 20)}</span>
+        <span class="eq-quem"><b>${esc(c.nome)}</b><small>${esc(c.email)}</small><span class="eq-tags">${papelChip(c.papel)}<span class="eq-pend">Convite esperando · vence em ${diasAte(c.expira_em)} ${diasAte(c.expira_em) === 1 ? 'dia' : 'dias'}</span></span></span>
+        <span class="eq-ve"><small>Vai ver no Radar</small><span>${esc(vendo(c))}</span></span>
+        <span class="eq-stat"></span><span class="eq-stat"></span>
+        <span class="eq-acoes"><button class="btn-sec" type="button" data-cv-link="${esc(c.id)}">${icone('whats', 14)} Reenviar link</button><button class="btn-sec perigo" type="button" data-cv-cancelar="${esc(c.id)}" aria-label="Cancelar convite de ${esc(c.nome)}">${icone('lixo', 14)}</button></span>
+      </div>`).join('')}
+    </div>
+    <div class="card eq-papeis"><h3>O que cada um pode fazer</h3>
+      <div class="eq-papeis-g">${Object.entries(PAPEIS).map(([k, p]) => `<div>${papelChip(k)}<p>${esc(p.desc)}</p></div>`).join('')}</div></div>`;
+  $('eq-convidar')?.addEventListener('click', () => editarPessoa(null));
+  el.querySelector('[data-liberar-eq]')?.addEventListener('click', () => window.open(linkLiberar('mais pessoas na equipe'), '_blank', 'noopener'));
+  el.querySelectorAll('[data-eq-editar]').forEach((b) => b.addEventListener('click', () => editarPessoa(membros.find((m) => m.user_id === b.dataset.eqEditar))));
+  el.querySelectorAll('[data-eq-tirar]').forEach((b) => b.addEventListener('click', () => tirarPessoa(membros.find((m) => m.user_id === b.dataset.eqTirar))));
+  el.querySelectorAll('[data-cv-link]').forEach((b) => b.addEventListener('click', () => mostrarConvite(convites.find((c) => c.id === b.dataset.cvLink))));
+  el.querySelectorAll('[data-cv-cancelar]').forEach((b) => b.addEventListener('click', async () => {
+    const c = convites.find((x) => x.id === b.dataset.cvCancelar);
+    if (!(await confirmar(`Cancelar o convite de ${c.nome}?`, 'O link que você mandou para de funcionar.', 'Cancelar convite'))) return;
+    const { error } = await sb.rpc('cancelar_convite', { p_id: c.id });
+    if (error) return toast('Não cancelou: ' + error.message);
+    toast('Convite cancelado'); telaEquipe();
+  }));
+}
+
+function confirmar(titulo, texto, botao) {
+  return new Promise((ok) => {
+    const dlg = document.createElement('dialog'); dlg.className = 'modal';
+    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic alerta">${icone('lixo', 22)}</div><div><h2>${esc(titulo)}</h2><p>${esc(texto)}</p></div></div>
+      <div class="pl-corpo"><div class="pl-bts"><button class="btn-sec" type="button" data-nao>Voltar</button><button class="btn perigo" type="button" data-sim>${esc(botao)}</button></div></div>`;
+    let r = false;
+    document.body.appendChild(dlg); dlg.addEventListener('close', () => { dlg.remove(); ok(r); });
+    dlg.querySelector('[data-nao]').addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-sim]').addEventListener('click', () => { r = true; dlg.close(); });
+    dlg.showModal();
+  });
+}
+
+async function tirarPessoa(m) {
+  if (!m) return;
+  if (!(await confirmar(`Tirar ${m.nome} da equipe?`, 'A pessoa perde o acesso ao Radar na hora. As mensagens que ela mandou continuam no histórico com o nome dela.', 'Tirar da equipe'))) return;
+  const { error } = await sb.rpc('tirar_da_equipe', { p_user: m.user_id });
+  if (error) return toast('Não tirou: ' + error.message);
+  toast(`${m.nome} saiu da equipe`); telaEquipe();
+}
+
+// convidar (m = null) ou editar uma pessoa da equipe
+function editarPessoa(m) {
+  const site = siteAtual(); const nums = numerosDoSite(site);
+  const novo = !m;
+  const f = { nome: m?.nome || '', email: m?.email || '', papel: m?.papel === 'gerente' ? 'gerente' : 'atendente',
+    numeros: [...(m?.numeros || [])], telas: [...telasDe(m || { papel: 'atendente' })] };
+  const gerenteMexendo = papelDe(estado.perfil) === 'gerente';
+  const dlg = document.createElement('dialog'); dlg.className = 'modal modal-lead';
+  const desenhar = () => {
+    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone(novo ? 'convite' : 'lapis', 22)}</div><div><h2>${novo ? 'Convidar pessoa' : 'Editar ' + esc(m.nome)}</h2>
+      <p>${novo ? 'Você recebe um link pra mandar pra pessoa no WhatsApp. Ela cria a senha dela e já entra.' : 'As mudanças valem na próxima vez que a pessoa abrir o Radar.'}</p></div></div>
+      <form class="pl-corpo" id="eq-form">
+        <div class="linha" style="gap:12px">
+          <div style="flex:1 1 200px"><label for="eq-nome">Nome</label><input id="eq-nome" type="text" required maxlength="60" placeholder="Ex.: Bruno" value="${esc(f.nome)}"></div>
+          <div style="flex:1 1 240px"><label for="eq-email">E-mail que a pessoa vai usar pra entrar</label><input id="eq-email" type="email" required ${novo ? '' : 'disabled'} placeholder="bruno@gmail.com" value="${esc(f.email)}"></div>
+        </div>
+        <div><label>Papel</label><div class="eq-papel-esc">
+          ${['atendente', 'gerente'].map((k) => `<button type="button" data-papel="${k}" aria-pressed="${f.papel === k}" ${gerenteMexendo && k === 'gerente' ? 'disabled title="Só o dono cria gerentes"' : ''}><b>${PAPEIS[k].nome}</b><small>${PAPEIS[k].desc}</small></button>`).join('')}
+        </div></div>
+        ${nums.length > 1 ? `<div><label>Quais números a pessoa atende</label><div class="eq-checks">
+          <label class="eq-check"><input type="checkbox" data-todos ${!f.numeros.length ? 'checked' : ''}><span><b>Todos os números</b><small>Inclusive os que você ligar depois</small></span></label>
+          ${nums.map((n) => `<label class="eq-check ${!f.numeros.length ? 'apagado' : ''}"><input type="checkbox" data-num="${esc(n.id)}" ${!f.numeros.length || f.numeros.includes(n.id) ? 'checked' : ''} ${!f.numeros.length ? 'disabled' : ''}><span><b>${esc(n.nome)}</b><small>${esc(n.tel || '')}</small></span></label>`).join('')}
+        </div></div>` : ''}
+        <div><label>O que a pessoa vê no Radar</label>
+          ${f.papel === 'gerente' ? '<p class="ajuda" style="margin:0">O gerente vê tudo, menos o plano. Quer limitar? Troque pra Atendente.</p>' : `<div class="eq-checks duas">
+            ${TELAS_EQUIPE.map(([k, n, d]) => `<label class="eq-check"><input type="checkbox" data-tela-eq="${k}" ${f.telas.includes(k) ? 'checked' : ''} ${k === 'conversas' ? 'disabled' : ''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}
+          </div>`}
+        </div>
+        <p class="ajuda" id="eq-status" role="status" style="margin:0"></p>
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">${novo ? `${icone('convite', 16)} Criar convite` : 'Salvar'}</button></div>
+      </form>`;
+    const ler = () => { f.nome = dlg.querySelector('#eq-nome').value; f.email = dlg.querySelector('#eq-email').value; };
+    dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+    dlg.querySelectorAll('[data-papel]').forEach((b) => b.addEventListener('click', () => { ler(); f.papel = b.dataset.papel; f.telas = [...TELAS_PADRAO[f.papel]]; desenhar(); }));
+    dlg.querySelector('[data-todos]')?.addEventListener('change', (ev) => { ler(); f.numeros = ev.target.checked ? [] : nums.map((n) => n.id); desenhar(); });
+    dlg.querySelectorAll('[data-num]').forEach((i) => i.addEventListener('change', () => { ler(); f.numeros = [...dlg.querySelectorAll('[data-num]:checked')].map((x) => x.dataset.num); desenhar(); }));
+    dlg.querySelectorAll('[data-tela-eq]').forEach((i) => i.addEventListener('change', () => { f.telas = ['conversas', ...[...dlg.querySelectorAll('[data-tela-eq]:checked')].map((x) => x.dataset.telaEq).filter((k) => k !== 'conversas')]; }));
+    dlg.querySelector('#eq-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault(); ler();
+      const st = dlg.querySelector('#eq-status');
+      if (nums.length > 1 && f.numeros.length === 0 && !dlg.querySelector('[data-todos]')?.checked) { st.textContent = 'Escolha pelo menos um número.'; st.style.color = 'var(--alerta)'; return; }
+      st.textContent = novo ? 'Criando o convite…' : 'Salvando…'; st.style.color = 'var(--tx2)';
+      const dados = { nome: f.nome.trim(), papel: f.papel, numeros: f.numeros, telas: f.papel === 'gerente' ? [] : f.telas };
+      const { data, error } = novo
+        ? await sb.rpc('criar_convite', { p_site: estado.site, p_email: f.email.trim().toLowerCase(), p_dados: dados })
+        : await sb.rpc('salvar_pessoa', { p_user: m.user_id, p_dados: dados });
+      if (error) { st.textContent = (novo ? 'Não criou: ' : 'Não salvou: ') + error.message; st.style.color = 'var(--alerta)'; return; }
+      dlg.close();
+      if (novo) mostrarConvite(data); else toast('Salvo');
+      telaEquipe();
+    });
+  };
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  desenhar(); dlg.showModal();
+  dlg.querySelector('#eq-nome').focus();
+}
+
+// link do convite pra mandar no WhatsApp
+function mostrarConvite(c) {
+  if (!c) return;
+  const site = siteAtual(); const url = linkConvite(c.token);
+  const msg = `Oi, ${String(c.nome).split(' ')[0]}! Te coloquei na equipe da ${site?.nome || 'empresa'} no Radar, onde a gente atende os clientes. Entra por esse link e cria sua senha: ${url}`;
+  const dlg = document.createElement('dialog'); dlg.className = 'modal';
+  dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('ok_circ', 22)}</div><div><h2>Convite pronto</h2><p>Manda esse link pro ${esc(c.nome)}. Ele vale por 7 dias e só funciona com o e-mail ${esc(c.email)}.</p></div></div>
+    <div class="pl-corpo">
+      <div class="eq-link"><code>${esc(url)}</code><button class="btn-sec" type="button" data-copiar>${icone('copiar', 14)} Copiar</button></div>
+      <div><label for="cv-tel">WhatsApp da pessoa (opcional)</label><input id="cv-tel" type="text" inputmode="tel" autocomplete="off" placeholder="(21) 99999-0000"></div>
+      <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button><button class="btn" type="button" data-whats>${icone('whats', 16)} Mandar no WhatsApp</button></div>
+    </div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+  dlg.querySelector('[data-copiar]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); toast('Link copiado'); } catch (_) { toast('Não consegui copiar. Selecione o link e copie.'); } });
+  dlg.querySelector('[data-whats]').addEventListener('click', () => {
+    let tel = dlg.querySelector('#cv-tel').value.replace(/\D/g, '');
+    if (tel && tel.length <= 11) tel = '55' + tel;
+    window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
+  dlg.showModal();
+}
+
+// ---------- quem foi convidado: cria a senha e entra ----------
+async function telaAceitarConvite(token) {
+  $('login').classList.remove('oculto'); $('app').classList.add('oculto');
+  const box = $('form-login'); box.classList.add('oculto');
+  const f = document.createElement('form'); f.className = 'login-box convite-box'; f.id = 'form-convite';
+  f.innerHTML = `<div class="logo"><div class="logo-ic">${icone('equipe', 20)}</div><span>Radar</span></div><p class="ajuda" style="margin:0">Carregando o convite…</p>`;
+  box.after(f);
+  const { data: c, error } = await sb.rpc('ver_convite', { p_token: token });
+  if (error || !c) {
+    f.innerHTML = `<div class="logo"><div class="logo-ic">${icone('equipe', 20)}</div><span>Radar</span></div>
+      <h2 style="margin:0; font-size:19px">Esse convite não vale mais</h2><p class="ajuda" style="margin:0">Ele venceu, foi cancelado ou já foi usado. Peça um link novo pra quem te convidou.</p>
+      <button class="btn" type="button" id="cv-ir-login">Já tenho senha, entrar</button>`;
+    $('cv-ir-login').addEventListener('click', () => { history.replaceState(null, '', location.pathname); f.remove(); box.classList.remove('oculto'); });
+    return;
+  }
+  f.innerHTML = `<div class="logo"><div class="logo-ic">${icone('equipe', 20)}</div><span>Radar</span></div>
+    <div><h2 style="margin:0; font-size:19px">Oi, ${esc(String(c.nome).split(' ')[0])}!</h2>
+      <p class="ajuda" style="margin:6px 0 0">Você foi convidado pra equipe da <b style="color:var(--tx)">${esc(c.site_nome)}</b> como ${esc(PAPEIS[c.papel]?.nome || 'Atendente')}. Crie sua senha pra entrar.</p></div>
+    <div><label for="cv-email">E-mail</label><input id="cv-email" type="email" value="${esc(c.email)}" disabled></div>
+    <div><label for="cv-senha">Crie uma senha</label><input id="cv-senha" type="password" autocomplete="new-password" minlength="8" required placeholder="Pelo menos 8 caracteres"></div>
+    <div><label for="cv-senha2">Repita a senha</label><input id="cv-senha2" type="password" autocomplete="new-password" minlength="8" required></div>
+    <button class="btn" type="submit" id="cv-entrar">Entrar na equipe</button>
+    <div class="erro" id="cv-erro" role="alert"></div>`;
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const s1 = $('cv-senha').value, s2 = $('cv-senha2').value;
+    if (s1.length < 8) return void ($('cv-erro').textContent = 'A senha precisa ter pelo menos 8 caracteres.');
+    if (s1 !== s2) return void ($('cv-erro').textContent = 'As duas senhas estão diferentes.');
+    $('cv-entrar').disabled = true; $('cv-erro').textContent = '';
+    let r;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/radar-equipe`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ acao: 'aceitar', token, senha: s1 }) });
+      r = await res.json().catch(() => ({ erro: 'Resposta inválida do servidor.' }));
+    } catch (_) { r = { erro: 'Sem conexão com o servidor.' }; }
+    if (!r.ok) { $('cv-entrar').disabled = false; $('cv-erro').textContent = r.erro || 'Não deu certo. Tente de novo.'; return; }
+    const { error: e2 } = await sb.auth.signInWithPassword({ email: c.email, password: s1 });
+    if (e2) {
+      // login com verificação de robô: volta pra tela de entrar com o e-mail preenchido
+      history.replaceState(null, '', location.pathname); f.remove(); box.classList.remove('oculto');
+      $('email').value = c.email; $('erro-login').style.color = 'var(--verde)'; $('erro-login').textContent = 'Pronto, sua conta foi criada! Agora é só entrar com sua senha.';
+      $('senha').focus(); return;
+    }
+    history.replaceState(null, '', location.pathname); f.remove(); box.classList.remove('oculto');
+    iniciar();
+  });
+}
+
 // ================= NAVEGAÇÃO =================
 document.querySelectorAll('[data-tela]').forEach((b) => b.addEventListener('click', () => {
   estado.tela = b.dataset.tela;
@@ -5469,7 +5788,8 @@ $('quem-arq').addEventListener('change', async (ev) => {
 $('bt-atualizar').addEventListener('click', carregar);
 setInterval(() => { if (!document.hidden && estado.perfil && !['config', 'links', 'conversas', 'modelos', 'rotina'].includes(estado.tela)) carregar(); }, 30000);
 
-iniciar();
+const tokenConvite = (location.hash.match(/convite=([A-Za-z0-9_-]{20,})/) || [])[1];
+if (tokenConvite) telaAceitarConvite(tokenConvite); else iniciar();
 </script>
 </body>
 </html>
