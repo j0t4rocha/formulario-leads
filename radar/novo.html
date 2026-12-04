@@ -896,6 +896,48 @@
   .ir-clientes > span:first-child { width: 40px; height: 40px; border-radius: 12px; background: var(--verde-bg); color: var(--verde-claro); display: grid; place-items: center; flex: none; }
   .ir-clientes b { display: block; font-size: 15px; } .ir-clientes small { color: var(--tx2); font-size: 13px; } .ir-clientes .ir-seta { margin-left: auto; font-size: 26px; color: var(--tx3); }
   .ir-clientes:hover { border-color: var(--verde-bd); }
+  /* scan (assistente) */
+  :root { --scan-tela: #06150F; --scan-olho: #A7F3D0; }
+  html[data-tema="claro"] { --scan-tela: #E3F7EE; --scan-olho: #065F46; }
+  .scan-rosto .sc-t { fill: var(--scan-tela); } .scan-rosto .sc-o { fill: var(--scan-olho); } .scan-rosto .sc-l { fill: none; stroke: var(--scan-olho); stroke-linecap: round; }
+  .scan-rosto .sc-a { stroke: #34D399; } .scan-rosto .sc-v { fill: #34D399; }
+  #app.oculto ~ .scan { display: none; }
+  .scan { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
+  .scan > * { pointer-events: auto; }
+  .scan-bt { position: relative; width: 64px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: #10B981; cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(16,185,129,.35), 0 2px 8px rgba(0,0,0,.3); transition: transform .15s; }
+  .scan-bt:hover { transform: translateY(-2px); } .scan-bt .scan-rosto { width: 54px; height: 40px; }
+  .scan-ponto { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 99px; background: #F59E0B; color: #1A1203; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 6px; border: 2px solid var(--bg); }
+  .scan-recado { position: relative; width: 300px; background: var(--card-solido); border: 1px solid var(--verde-bd); border-radius: 18px 18px 6px 18px; padding: 16px 16px 14px; box-shadow: 0 18px 50px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 6px; }
+  .scan-recado b { font-size: 14.5px; padding-right: 22px; } .scan-recado p { margin: 0; font-size: 13px; color: var(--tx2); line-height: 1.45; }
+  .scan-rec-bts { display: flex; gap: 8px; margin-top: 6px; } .scan-rec-bts .btn, .scan-rec-bts .btn-sec { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+  .scan-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; background: none; color: var(--tx3); font-size: 20px; cursor: pointer; border-radius: 8px; }
+  .scan-x:hover { background: var(--line2); color: var(--tx); }
+  .scan-chat { width: 380px; height: min(600px, calc(100vh - 124px)); background: var(--card-solido); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.45); display: flex; flex-direction: column; overflow: hidden; }
+  .scan-chat[hidden], .scan-recado[hidden] { display: none; }
+  .scan-cab { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .scan-cab b { display: block; font-size: 15px; } .scan-cab small { color: var(--tx3); font-size: 12px; }
+  .scan-av { width: 40px; height: 40px; border-radius: 12px; background: #10B981; display: grid; place-items: center; flex: none; } .scan-av .scan-rosto { width: 34px; height: 25px; }
+  .scan-cab .scan-x { top: 50%; transform: translateY(-50%); right: 10px; }
+  .scan-msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .scan-m { max-width: 88%; font-size: 14px; line-height: 1.5; padding: 10px 13px; border-radius: 16px; }
+  .scan-m.de-scan { align-self: flex-start; background: var(--bolha-entrada); border-bottom-left-radius: 6px; }
+  .scan-m.de-eu { align-self: flex-end; background: var(--bolha-saida); border-bottom-right-radius: 6px; }
+  .scan-sug { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .scan-sug button { border: 1px solid var(--verde-bd); background: none; color: var(--verde-claro); border-radius: 99px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+  .scan-sug button:hover { background: var(--verde-bg); }
+  .scan-plano { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border: 1px solid var(--verde-bd); border-radius: 12px; background: var(--verde-bg); }
+  .scan-plano > span:first-child { color: var(--verde-claro); } .scan-plano b { display: block; font-size: 13px; } .scan-plano small { font-size: 12px; color: var(--tx2); }
+  .scan-plano .btn { margin-left: auto; min-height: 34px; padding: 6px 10px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; flex: none; text-decoration: none; }
+  .scan-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .scan-acoes .btn-sec { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  .scan-pensando { display: flex; gap: 4px; } .scan-pensando i { width: 7px; height: 7px; border-radius: 50%; background: var(--tx3); animation: scanPisca 1.2s infinite; }
+  .scan-pensando i:nth-child(2) { animation-delay: .2s; } .scan-pensando i:nth-child(3) { animation-delay: .4s; }
+  @keyframes scanPisca { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .scan-campo { display: flex; gap: 8px; padding: 12px 12px 4px; border-top: 1px solid var(--line); }
+  .scan-campo textarea { flex: 1; resize: none; min-height: 44px; max-height: 120px; border-radius: 12px; border: 1px solid var(--campo-bd); background: var(--campo); color: var(--tx); font: inherit; padding: 11px 12px; }
+  .scan-campo .btn { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; }
+  .scan-uso { margin: 0; padding: 4px 14px 10px; font-size: 11.5px; color: var(--tx3); text-align: right; }
+  @media (max-width: 640px) { .scan { right: 12px; bottom: 12px; } .scan-chat { width: calc(100vw - 24px); height: calc(100vh - 110px); } .scan-recado { width: calc(100vw - 100px); } }
+  @media (prefers-reduced-motion: reduce) { .scan-pensando i { animation: none; opacity: .6; } .scan-bt { transition: none; } }
   /* equipe */
   nav .menu button.sem-acesso, nav .menu .grupo.sem-acesso { display: none !important; }
   .eq-topo { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(220px,1fr) auto; gap: 24px; align-items: center; margin-bottom: 16px; }
@@ -1437,7 +1479,7 @@ function comFiltro(lista) {
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
 function desenhar() {
-  if (estado.perfil) aplicarEquipe();
+  if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); }
   ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
   $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Clientes', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe' }[estado.tela];
   aplicarMenu();
@@ -5301,7 +5343,7 @@ function acessosDe(site) {
   const m = a.modulos || {}; const l = a.limites || {};
   return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal',
     modulos: { rastreio: m.rastreio !== false, automacao: m.automacao !== false, ia: m.ia !== false },
-    limites: { numeros: Number(l.numeros ?? 1), atendentes: Number(l.atendentes ?? 3), ia_conversas: Number(l.ia_conversas ?? 300) } };
+    limites: { numeros: Number(l.numeros ?? 1), atendentes: Number(l.atendentes ?? 3), ia_conversas: Number(l.ia_conversas ?? 300), scan_perguntas: Number(l.scan_perguntas ?? 200) } };
 }
 const nomePlano = (a) => ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[1] || 'Personalizado';
 const ehAdmin = () => estado.perfil?.papel === 'admin';
@@ -5409,6 +5451,7 @@ async function abrirSeuPlano() {
           ${lim('Números de WhatsApp', uso.numeros, a.limites.numeros, uso.numeros >= a.limites.numeros ? 'Precisa de outra unidade? Peça pra liberar mais um número.' : '')}
           ${lim('Atendentes', uso.atendentes, a.limites.atendentes, uso.atendentes < a.limites.atendentes ? `Você pode ter mais ${a.limites.atendentes - uso.atendentes} ${a.limites.atendentes - uso.atendentes === 1 ? 'pessoa' : 'pessoas'}.` : 'Chegou no limite de atendentes.')}
           ${a.modulos.ia ? lim('Conversas da IA neste mês', uso.ia_conversas, a.limites.ia_conversas, '') : ''}
+          ${lim('Perguntas pro Scan neste mês', uso.scan_perguntas ?? 0, a.limites.scan_perguntas, '')}
         </div>` : '<p class="ajuda" style="margin:0">Carregando o uso…</p>'}
         <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button>
           ${ehAdmin() ? `<button class="btn" type="button" data-editar>${icone('chaves', 16)} Editar acessos</button>` : `<a class="btn" href="${esc(linkLiberar('mais recursos'))}" target="_blank" rel="noopener">${icone('subir', 16)} Quero mais recursos</a>`}</div>
@@ -5486,7 +5529,7 @@ function editarAcessos(site) {
             <div class="ac-tog"><span><b>Plataforma</b><small>Sempre inclusa: conversas, funil, tarefas, resultados</small></span><label class="chave"><input type="checkbox" checked disabled><span class="trilho" aria-hidden="true"></span><span class="oculto">Plataforma</span></label></div>
             ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}</div>
           <div class="ac-card"><h3>Limites</h3><p>O cliente não passa disso. Pedido a mais chega pra você.</p>
-            ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}</span>
+            ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100], ['scan_perguntas', 'Perguntas pro Scan por mês', 0, 50]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}</span>
               <span class="ac-ctl"><button type="button" data-menos="${k}" data-passo="${passo}" data-min="${min}" aria-label="Menos ${n}">−</button><input type="number" data-lim="${k}" min="${min}" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-mais="${k}" data-passo="${passo}" aria-label="Mais ${n}">+</button></span></div>`).join('')}
           </div>
         </div>
@@ -5786,6 +5829,118 @@ async function telaAceitarConvite(token) {
     history.replaceState(null, '', location.pathname); f.remove(); box.classList.remove('oculto');
     iniciar();
   });
+}
+
+// ================= SCAN (assistente do Radar) =================
+// Botão no canto com a carinha do Scan; recados calculados no próprio painel (sem IA);
+// chat que pergunta pro Scan (função radar-scan, com limite de perguntas por mês no plano).
+Object.assign(IC, { enviar: SV('<path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13 9-9"/>') });
+function scanRosto(rosto = 'feliz') {
+  const f = {
+    feliz: '<path class="sc-l" d="M108 128 Q120 112 132 128" stroke-width="7"/><path class="sc-l" d="M168 128 Q180 112 192 128" stroke-width="7"/><path class="sc-l" d="M138 148 Q150 158 162 148" stroke-width="5"/>',
+    pensando: '<circle class="sc-o" cx="120" cy="124" r="9"/><circle class="sc-o" cx="180" cy="124" r="9"/><path class="sc-l" d="M140 152 L162 148" stroke-width="5"/><circle class="sc-o" cx="200" cy="102" r="3.5"/>',
+    surpreso: '<circle class="sc-o" cx="120" cy="124" r="12"/><circle class="sc-o" cx="180" cy="124" r="12"/><ellipse class="sc-l" cx="150" cy="152" rx="7" ry="8" stroke-width="5"/>',
+    comemorando: '<path class="sc-l" d="M108 126 L120 116 L132 126" stroke-width="7" stroke-linejoin="round"/><path class="sc-l" d="M168 126 L180 116 L192 126" stroke-width="7" stroke-linejoin="round"/><path class="sc-o" d="M134 144 Q150 166 166 144 Z"/>',
+  }[rosto] || '';
+  return `<svg class="scan-rosto" viewBox="66 68 168 124" aria-hidden="true"><rect x="66" y="68" width="168" height="124" rx="32" fill="#10B981"/>
+    <rect class="sc-t" x="84" y="86" width="132" height="88" rx="22"/><circle class="sc-a" cx="150" cy="130" r="34" fill="none" stroke-width="2" opacity=".22"/>
+    <path class="sc-v" d="M150 130 L184 130 A34 34 0 0 0 174 106 Z" opacity=".25"/>${f}</svg>`;
+}
+const scanEst = { aberto: false, msgs: [], enviando: false, recadoFechado: {} };
+const SCAN_SUGESTOES = ['Como estão as conversas hoje?', 'Qual a taxa de agendamento da semana?', 'Quem está sem follow-up?', 'De onde vieram meus clientes esse mês?'];
+const scanLimite = () => Number(acessosDe(siteAtual()).limites.scan_perguntas ?? 200);
+
+// recados: contas no painel, sem IA
+function recadosScan() {
+  const cs = (estado.contatos || []).filter((c) => !c.importado);
+  const agora = Date.now();
+  const primeira = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem)[0]?.id;
+  const semResp = cs.filter((c) => c.ultima_direcao === 'entrada' && agora - new Date(c.ultima_msg_em || c.atualizado_em).getTime() > 30 * 60e3);
+  const semFollow = cs.filter((c) => c.ultima_direcao === 'saida' && (!c.etapa_id || c.etapa_id === primeira) && !c.auto_pausado
+    && (agora - new Date(c.ultima_msg_em || c.atualizado_em).getTime()) > 864e5 && (agora - new Date(c.ultima_msg_em || c.atualizado_em).getTime()) < 7 * 864e5);
+  const r = [];
+  if (semResp.length) r.push({ id: 'sem-resposta-' + semResp.length, rosto: 'surpreso', titulo: `${semResp.length} ${semResp.length === 1 ? 'pessoa mandou' : 'pessoas mandaram'} mensagem e ninguém respondeu`,
+    texto: 'Quanto mais demora, menos agenda. Responder agora ainda dá tempo.', bt: 'Ver conversas', acao: () => irPara('conversas', { esperando: true }) });
+  if (semFollow.length) r.push({ id: 'follow-' + semFollow.length, rosto: 'pensando', titulo: `${semFollow.length} ${semFollow.length === 1 ? 'pessoa está' : 'pessoas estão'} sem follow-up`,
+    texto: 'Responderam, pararam de falar e ninguém chamou de novo. Uma mensagem curta costuma trazer parte delas de volta.', bt: 'Ver quem', acao: () => abrirScan('Quem está sem follow-up?') });
+  return r;
+}
+function irPara(tela) { estado.tela = tela; marcarMenu(); desenhar(); window.scrollTo(0, 0); }
+
+function montarScan() {
+  if ($('scan')) return;
+  const box = document.createElement('div'); box.id = 'scan'; box.className = 'scan';
+  box.innerHTML = `<div class="scan-recado" id="scan-recado" role="status" hidden></div>
+    <section class="scan-chat" id="scan-chat" role="dialog" aria-label="Scan, assistente do Radar" hidden></section>
+    <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Scan, assistente do Radar" aria-expanded="false">${scanRosto('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button>`;
+  document.body.appendChild(box);
+  $('scan-bt').addEventListener('click', () => (scanEst.aberto ? fecharScan() : abrirScan()));
+}
+function atualizarScan() {
+  montarScan();
+  const r = recadosScan().filter((x) => !scanEst.recadoFechado[x.id]);
+  const rec = $('scan-recado'); const bt = $('scan-bt');
+  bt.innerHTML = scanRosto(r[0]?.rosto || 'feliz') + `<span class="scan-ponto" id="scan-ponto" ${r.length ? '' : 'hidden'}>${r.length}</span>`;
+  if (!r.length || scanEst.aberto) { rec.hidden = true; return; }
+  const x = r[0];
+  rec.innerHTML = `<button class="scan-x" type="button" aria-label="Fechar recado">×</button><b>${esc(x.titulo)}</b><p>${esc(x.texto)}</p>
+    <div class="scan-rec-bts"><button class="btn" type="button" data-rec-ir>${esc(x.bt)}</button>${r.length > 1 ? `<button class="btn-sec" type="button" data-rec-mais>+${r.length - 1} recado${r.length > 2 ? 's' : ''}</button>` : ''}</div>`;
+  rec.hidden = false;
+  rec.querySelector('.scan-x').addEventListener('click', () => { scanEst.recadoFechado[x.id] = true; atualizarScan(); });
+  rec.querySelector('[data-rec-ir]').addEventListener('click', () => { scanEst.recadoFechado[x.id] = true; x.acao(); atualizarScan(); });
+  rec.querySelector('[data-rec-mais]')?.addEventListener('click', () => { scanEst.recadoFechado[x.id] = true; atualizarScan(); });
+}
+function abrirScan(pergunta) {
+  montarScan(); scanEst.aberto = true;
+  $('scan-recado').hidden = true; $('scan-bt').setAttribute('aria-expanded', 'true');
+  const ch = $('scan-chat'); ch.hidden = false; desenharChat();
+  if (pergunta) perguntarScan(pergunta); else ch.querySelector('textarea')?.focus();
+}
+function fecharScan() { scanEst.aberto = false; $('scan-chat').hidden = true; $('scan-bt').setAttribute('aria-expanded', 'false'); atualizarScan(); }
+
+function textoScan(t) { // negrito simples e quebras de linha, sem HTML vindo de fora
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+}
+function desenharChat() {
+  const ch = $('scan-chat'); if (!ch) return;
+  const usadas = scanEst.usadas ?? 0; const lim = scanLimite();
+  const msgs = scanEst.msgs;
+  ch.innerHTML = `<header class="scan-cab"><span class="scan-av">${scanRosto(scanEst.enviando ? 'pensando' : (msgs.at(-1)?.rosto || 'feliz'))}</span>
+      <span><b>Scan</b><small>assistente do Radar</small></span><button class="scan-x" type="button" id="scan-fechar" aria-label="Fechar o Scan">×</button></header>
+    <div class="scan-msgs" id="scan-msgs">
+      ${msgs.length ? '' : `<div class="scan-m de-scan">Oi${estado.perfil?.nome ? ', ' + esc(String(estado.perfil.nome).split(' ')[0]) : ''}! Eu olho os números do Radar e te digo o que fazer. Pergunta o que quiser ou toca numa ideia:</div>
+        <div class="scan-sug">${SCAN_SUGESTOES.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+      ${msgs.map((m) => `<div class="scan-m ${m.de === 'eu' ? 'de-eu' : 'de-scan'}">${textoScan(m.texto)}
+        ${m.plano ? `<div class="scan-plano"><span>${icone('cadeado', 14)}</span><span><b>${esc(m.plano.nome)}</b><small>${esc(m.plano.texto)}</small></span><a class="btn" href="${esc(linkLiberar(m.plano.nome))}" target="_blank" rel="noopener">${icone('subir', 14)} Liberar</a></div>` : ''}
+        ${m.acoes?.length ? `<div class="scan-acoes">${m.acoes.map((a, i) => `<button class="btn-sec" type="button" data-acao="${i}">${esc(a.rot)}</button>`).join('')}</div>` : ''}</div>`).join('')}
+      ${scanEst.enviando ? '<div class="scan-m de-scan scan-pensando" aria-label="O Scan está pensando"><i></i><i></i><i></i></div>' : ''}
+    </div>
+    <form class="scan-campo" id="scan-form"><textarea rows="1" placeholder="Pergunte pro Scan…" aria-label="Pergunta pro Scan" maxlength="600" ${scanEst.enviando ? 'disabled' : ''}></textarea>
+      <button class="btn" type="submit" aria-label="Enviar" ${scanEst.enviando ? 'disabled' : ''}>${icone('enviar', 16)}</button></form>
+    <p class="scan-uso">${usadas} de ${lim} perguntas este mês</p>`;
+  const lista = $('scan-msgs'); lista.scrollTop = lista.scrollHeight;
+  $('scan-fechar').addEventListener('click', fecharScan);
+  ch.querySelectorAll('[data-sug]').forEach((b) => b.addEventListener('click', () => perguntarScan(b.dataset.sug)));
+  ch.querySelectorAll('[data-acao]').forEach((b) => { const m = msgs.at(-1); b.addEventListener('click', () => m?.acoes?.[Number(b.dataset.acao)]?.fazer?.()); });
+  const ta = ch.querySelector('textarea');
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('scan-form').requestSubmit(); } });
+  $('scan-form').addEventListener('submit', (e) => { e.preventDefault(); const t = ta.value.trim(); if (t) perguntarScan(t); });
+}
+async function perguntarScan(texto) {
+  if (scanEst.enviando) return;
+  scanEst.msgs.push({ de: 'eu', texto }); scanEst.enviando = true; desenharChat();
+  let r;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/radar-scan`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session?.access_token}`, apikey: SUPABASE_KEY },
+      body: JSON.stringify({ site_id: estado.site, tela: estado.tela, conversa: scanEst.msgs.slice(-12).map((m) => ({ de: m.de, texto: m.texto })) }) });
+    r = await res.json().catch(() => ({ erro: 'Resposta inválida.' }));
+  } catch (_) { r = { erro: 'Sem conexão. Tente de novo.' }; }
+  scanEst.enviando = false;
+  if (r.usadas != null) scanEst.usadas = r.usadas;
+  scanEst.msgs.push(r.ok ? { de: 'scan', texto: r.texto, rosto: r.rosto, plano: r.plano }
+    : { de: 'scan', texto: r.erro || 'Não consegui responder agora.', rosto: 'surpreso', plano: r.limite ? { nome: 'mais perguntas pro Scan', texto: 'Acabaram as perguntas do mês no seu plano.' } : null });
+  desenharChat();
 }
 
 // ================= NAVEGAÇÃO =================
