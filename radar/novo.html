@@ -6363,7 +6363,9 @@ $('quem-arq').addEventListener('change', async (ev) => {
   if (path && estado.perfil) { estado.perfil.foto_path = path; $('quem-av').innerHTML = fotoHTML(path, estado.perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>'; toast('Sua foto foi atualizada'); }
 });
 $('bt-atualizar').addEventListener('click', carregar);
-setInterval(() => { if (!document.hidden && estado.perfil && !['config', 'links', 'conversas', 'modelos', 'rotina'].includes(estado.tela)) carregar(); }, 30000);
+// não atualiza enquanto a pessoa digita ou edita uma trilha (senão a tela é redesenhada e apaga o que ela está escrevendo)
+const digitando = () => { const a = document.activeElement; return !!a && (a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select, [contenteditable=""], [contenteditable="true"]')); };
+setInterval(() => { if (!document.hidden && estado.perfil && !['config', 'links', 'conversas', 'modelos', 'rotina'].includes(estado.tela) && !(estado.tela === 'ia' && telaIA._ed) && !document.querySelector('dialog[open]') && !digitando()) carregar(); }, 30000);
 
 const tokenConvite = (location.hash.match(/convite=([A-Za-z0-9_-]{20,})/) || [])[1];
 if (tokenConvite) telaAceitarConvite(tokenConvite); else iniciar();
