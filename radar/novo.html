@@ -1016,10 +1016,23 @@
   .cena-foguete img { width: 100%; height: 100%; object-fit: cover; object-position: 88% 30%; animation: ecoTreme .18s linear infinite; }
   @keyframes ecoTreme { 0%, 100% { transform: scale(1.04) translate(0, 0); } 25% { transform: scale(1.04) translate(1px, -1px); } 75% { transform: scale(1.04) translate(-1px, 1px); } }
   .scan-bt, .scan-av, .scan-nav .scan-nav-av { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible; }
-  .scan-bt { width: 104px !important; height: 80px !important; }
-  .scan-bt img.scan-rosto { width: 104px; height: auto; filter: drop-shadow(0 8px 16px rgba(0,0,0,.45)); transition: transform .2s; }
-  .scan-bt:hover img.scan-rosto { transform: scale(1.06) rotate(-3deg); }
-  .scan-bt .scan-ponto { top: 2px; right: 14px; }
+  .scan-bt { width: 76px !important; height: 76px !important; border-radius: 50% !important; transition: transform .35s cubic-bezier(.2,.8,.2,1) !important; }
+  .eco-circ { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 40%, #1C3A2E, #0F1A16 70%); box-shadow: 0 10px 26px rgba(16,185,129,.35), 0 2px 8px rgba(0,0,0,.35); }
+  .eco-circ::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 3px #10B981; pointer-events: none; }
+  .eco-circ-img { position: absolute; left: 50%; top: 50%; width: 98px; max-width: none; transform: translate(-50%, -43%); transition: transform .2s; }
+  .scan-bt:hover .eco-circ-img { transform: translate(-50%, -45%) scale(1.06); }
+  .scan-bt .scan-ponto { top: -2px; right: -2px; z-index: 2; }
+  .scan-bt .eco-sonar { z-index: 1; }
+  .eco-linha { display: flex; align-items: center; gap: 8px; }
+  .eco-recolher { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--card-solido); color: var(--tx2); display: grid; place-items: center; cursor: pointer; padding: 0; opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .2s; }
+  .eco-linha:hover .eco-recolher, .eco-recolher:focus-visible { opacity: 1; transform: none; }
+  @media (hover: none) { .eco-recolher { opacity: .85; transform: none; } }
+  .scan.recolhido { right: 0 !important; }
+  .scan.recolhido .eco-recolher { display: none; }
+  .scan.recolhido .scan-bt { transform: translateX(42px); }
+  .scan.recolhido .scan-bt:hover { transform: translateX(30px); }
+  .scan.recolhido .scan-bt .scan-ponto { right: auto; left: -4px; }
+  .eco-rever { background: none; border: 0; padding: 0; color: var(--verde-claro, #34D399); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .scan-av img.scan-rosto, .scan-nav .scan-nav-av img.scan-rosto { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
   .scan-av img.scan-rosto { width: 44px; height: 44px; }
   .scan-nav .scan-nav-av img.scan-rosto { width: 38px; height: 38px; }
@@ -5950,7 +5963,7 @@ const ECO_ROSTO = { feliz: 'feliz', pensando: 'pensando', surpreso: 'surpreso', 
 function ecoImg(nome, cls) { return `<img class="${cls} eco-img" src="eco/${nome}.webp" alt="" draggable="false" decoding="async">`; }
 function scanRosto(rosto = 'feliz') { return ecoImg('rosto-' + (ECO_ROSTO[rosto] || 'feliz'), 'scan-rosto'); }
 const ECO_SONAR = '<span class="eco-sonar" aria-hidden="true"><i></i><i></i><i></i></span>';
-function ecoBotao(rosto = 'feliz') { return ecoImg('corpo-' + (ECO_ROSTO[rosto] || 'feliz'), 'scan-rosto'); }
+function ecoBotao(rosto = 'feliz') { return `<span class="eco-circ">${ecoImg('corpo-' + (ECO_ROSTO[rosto] || 'feliz'), 'eco-circ-img')}</span>`; }
 const scanEst = { aberto: false, msgs: [], enviando: false, recadoFechado: {} };
 const SCAN_SUGESTOES = ['Como estão as conversas hoje?', 'Qual a taxa de agendamento da semana?', 'Quem está sem follow-up?', 'De onde vieram meus clientes esse mês?'];
 const scanLimite = () => Number(acessosDe(siteAtual()).limites.scan_perguntas ?? 200);
@@ -6229,10 +6242,21 @@ function montarScan() {
   const box = document.createElement('div'); box.id = 'scan'; box.className = 'scan';
   box.innerHTML = `<div class="scan-recado" id="scan-recado" role="status" hidden></div>
     <section class="scan-chat" id="scan-chat" role="dialog" aria-label="Eco, assistente do Radar" hidden></section>
-    <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Eco, assistente do Radar" aria-expanded="false">${ecoBotao('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button>`;
+    <div class="eco-linha"><button class="eco-recolher" id="eco-recolher" type="button" aria-label="Recolher o Eco pro canto da tela" title="Recolher"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Eco, assistente do Radar" aria-expanded="false">${ecoBotao('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button></div>`;
   document.body.appendChild(box);
-  $('scan-bt').addEventListener('click', () => (scanEst.aberto ? fecharScan() : abrirScan()));
+  if (ecoRecolhido()) box.classList.add('recolhido');
+  $('scan-bt').addEventListener('click', () => (ecoRecolhido() ? recolherEco(false) : scanEst.aberto ? fecharScan() : abrirScan()));
+  $('eco-recolher').addEventListener('click', () => recolherEco(true));
   const nav = $('menu-scan'); if (nav) { nav.querySelector('.scan-nav-av').innerHTML = scanRosto('feliz'); nav.addEventListener('click', () => (!scanLigado() ? abrirIntroScan() : scanEst.aberto ? fecharScan() : abrirScan())); }
+}
+const chaveEcoRecolhido = () => 'radar-eco-recolhido:' + (estado.perfil?.user_id || '');
+function ecoRecolhido() { try { return localStorage.getItem(chaveEcoRecolhido()) === '1'; } catch (_) { return !!scanEst.recolhidoMem; } }
+function recolherEco(on) {
+  scanEst.recolhidoMem = on; try { on ? localStorage.setItem(chaveEcoRecolhido(), '1') : localStorage.removeItem(chaveEcoRecolhido()); } catch (_) { /* ok */ }
+  if (on && scanEst.aberto) fecharScan();
+  $('scan')?.classList.toggle('recolhido', on); $('scan-bt')?.setAttribute('aria-label', on ? 'Mostrar o Eco' : 'Abrir o Eco, assistente do Radar');
+  atualizarScan();
 }
 function atualizarScan() {
   montarScan();
@@ -6242,7 +6266,7 @@ function atualizarScan() {
   const rec = $('scan-recado'); const bt = $('scan-bt');
   bt.classList.toggle('avisando', !!r.length && !scanEst.aberto);
   bt.innerHTML = ecoBotao(r[0]?.rosto || 'feliz') + ECO_SONAR + `<span class="scan-ponto" id="scan-ponto" ${r.length ? '' : 'hidden'}>${r.length}</span>`;
-  if (!r.length || scanEst.aberto) { rec.hidden = true; return; }
+  if (!r.length || scanEst.aberto || ecoRecolhido()) { rec.hidden = true; return; }
   const x = r[0];
   rec.innerHTML = `<button class="scan-x" type="button" aria-label="Fechar recado">×</button><b>${esc(x.titulo)}</b><p>${esc(x.texto)}</p>
     <div class="scan-rec-bts"><button class="btn" type="button" data-rec-ir>${esc(x.bt)}</button>${r.length > 1 ? `<button class="btn-sec" type="button" data-rec-mais>+${r.length - 1} recado${r.length > 2 ? 's' : ''}</button>` : ''}</div>`;
@@ -6252,7 +6276,7 @@ function atualizarScan() {
   rec.querySelector('[data-rec-mais]')?.addEventListener('click', () => { scanEst.recadoFechado[x.id] = true; atualizarScan(); });
 }
 function abrirScan(pergunta) {
-  montarScan(); scanEst.aberto = true;
+  montarScan(); if (ecoRecolhido()) recolherEco(false); scanEst.aberto = true;
   $('scan-recado').hidden = true; $('scan-bt').setAttribute('aria-expanded', 'true');
   const ch = $('scan-chat'); ch.hidden = false; desenharChat();
   if (pergunta) perguntarScan(pergunta); else ch.querySelector('textarea')?.focus();
@@ -6270,7 +6294,7 @@ function desenharChat() {
   const usadas = scanEst.usadas ?? 0; const lim = scanLimite();
   const msgs = scanEst.msgs;
   ch.innerHTML = `<header class="scan-cab"><span class="scan-av${scanEst.enviando || scanEst.falandoAte > Date.now() ? ' falando' : ''}">${scanRosto(scanEst.enviando ? 'pensando' : (msgs.at(-1)?.rosto || 'feliz'))}${ECO_SONAR}</span>
-      <span><b>Eco</b><small>assistente do Radar</small></span><button class="scan-x" type="button" id="scan-fechar" aria-label="Fechar o Eco">×</button></header>
+      <span><b>Eco</b><small>assistente do Radar · <button type="button" class="eco-rever" id="eco-rever">Rever apresentação</button></small></span><button class="scan-x" type="button" id="scan-fechar" aria-label="Fechar o Eco">×</button></header>
     <div class="scan-msgs" id="scan-msgs">
       ${msgs.length ? '' : `<div class="scan-m de-scan">Oi${estado.perfil?.nome ? ', ' + esc(String(estado.perfil.nome).split(' ')[0]) : ''}! Eu olho os números do Radar e te digo o que fazer. Pergunta o que quiser ou toca numa ideia:</div>
         <div class="scan-sug">${SCAN_SUGESTOES.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
@@ -6285,6 +6309,7 @@ function desenharChat() {
     <p class="scan-uso">${scanEst.semIA ? 'Modo básico · sem IA' : (scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
   const lista = $('scan-msgs'); lista.scrollTop = lista.scrollHeight;
   $('scan-fechar').addEventListener('click', fecharScan);
+  $('eco-rever')?.addEventListener('click', () => { fecharScan(); abrirIntroScan(); });
   ch.querySelectorAll('[data-sug]').forEach((b) => b.addEventListener('click', () => perguntarScan(b.dataset.sug)));
   ch.querySelectorAll('[data-acao]').forEach((b) => { const m = msgs[Number(b.dataset.m)]; b.addEventListener('click', () => m?.acoes?.[Number(b.dataset.acao)]?.fazer?.()); });
   const ta = ch.querySelector('textarea');
