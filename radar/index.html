@@ -897,7 +897,7 @@
   .ir-clientes b { display: block; font-size: 15px; } .ir-clientes small { color: var(--tx2); font-size: 13px; } .ir-clientes .ir-seta { margin-left: auto; font-size: 26px; color: var(--tx3); }
   .ir-clientes:hover { border-color: var(--verde-bd); }
   /* scan (assistente) */
-  /* apresentação do Scan */
+  /* apresentação do Eco */
   .scan.desligado .scan-bt, .scan.desligado .scan-recado { display: none !important; }
   dialog.scan-intro { width: min(920px, calc(100vw - 32px)); height: min(560px, calc(100vh - 48px)); padding: 0; border: 1px solid var(--verde-bd); border-radius: 26px; background: var(--card-solido); color: var(--tx);
     display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.55); transition: opacity .3s, transform .3s; }
@@ -1006,6 +1006,32 @@
   .scan-campo .btn { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; }
   .scan-uso { margin: 0; padding: 4px 14px 10px; font-size: 11.5px; color: var(--tx3); text-align: right; }
   @media (max-width: 640px) { .scan { right: 12px; bottom: 12px; } .scan-chat { width: calc(100vw - 24px); height: calc(100vh - 110px); } .scan-recado { width: calc(100vw - 100px); } }
+  /* Eco (mascote em imagem) */
+  .eco-img { display: block; user-select: none; -webkit-user-drag: none; }
+  .si-cena img.scan-arte { width: min(300px, 92%); height: auto; filter: drop-shadow(0 14px 24px rgba(0,0,0,.35)); animation: ecoFlutua 3.2s ease-in-out infinite; }
+  @keyframes ecoFlutua { 50% { transform: translateY(-8px); } }
+  .cena-numeros img.scan-arte { width: 60% !important; flex: none; }
+  .si-cena:has(.cena-foguete) { padding: 0; }
+  .cena-foguete { position: absolute; inset: 0; width: auto !important; overflow: hidden; }
+  .cena-foguete img { width: 100%; height: 100%; object-fit: cover; object-position: 88% 30%; animation: ecoTreme .18s linear infinite; }
+  @keyframes ecoTreme { 0%, 100% { transform: scale(1.04) translate(0, 0); } 25% { transform: scale(1.04) translate(1px, -1px); } 75% { transform: scale(1.04) translate(-1px, 1px); } }
+  .scan-bt, .scan-av, .scan-nav .scan-nav-av { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible; }
+  .scan-bt { width: 104px !important; height: 80px !important; }
+  .scan-bt img.scan-rosto { width: 104px; height: auto; filter: drop-shadow(0 8px 16px rgba(0,0,0,.45)); transition: transform .2s; }
+  .scan-bt:hover img.scan-rosto { transform: scale(1.06) rotate(-3deg); }
+  .scan-bt .scan-ponto { top: 2px; right: 14px; }
+  .scan-av img.scan-rosto, .scan-nav .scan-nav-av img.scan-rosto { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .scan-av img.scan-rosto { width: 44px; height: 44px; }
+  .scan-nav .scan-nav-av img.scan-rosto { width: 38px; height: 38px; }
+  .eco-sonar { position: absolute; left: 50%; top: -14%; width: 76%; aspect-ratio: 1; transform: translateX(-50%); pointer-events: none; display: none; }
+  .avisando > .eco-sonar, .falando > .eco-sonar { display: block; }
+  .eco-sonar i { position: absolute; inset: 0; border-radius: 50%; border: 4px solid transparent; border-top-color: #34D399; filter: drop-shadow(0 0 4px rgba(52,211,153,.7)); opacity: 0; animation: ecoSonar 1.8s ease-out infinite; }
+  .eco-sonar i:nth-child(2) { animation-delay: .6s; } .eco-sonar i:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes ecoSonar { 0% { transform: translateY(18%) scale(.45); opacity: 0; } 15% { opacity: .95; } 100% { transform: translateY(-10%) scale(1.55); opacity: 0; } }
+  .scan-av { position: relative; } .scan-av .eco-sonar { top: -30%; width: 100%; } .scan-av .eco-sonar i { border-width: 2px; }
+  @media (prefers-reduced-motion: reduce) { .eco-sonar i { animation: none; opacity: .6; } .eco-sonar i:nth-child(n+2) { display: none; } }
+  .tour-card { padding-top: 46px !important; } .tour-card .tour-eco { position: absolute; top: -58px; left: 50%; width: 120px; transform: translateX(-50%); filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); animation: ecoFlutua 3.2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .si-cena img.scan-arte, .cena-foguete img, .tour-card .tour-eco { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .scan-pensando i { animation: none; opacity: .6; } .scan-bt { transition: none; } }
   /* equipe */
   nav .menu button.sem-acesso, nav .menu .grupo.sem-acesso { display: none !important; }
@@ -1127,7 +1153,7 @@
     <button type="button" class="eu-topo" id="bt-eu" aria-haspopup="menu" aria-expanded="false"><span class="eu-topo-av" id="eu-topo-av" aria-hidden="true"></span><span class="eu-topo-txt"><b id="eu-topo-nome"></b><small id="eu-topo-plano"></small></span><span class="eu-topo-seta" data-ic="seta_baixo"></span></button>
     <div class="menu-eu oculto" id="menu-eu" role="menu"></div>
     <div class="menu">
-      <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Scan, sua IA assistente"><span class="mi scan-nav-av"></span><span class="mt"><b>Scan</b><small>sua IA assistente</small></span></button>
+      <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Eco, sua IA assistente"><span class="mi scan-nav-av"></span><span class="mt"><b>Eco</b><small>sua IA assistente</small></span></button>
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
       <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Clientes</span></button>
@@ -2520,7 +2546,7 @@ async function atualizarListaConversas() {
   itens.querySelectorAll('[data-contato]').forEach((b) => b.addEventListener('click', () => abrirConversa(Number(b.dataset.contato))));
 }
 setInterval(atualizarListaConversas, 15000);
-// recados do Scan: confere a cada 1 minuto em qualquer tela (em Conversas a lista já atualiza sozinha)
+// recados do Eco: confere a cada 1 minuto em qualquer tela (em Conversas a lista já atualiza sozinha)
 async function atualizarRecados() {
   if (document.hidden || !estado.site || estado.tela === 'conversas' || typeof scanLigado !== 'function' || !scanLigado()) return;
   const { data } = await sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000);
@@ -5533,7 +5559,7 @@ async function abrirSeuPlano() {
           ${lim('Números de WhatsApp', uso.numeros, a.limites.numeros, uso.numeros >= a.limites.numeros ? 'Precisa de outra unidade? Peça pra liberar mais um número.' : '')}
           ${lim('Atendentes', uso.atendentes, a.limites.atendentes, uso.atendentes < a.limites.atendentes ? `Você pode ter mais ${a.limites.atendentes - uso.atendentes} ${a.limites.atendentes - uso.atendentes === 1 ? 'pessoa' : 'pessoas'}.` : 'Chegou no limite de atendentes.')}
           ${a.modulos.ia ? lim('Conversas da IA neste mês', uso.ia_conversas, a.limites.ia_conversas, '') : ''}
-          ${lim('Perguntas pro Scan neste mês', uso.scan_perguntas ?? 0, a.limites.scan_perguntas, '')}
+          ${lim('Perguntas pro Eco neste mês', uso.scan_perguntas ?? 0, a.limites.scan_perguntas, '')}
         </div>` : '<p class="ajuda" style="margin:0">Carregando o uso…</p>'}
         <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button>
           ${ehAdmin() ? `<button class="btn" type="button" data-editar>${icone('chaves', 16)} Editar acessos</button>` : `<a class="btn" href="${esc(linkLiberar('mais recursos'))}" target="_blank" rel="noopener">${icone('subir', 16)} Quero mais recursos</a>`}</div>
@@ -5610,9 +5636,9 @@ function editarAcessos(site) {
           <div class="ac-card"><h3>Módulos</h3><p>Desligado: o cliente vê com cadeado e “Liberar”.</p>
             <div class="ac-tog"><span><b>Plataforma</b><small>Sempre inclusa: conversas, funil, tarefas, resultados</small></span><label class="chave"><input type="checkbox" checked disabled><span class="trilho" aria-hidden="true"></span><span class="oculto">Plataforma</span></label></div>
             ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}
-            <div class="ac-tog"><span><b>IA com chave própria</b><small>Pra gestor: ele cola a chave da Anthropic dele em Configurações. Atendente IA e Scan sem limite e sem custo de IA pra você.</small></span><label class="chave"><input type="checkbox" data-propria ${a.ia_chave_propria ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">IA com chave própria</span></label></div></div>
+            <div class="ac-tog"><span><b>IA com chave própria</b><small>Pra gestor: ele cola a chave da Anthropic dele em Configurações. Atendente IA e Eco sem limite e sem custo de IA pra você.</small></span><label class="chave"><input type="checkbox" data-propria ${a.ia_chave_propria ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">IA com chave própria</span></label></div></div>
           <div class="ac-card"><h3>Limites</h3><p>O cliente não passa disso. Pedido a mais chega pra você.</p>
-            ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100], ['scan_perguntas', 'Perguntas pro Scan por mês', 0, 50]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}${(k === 'ia_conversas' || k === 'scan_perguntas') && a.ia_chave_propria ? '<small>Sem limite: chave própria</small>' : ''}</span>
+            ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100], ['scan_perguntas', 'Perguntas pro Eco por mês', 0, 50]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}${(k === 'ia_conversas' || k === 'scan_perguntas') && a.ia_chave_propria ? '<small>Sem limite: chave própria</small>' : ''}</span>
               <span class="ac-ctl"><button type="button" data-menos="${k}" data-passo="${passo}" data-min="${min}" aria-label="Menos ${n}">−</button><input type="number" data-lim="${k}" min="${min}" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-mais="${k}" data-passo="${passo}" aria-label="Mais ${n}">+</button></span></div>`).join('')}
           </div>
         </div>
@@ -5917,20 +5943,14 @@ async function telaAceitarConvite(token) {
 }
 
 // ================= SCAN (assistente do Radar) =================
-// Botão no canto com a carinha do Scan; recados calculados no próprio painel (sem IA);
-// chat que pergunta pro Scan (função radar-scan, com limite de perguntas por mês no plano).
+// Botão no canto com a carinha do Eco; recados calculados no próprio painel (sem IA);
+// chat que pergunta pro Eco (função radar-scan, com limite de perguntas por mês no plano).
 Object.assign(IC, { enviar: SV('<path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13 9-9"/>') });
-function scanRosto(rosto = 'feliz') {
-  const f = {
-    feliz: '<path class="sc-l" d="M108 128 Q120 112 132 128" stroke-width="7"/><path class="sc-l" d="M168 128 Q180 112 192 128" stroke-width="7"/><path class="sc-l" d="M138 148 Q150 158 162 148" stroke-width="5"/>',
-    pensando: '<circle class="sc-o" cx="120" cy="124" r="9"/><circle class="sc-o" cx="180" cy="124" r="9"/><path class="sc-l" d="M140 152 L162 148" stroke-width="5"/><circle class="sc-o" cx="200" cy="102" r="3.5"/>',
-    surpreso: '<circle class="sc-o" cx="120" cy="124" r="12"/><circle class="sc-o" cx="180" cy="124" r="12"/><ellipse class="sc-l" cx="150" cy="152" rx="7" ry="8" stroke-width="5"/>',
-    comemorando: '<path class="sc-l" d="M108 126 L120 116 L132 126" stroke-width="7" stroke-linejoin="round"/><path class="sc-l" d="M168 126 L180 116 L192 126" stroke-width="7" stroke-linejoin="round"/><path class="sc-o" d="M134 144 Q150 166 166 144 Z"/>',
-  }[rosto] || '';
-  return `<svg class="scan-rosto" viewBox="66 68 168 124" aria-hidden="true"><rect x="66" y="68" width="168" height="124" rx="32" fill="#10B981"/>
-    <rect class="sc-t" x="84" y="86" width="132" height="88" rx="22"/><circle class="sc-a" cx="150" cy="130" r="34" fill="none" stroke-width="2" opacity=".22"/>
-    <path class="sc-v" d="M150 130 L184 130 A34 34 0 0 0 174 106 Z" opacity=".25"/>${f}</svg>`;
-}
+const ECO_ROSTO = { feliz: 'feliz', pensando: 'pensando', surpreso: 'surpreso', comemorando: 'comemorando', tudo: 'tudo' };
+function ecoImg(nome, cls) { return `<img class="${cls} eco-img" src="eco/${nome}.webp" alt="" draggable="false" decoding="async">`; }
+function scanRosto(rosto = 'feliz') { return ecoImg('rosto-' + (ECO_ROSTO[rosto] || 'feliz'), 'scan-rosto'); }
+const ECO_SONAR = '<span class="eco-sonar" aria-hidden="true"><i></i><i></i><i></i></span>';
+function ecoBotao(rosto = 'feliz') { return ecoImg('corpo-' + (ECO_ROSTO[rosto] || 'feliz'), 'scan-rosto'); }
 const scanEst = { aberto: false, msgs: [], enviando: false, recadoFechado: {} };
 const SCAN_SUGESTOES = ['Como estão as conversas hoje?', 'Qual a taxa de agendamento da semana?', 'Quem está sem follow-up?', 'De onde vieram meus clientes esse mês?'];
 const scanLimite = () => Number(acessosDe(siteAtual()).limites.scan_perguntas ?? 200);
@@ -5964,14 +5984,14 @@ async function telaAjustes() {
   el.innerHTML = '<div class="card vazio">Carregando…</div>';
   const { data: st, error } = await sb.rpc('ia_chave_status', { p_site: estado.site });
   if (error) { el.innerHTML = `<div class="card">Não consegui carregar: ${esc(error.message)}</div>`; return; }
-  if (!st?.propria) { el.innerHTML = `<div class="card chave-ia"><h2 style="margin:0">IA do Radar</h2><p class="ajuda" style="margin:0">A Atendente IA e o Scan do seu plano já usam a IA do Radar. Não precisa configurar nada.</p></div>`; return; }
+  if (!st?.propria) { el.innerHTML = `<div class="card chave-ia"><h2 style="margin:0">IA do Radar</h2><p class="ajuda" style="margin:0">A Atendente IA e o Eco do seu plano já usam a IA do Radar. Não precisa configurar nada.</p></div>`; return; }
   const info = st.info || {};
   const quando = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   el.innerHTML = `<section class="card chave-ia">
-    <div><h2 style="margin:0">Chave da IA assistente</h2><p class="ajuda" style="margin:6px 0 0">Seu plano usa a sua própria chave da Anthropic. A Atendente IA 24h e o Scan usam ela, sem limite de conversas ou perguntas. O custo da IA vem direto na sua conta da Anthropic.</p></div>
+    <div><h2 style="margin:0">Chave da IA assistente</h2><p class="ajuda" style="margin:6px 0 0">Seu plano usa a sua própria chave da Anthropic. A Atendente IA 24h e o Eco usam ela, sem limite de conversas ou perguntas. O custo da IA vem direto na sua conta da Anthropic.</p></div>
     ${st.tem ? `<div class="estado ${info.ok === false ? 'ruim' : 'ok'}">${icone(info.ok === false ? 'raio' : 'ok_circ', 18)}<span>${info.ok === false
       ? `<b>A chave parou de funcionar.</b> ${esc(info.erro || '')}`
-      : `<b>Chave funcionando</b> · termina em <span class="mono">…${esc(info.final || '')}</span>${info.testada_em ? ` · testada em ${quando(info.testada_em)}` : ''}`}</span></div>` : `<div class="estado ruim">${icone('raio', 18)}<span><b>Nenhuma chave ainda.</b> Enquanto não tiver chave, a Atendente IA e o Scan ficam parados.</span></div>`}
+      : `<b>Chave funcionando</b> · termina em <span class="mono">…${esc(info.final || '')}</span>${info.testada_em ? ` · testada em ${quando(info.testada_em)}` : ''}`}</span></div>` : `<div class="estado ruim">${icone('raio', 18)}<span><b>Nenhuma chave ainda.</b> Enquanto não tiver chave, a Atendente IA e o Eco ficam parados.</span></div>`}
     <form id="f-chave" style="display:flex; flex-direction:column; gap:10px">
       <label for="ch-ia">${st.tem ? 'Trocar a chave' : 'Cole a sua chave'}</label>
       <div style="display:flex; gap:8px; flex-wrap:wrap"><input id="ch-ia" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." style="flex:1 1 320px; font-family:'Geist Mono', monospace">
@@ -5997,81 +6017,34 @@ async function telaAjustes() {
     telaAjustes();
   });
   $('ch-apagar')?.addEventListener('click', async () => {
-    if (!(await confirmar('Apagar a chave da IA?', 'A Atendente IA e o Scan param até você colar uma chave nova.', 'Apagar chave'))) return;
+    if (!(await confirmar('Apagar a chave da IA?', 'A Atendente IA e o Eco param até você colar uma chave nova.', 'Apagar chave'))) return;
     const r = await chamarScanFn({ acao: 'apagar_chave' });
     if (!r.ok) return toast(r.erro || 'Não apagou.');
     toast('Chave apagada'); await carregarChaveIA(); atualizarScan(); telaAjustes();
   });
 }
 
-// ---------- Apresentação do Scan (popup com rolagem), ligar e mini tour ----------
+// ---------- Apresentação do Eco (popup com rolagem), ligar e mini tour ----------
 let scanUid = 0;
-// corpo inteiro do Scan; extras: { braco: 'aceno'|'aponta'|null, antena: 'pulsa'|null, varre: true }
-function scanCorpo(rosto = 'feliz', ex = {}) {
-  const id = 'sc' + (++scanUid);
-  const bracoD = ex.braco === 'aceno' ? '<g class="an-aceno"><rect x="214" y="150" width="30" height="58" rx="15" fill="#0E7A57" transform="rotate(-40 229 206)"/></g>'
-    : ex.braco === 'aponta' ? '<rect x="222" y="196" width="62" height="26" rx="13" fill="#0E7A57" transform="rotate(-14 222 209)"/>'
-    : '<rect x="212" y="206" width="30" height="54" rx="15" fill="#0E7A57" transform="rotate(-14 227 233)"/>';
-  const pulsos = ex.antena === 'pulsa' ? '<circle class="an-pulso" cx="150" cy="32" r="14" fill="none" stroke="#34D399" stroke-width="4"/><circle class="an-pulso p2" cx="150" cy="32" r="14" fill="none" stroke="#34D399" stroke-width="4"/>' : '';
-  return `<svg class="scan-arte" viewBox="0 0 300 300" aria-hidden="true"><defs><clipPath id="${id}"><rect x="84" y="86" width="132" height="88" rx="22"/></clipPath></defs>
-    <ellipse cx="150" cy="286" rx="70" ry="8" fill="#10B981" opacity=".18"/>${pulsos}
-    <line x1="150" y1="70" x2="150" y2="44" stroke="#0E7A57" stroke-width="6" stroke-linecap="round"/>
-    <path d="M126 30 A24 13 0 0 0 174 30 Z" fill="#34D399"/><circle cx="150" cy="40" r="5" class="sc-o"/>
-    <rect x="58" y="206" width="30" height="54" rx="15" fill="#0E7A57" transform="rotate(14 73 233)"/>${bracoD}
-    <rect x="110" y="258" width="30" height="22" rx="10" fill="#0E7A57"/><rect x="160" y="258" width="30" height="22" rx="10" fill="#0E7A57"/>
-    <rect x="92" y="198" width="116" height="66" rx="26" fill="#10B981"/><circle cx="150" cy="231" r="13" class="sc-t"/><circle cx="150" cy="231" r="7" class="sc-o an-luz"/>
-    <rect x="134" y="186" width="32" height="16" rx="6" fill="#0E7A57"/>
-    <g transform="translate(-0.5 0)">${scanRosto(rosto).replace('<svg class="scan-rosto" viewBox="66 68 168 124" aria-hidden="true">', '').replace(/<\/svg>$/, '')
-      .replace('<path class="sc-v" d="M150 130 L184 130 A34 34 0 0 0 174 106 Z" opacity=".25"/>', ex.varre !== false ? `<g clip-path="url(#${id})"><path class="sc-v an-varre" d="M150 130 L196 130 A46 46 0 0 0 183 98 Z" opacity=".3"/></g>` : '')}</g>
-  </svg>`;
-}
+// corpo inteiro do Eco; extras: { braco: 'aceno'|'aponta'|null, antena: 'pulsa'|null, varre: true }
+function scanCorpo(rosto = 'feliz') { return ecoImg('corpo-' + (ECO_ROSTO[rosto] || 'feliz'), 'scan-arte'); }
 // as cenas de cada parte da apresentação
 const SCAN_CENAS = {
-  oi: () => scanCorpo('feliz', { braco: 'aceno' }),
-  recado: () => `<div class="cena-recado">${scanCorpo('surpreso', { antena: 'pulsa' })}<span class="balao-alerta">!</span></div>`,
-  numeros: () => `<div class="cena-numeros">${scanCorpo('feliz', { braco: 'aponta' })}<svg class="graf" viewBox="0 0 160 160" aria-hidden="true"><rect x="10" y="150" width="140" height="4" rx="2" fill="#0E7A57"/>
+  oi: () => ecoImg('grande', 'scan-arte'),
+  recado: () => `<div class="cena-recado">${scanCorpo('surpreso')}<span class="balao-alerta">!</span></div>`,
+  numeros: () => `<div class="cena-numeros">${scanCorpo('feliz')}<svg class="graf" viewBox="0 0 160 160" aria-hidden="true"><rect x="10" y="150" width="140" height="4" rx="2" fill="#0E7A57"/>
       <rect class="barra b1" x="18" y="90" width="26" height="60" rx="6" fill="#0E7A57"/><rect class="barra b2" x="56" y="60" width="26" height="90" rx="6" fill="#10B981"/><rect class="barra b3" x="94" y="24" width="26" height="126" rx="6" fill="#34D399"/>
       <path class="seta-sobe" d="M20 70 L66 40 L92 52 L140 10" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 8 L142 8 L142 24" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="seta-sobe"/></svg></div>`,
-  foguete: () => `<div class="cena-foguete"><svg viewBox="0 0 400 400" aria-hidden="true">
-      <g class="espaco"><circle class="estrela e3" cx="107" cy="104" r="3" fill="#E8F5EE"/><circle class="estrela e0" cx="332" cy="324" r="2" fill="#E8F5EE"/><circle class="estrela e1" cx="58" cy="238" r="2.5" fill="#E8F5EE"/><circle class="estrela e2" cx="82" cy="56" r="1.5" fill="#E8F5EE"/><circle class="estrela e3" cx="314" cy="212" r="3" fill="#E8F5EE"/><circle class="estrela e0" cx="344" cy="388" r="2" fill="#E8F5EE"/><circle class="estrela e1" cx="329" cy="17" r="1.5" fill="#E8F5EE"/><circle class="estrela e2" cx="40" cy="28" r="2" fill="#E8F5EE"/><circle class="estrela e3" cx="133" cy="317" r="1.5" fill="#E8F5EE"/><circle class="estrela e2" cx="110" cy="275" r="2" fill="#E8F5EE"/><circle class="estrela e3" cx="337" cy="160" r="3" fill="#E8F5EE"/><circle class="estrela e0" cx="12" cy="349" r="1.5" fill="#E8F5EE"/><circle class="estrela e1" cx="244" cy="345" r="2.5" fill="#E8F5EE"/><circle class="estrela e3" cx="52" cy="372" r="2.5" fill="#E8F5EE"/><circle class="estrela e2" cx="25" cy="45" r="1.5" fill="#E8F5EE"/><circle class="estrela e3" cx="215" cy="65" r="2.5" fill="#E8F5EE"/><circle class="estrela e0" cx="207" cy="44" r="1.5" fill="#E8F5EE"/><circle class="estrela e1" cx="360" cy="10" r="2" fill="#E8F5EE"/><path class="estrela e0" d="M70 61 L72.5 67.5 L79 70 L72.5 72.5 L70 79 L67.5 72.5 L61 70 L67.5 67.5 Z" fill="#A7F3D0"/><path class="estrela e1" d="M355 291 L357.5 297.5 L364 300 L357.5 302.5 L355 309 L352.5 302.5 L346 300 L352.5 297.5 Z" fill="#A7F3D0"/><path class="estrela e2" d="M250 21 L252.5 27.5 L259 30 L252.5 32.5 L250 39 L247.5 32.5 L241 30 L247.5 27.5 Z" fill="#A7F3D0"/><path class="estrela e3" d="M30 191 L32.5 197.5 L39 200 L32.5 202.5 L30 209 L27.5 202.5 L21 200 L27.5 197.5 Z" fill="#A7F3D0"/>
-        <g class="planeta"><circle cx="330" cy="78" r="34" fill="#0E7A57"/><circle cx="320" cy="68" r="8" fill="#10B981" opacity=".6"/><circle cx="342" cy="92" r="5" fill="#10B981" opacity=".5"/>
-          <ellipse cx="330" cy="80" rx="58" ry="13" fill="none" stroke="#F59E0B" stroke-width="5" transform="rotate(-20 330 80)" opacity=".9"/>
-          <path d="M296 70 A34 34 0 0 1 364 70" fill="#0E7A57" transform="rotate(-20 330 80)"/></g>
-        <circle class="lua" cx="60" cy="140" r="13" fill="#A6B0AA" opacity=".55"/><circle cx="56" cy="136" r="3" fill="#85908A" opacity=".6"/></g>
-      <g class="velocidade"><path d="M20 300 L90 240 M10 352 L74 298 M58 380 L124 322 M110 396 L160 352" stroke="#34D399" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>
-      <g class="nave">
-        <g transform="translate(200 220) rotate(45) translate(-200 -220)">
-          <g class="fogo"><path d="M200 330 C176 362 184 394 200 414 C216 394 224 362 200 330 Z" fill="#F59E0B"/><path d="M200 340 C189 362 193 384 200 396 C207 384 211 362 200 340 Z" fill="#FDE68A"/></g>
-          <path d="M168 296 L138 338 L172 326 Z M232 296 L262 338 L228 326 Z" fill="#F59E0B"/>
-          <path d="M200 104 C244 146 248 250 238 324 L162 324 C152 250 156 146 200 104 Z" fill="#E8F5EE"/>
-          <path d="M200 104 C217 120 228 138 234 158 L166 158 C172 138 183 120 200 104 Z" fill="#10B981"/>
-          <rect x="160" y="288" width="80" height="12" rx="6" fill="#10B981"/>
-          <circle cx="200" cy="232" r="18" fill="#0E7A57"/><circle cx="200" cy="232" r="11" fill="#A7F3D0" opacity=".6"/>
-        </g>
-        <g transform="translate(92 62) rotate(16 72 70) scale(.5)">
-          <path class="cachecol" d="M118 196 C74 194 38 206 4 232 C34 230 52 236 70 248 C84 228 100 214 124 206 Z" fill="#34D399"/>
-          <rect x="44" y="196" width="30" height="58" rx="15" fill="#0E7A57" transform="rotate(30 59 225)"/>
-          <rect x="92" y="198" width="116" height="66" rx="26" fill="#10B981"/><circle cx="150" cy="231" r="13" class="sc-t"/><circle cx="150" cy="231" r="7" class="sc-o an-luz"/>
-          <rect x="134" y="186" width="32" height="16" rx="6" fill="#0E7A57"/>
-          <rect x="66" y="68" width="168" height="124" rx="32" fill="#10B981"/><rect x="84" y="86" width="132" height="88" rx="22" class="sc-t"/>
-          <rect x="70" y="102" width="160" height="16" rx="8" fill="#0E7A57"/>
-          <circle cx="120" cy="126" r="21" class="sc-t" stroke="#0E7A57" stroke-width="8"/><circle cx="180" cy="126" r="21" class="sc-t" stroke="#0E7A57" stroke-width="8"/>
-          <circle cx="126" cy="124" r="8" class="sc-o"/><circle cx="186" cy="124" r="8" class="sc-o"/>
-          <path d="M98 96 L140 106 M202 96 L160 106" stroke="#06150F" stroke-width="7" stroke-linecap="round"/>
-          <path d="M124 152 Q154 178 184 150 Z" class="sc-o"/>
-          <line x1="150" y1="70" x2="150" y2="44" stroke="#0E7A57" stroke-width="6" stroke-linecap="round"/><path d="M126 30 A24 13 0 0 0 174 30 Z" fill="#34D399"/>
-          <rect x="206" y="160" width="80" height="28" rx="14" fill="#0E7A57" transform="rotate(-34 206 174)"/>
-        </g>
-      </g></svg></div>`,
-  ligar: () => scanCorpo('comemorando', { braco: 'aceno' }),
-  chave: () => `<div class="cena-chave">${scanCorpo('feliz', { braco: 'aponta' })}<svg class="chavinha" viewBox="0 0 80 40" aria-hidden="true"><circle cx="16" cy="20" r="12" fill="none" stroke="#F59E0B" stroke-width="6"/><path d="M28 20 H74 M60 20 V32 M70 20 V30" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/></svg></div>`,
+  foguete: () => `<div class="cena-foguete"><img src="eco/foguete.webp" alt="" draggable="false"></div>`,
+  ligar: () => ecoImg('grande', 'scan-arte'),
+  chave: () => `<div class="cena-chave">${ecoImg('grande', 'scan-arte')}<svg class="chavinha" viewBox="0 0 80 40" aria-hidden="true"><circle cx="16" cy="20" r="12" fill="none" stroke="#F59E0B" stroke-width="6"/><path d="M28 20 H74 M60 20 V32 M70 20 V30" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/></svg></div>`,
 };
 const SCAN_INTRO = [
-  { cena: 'oi', sobre: 'Conheça o Scan', titulo: 'Seu assistente dentro do Radar', texto: 'O Scan olha os números da sua conta o tempo todo e te fala, em português simples, o que está acontecendo e o que fazer agora.' },
-  { cena: 'recado', sobre: 'Recados na hora certa', titulo: 'Ele vigia o seu atendimento', texto: 'Quando alguém manda mensagem e fica sem resposta, ou some no meio da conversa sem follow-up, o Scan avisa ali no cantinho da tela, antes de o cliente esfriar.' },
+  { cena: 'oi', sobre: 'Conheça o Eco', titulo: 'Seu assistente dentro do Radar', texto: 'O Eco olha os números da sua conta o tempo todo e te fala, em português simples, o que está acontecendo e o que fazer agora.' },
+  { cena: 'recado', sobre: 'Recados na hora certa', titulo: 'Ele vigia o seu atendimento', texto: 'Quando alguém manda mensagem e fica sem resposta, ou some no meio da conversa sem follow-up, o Eco avisa ali no cantinho da tela, antes de o cliente esfriar.' },
   { cena: 'numeros', sobre: 'Pergunte o que quiser', titulo: 'Números de verdade, em segundos', texto: '“Como está nossa taxa de agendamento?” “De onde vieram os clientes do mês?” Ele busca no Radar e responde com o número e a porcentagem, sem você montar relatório.' },
-  { cena: 'foguete', sobre: 'Acelere suas vendas', titulo: 'Ele mostra o próximo passo', texto: 'Além dos números, o Scan recomenda o que fazer pra vender mais: quem chamar hoje, qual campanha está trazendo cliente de verdade e o que está travando o seu funil.' },
-  { cena: 'ligar', sobre: 'Tudo pronto', titulo: 'Vamos ligar o seu Scan?', texto: 'Leva menos de 2 minutos. Depois disso ele já começa a cuidar da sua conta.', botao: true },
+  { cena: 'foguete', sobre: 'Acelere suas vendas', titulo: 'Ele mostra o próximo passo', texto: 'Além dos números, o Eco recomenda o que fazer pra vender mais: quem chamar hoje, qual campanha está trazendo cliente de verdade e o que está travando o seu funil.' },
+  { cena: 'ligar', sobre: 'Tudo pronto', titulo: 'Vamos ligar o seu Eco?', texto: 'Leva menos de 2 minutos. Depois disso ele já começa a cuidar da sua conta.', botao: true },
 ];
 
 const chaveScanLigado = () => 'radar-scan-ligado:' + (estado.perfil?.user_id || '') + ':' + (estado.site || '');
@@ -6093,12 +6066,12 @@ function trocarCena(palco, nome, sentido) {
 }
 function abrirIntroScan() {
   const dlg = document.createElement('dialog'); dlg.className = 'scan-intro';
-  dlg.setAttribute('aria-label', 'Conheça o Scan, o assistente do Radar');
+  dlg.setAttribute('aria-label', 'Conheça o Eco, o assistente do Radar');
   dlg.innerHTML = `<button class="scan-x si-fechar" type="button" aria-label="Fechar">×</button>
     <div class="si-palco" id="si-palco" aria-hidden="true"></div>
     <div class="si-rolo" id="si-rolo" tabindex="0">
       ${SCAN_INTRO.map((p, i) => `<section class="si-parte" data-i="${i}"><p class="si-sobre">${esc(p.sobre)}</p><h2>${esc(p.titulo)}</h2><p class="si-texto">${esc(p.texto)}</p>
-        ${p.botao ? `<button class="btn si-ligar" type="button" id="si-ligar">${icone('raio', 18)} Ligar assistente Scan</button>` : i === 0 ? '<p class="si-dica">Role pra conhecer ↓</p>' : ''}</section>`).join('')}
+        ${p.botao ? `<button class="btn si-ligar" type="button" id="si-ligar">${icone('raio', 18)} Ligar assistente Eco</button>` : i === 0 ? '<p class="si-dica">Role pra conhecer ↓</p>' : ''}</section>`).join('')}
     </div>
     <div class="si-pontos" aria-hidden="true">${SCAN_INTRO.map((_, i) => `<i data-p="${i}"></i>`).join('')}</div>`;
   document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
@@ -6126,12 +6099,12 @@ function abrirIntroScan() {
 function abrirPassoChave() {
   const dono = papelDe(estado.perfil) === 'cliente' || ehAdmin();
   const dlg = document.createElement('dialog'); dlg.className = 'scan-intro passo-chave entrando';
-  dlg.setAttribute('aria-label', 'Ligar o Scan com a sua chave da IA');
+  dlg.setAttribute('aria-label', 'Ligar o Eco com a sua chave da IA');
   dlg.innerHTML = `<button class="scan-x si-fechar" type="button" aria-label="Fechar">×</button>
     <div class="si-palco" aria-hidden="true"><div class="si-cena">${SCAN_CENAS.chave()}</div></div>
     <div class="si-rolo"><section class="si-parte">
-      <p class="si-sobre">Último passo</p><h2>Ligue o Scan com a sua chave da IA</h2>
-      <p class="si-texto">No seu plano, o Scan usa a sua conta da Anthropic, a empresa da IA. Assim ele responde sem limite e o custo vem direto pra você.</p>
+      <p class="si-sobre">Último passo</p><h2>Ligue o Eco com a sua chave da IA</h2>
+      <p class="si-texto">No seu plano, o Eco usa a sua conta da Anthropic, a empresa da IA. Assim ele responde sem limite e o custo vem direto pra você.</p>
       ${dono ? `<ol class="si-passos">
         <li>Entre em <b>console.anthropic.com</b> e crie a sua conta (ou faça login).</li>
         <li>Em <b>Billing</b>, coloque um cartão e alguns créditos.</li>
@@ -6139,7 +6112,7 @@ function abrirPassoChave() {
         <li>Com a chave copiada, toque no botão abaixo e cole no campo.</li></ol>
       <div class="si-bts"><a class="btn-sec" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Abrir a Anthropic ↗</a>
         <button class="btn" type="button" id="si-ja-copiei">${icone('ok_circ', 16)} Já copiei a chave</button></div>`
-      : '<p class="si-texto"><b>Peça pro dono da conta</b> colocar a chave da IA em Configurações. Assim que ele colocar, o Scan aparece pra você também.</p>'}
+      : '<p class="si-texto"><b>Peça pro dono da conta</b> colocar a chave da IA em Configurações. Assim que ele colocar, o Eco aparece pra você também.</p>'}
     </section></div>`;
   document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
   dlg.querySelector('.si-fechar').addEventListener('click', () => dlg.close());
@@ -6150,12 +6123,12 @@ function abrirPassoChave() {
 // mini tour depois de ligar
 function iniciarTourScan() {
   const passos = [
-    { alvo: () => $('scan-bt'), titulo: 'Esse é o Scan', texto: 'Ele fica aqui no canto. Toque nele pra conversar quando quiser.' },
+    { alvo: () => $('scan-bt'), titulo: 'Esse é o Eco', texto: 'Ele fica aqui no canto. Toque nele pra conversar quando quiser.' },
     { alvo: () => (recadosScan().length ? $('scan-recado') : null), titulo: 'Recados', texto: 'Quando tiver gente esperando resposta ou sem follow-up, o recado aparece aqui do lado.' },
-    { alvo: () => $('menu-scan'), titulo: 'Também pelo menu', texto: 'Dá pra abrir o Scan por aqui, em qualquer tela do Radar.' },
+    { alvo: () => $('menu-scan'), titulo: 'Também pelo menu', texto: 'Dá pra abrir o Eco por aqui, em qualquer tela do Radar.' },
   ].filter((p) => p.alvo());
   let i = 0;
-  const camada = document.createElement('div'); camada.className = 'tour'; camada.setAttribute('role', 'dialog'); camada.setAttribute('aria-label', 'Conhecendo o Scan');
+  const camada = document.createElement('div'); camada.className = 'tour'; camada.setAttribute('role', 'dialog'); camada.setAttribute('aria-label', 'Conhecendo o Eco');
   document.body.appendChild(camada);
   const fim = () => { camada.remove(); window.removeEventListener('resize', pintar); abrirScan(); scanEst.msgs.push(resumoDaConta()); desenharChat(); };
   function pintar() {
@@ -6166,7 +6139,7 @@ function iniciarTourScan() {
     let y = r.top - 14; const acima = y > 200;
     camada.innerHTML = `<div class="tour-furo" style="left:${r.left - m}px; top:${r.top - m}px; width:${r.width + m * 2}px; height:${r.height + m * 2}px"></div>
       <div class="tour-card" style="left:${x}px; ${acima ? `bottom:${window.innerHeight - r.top + m + 10}px` : `top:${r.bottom + m + 10}px`}; width:${larg}px">
-        <small>${i + 1} de ${passos.length}</small><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p>
+        ${ecoImg(i === passos.length - 1 ? 'corpo-tudo' : 'corpo-feliz', 'tour-eco')}<small>${i + 1} de ${passos.length}</small><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p>
         <div class="tour-bts"><button class="btn-sec" type="button" data-pular>Pular</button><button class="btn" type="button" data-prox>${i === passos.length - 1 ? 'Ver minha conta' : 'Próximo'}</button></div></div>`;
     camada.querySelector('[data-prox]').addEventListener('click', () => { i++; if (i >= passos.length) fim(); else pintar(); });
     camada.querySelector('[data-pular]').addEventListener('click', fim);
@@ -6176,7 +6149,7 @@ function iniciarTourScan() {
   if (!passos.length) return fim();
   pintar();
 }
-// primeira mensagem do Scan: resumo da conta feito no painel (não gasta IA)
+// primeira mensagem do Eco: resumo da conta feito no painel (não gasta IA)
 function resumoDaConta() {
   const cs = (estado.contatos || []).filter((c) => !c.importado);
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
@@ -6191,7 +6164,7 @@ function resumoDaConta() {
   return { de: 'scan', rosto: algo ? 'pensando' : 'comemorando', texto: `Pronto, estou ligado! Dei uma olhada na sua conta agora:\n${linhas.join('\n')}\n\n${algo ? 'Minha dica: comece respondendo quem está esperando. Quer que eu mostre quem são?' : 'Tudo em dia por aqui. Me pergunta qualquer coisa sobre seus clientes.'}` };
 }
 
-// ---------- modo básico: sem chave de IA, o Scan responde as perguntas prontas com as contas do painel ----------
+// ---------- modo básico: sem chave de IA, o Eco responde as perguntas prontas com as contas do painel ----------
 function listasScan() {
   const cs = (estado.contatos || []).filter((c) => !c.importado);
   const agora = Date.now(); const t = (c) => new Date(c.ultima_msg_em || c.atualizado_em).getTime();
@@ -6237,11 +6210,11 @@ function scanBasico(pergunta) {
     const hoje = desde(0).length; const sete = desde(6).length;
     return { rosto: semResp.length ? 'surpreso' : 'feliz', texto: `Hoje chegaram **${hoje}** ${hoje === 1 ? 'conversa nova' : 'conversas novas'} (**${sete}** nos últimos 7 dias).\n• **${semResp.length}** esperando resposta\n• **${semFollow.length}** sem follow-up\n• **${estado.tarefasAbertas || 0}** ${estado.tarefasAbertas === 1 ? 'tarefa' : 'tarefas'} pra hoje\n\n${semResp.length ? 'Minha dica: responda primeiro quem está esperando.' : semFollow.length ? 'Minha dica: chame de novo quem parou de responder.' : 'Tudo em dia. Bom trabalho!'}` };
   }
-  return { rosto: 'pensando', texto: 'Por enquanto estou no **modo básico**: respondo as perguntas abaixo com os números do Radar. Pra eu responder qualquer pergunta, falta ligar a IA do Scan.', sugs: SCAN_SUGESTOES };
+  return { rosto: 'pensando', texto: 'Por enquanto estou no **modo básico**: respondo as perguntas abaixo com os números do Radar. Pra eu responder qualquer pergunta, falta ligar a IA do Eco.', sugs: SCAN_SUGESTOES };
 }
 async function criarTarefasFollow(lista) {
   const hoje = new Date().toLocaleDateString('en-CA');
-  const linhas = lista.slice(0, 50).map((c) => ({ site_id: estado.site, contato_id: c.id, tipo: 'manual', titulo: `Follow-up: ${nomeC(c)}`.slice(0, 120), vence_em: hoje, nota: 'Criada pelo Scan' }));
+  const linhas = lista.slice(0, 50).map((c) => ({ site_id: estado.site, contato_id: c.id, tipo: 'manual', titulo: `Follow-up: ${nomeC(c)}`.slice(0, 120), vence_em: hoje, nota: 'Criada pelo Eco' }));
   const { error } = await sb.from('tarefas').insert(linhas);
   scanEst.msgs.push(error ? { de: 'scan', rosto: 'surpreso', texto: 'Não consegui criar as tarefas: ' + error.message }
     : { de: 'scan', rosto: 'comemorando', texto: `Pronto! Criei **${linhas.length}** ${linhas.length === 1 ? 'tarefa' : 'tarefas'} de follow-up pra hoje. Estão em Tarefas.`, acoes: [{ rot: 'Abrir Tarefas', fazer: () => { fecharScan(); irPara('rotina'); } }] });
@@ -6255,8 +6228,8 @@ function montarScan() {
   if ($('scan')) return;
   const box = document.createElement('div'); box.id = 'scan'; box.className = 'scan';
   box.innerHTML = `<div class="scan-recado" id="scan-recado" role="status" hidden></div>
-    <section class="scan-chat" id="scan-chat" role="dialog" aria-label="Scan, assistente do Radar" hidden></section>
-    <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Scan, assistente do Radar" aria-expanded="false">${scanRosto('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button>`;
+    <section class="scan-chat" id="scan-chat" role="dialog" aria-label="Eco, assistente do Radar" hidden></section>
+    <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Eco, assistente do Radar" aria-expanded="false">${ecoBotao('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button>`;
   document.body.appendChild(box);
   $('scan-bt').addEventListener('click', () => (scanEst.aberto ? fecharScan() : abrirScan()));
   const nav = $('menu-scan'); if (nav) { nav.querySelector('.scan-nav-av').innerHTML = scanRosto('feliz'); nav.addEventListener('click', () => (!scanLigado() ? abrirIntroScan() : scanEst.aberto ? fecharScan() : abrirScan())); }
@@ -6267,7 +6240,8 @@ function atualizarScan() {
   if (!scanLigado()) { if (scanEst.aberto) fecharScan(); return; }
   const r = recadosScan().filter((x) => !scanEst.recadoFechado[x.id]);
   const rec = $('scan-recado'); const bt = $('scan-bt');
-  bt.innerHTML = scanRosto(r[0]?.rosto || 'feliz') + `<span class="scan-ponto" id="scan-ponto" ${r.length ? '' : 'hidden'}>${r.length}</span>`;
+  bt.classList.toggle('avisando', !!r.length && !scanEst.aberto);
+  bt.innerHTML = ecoBotao(r[0]?.rosto || 'feliz') + ECO_SONAR + `<span class="scan-ponto" id="scan-ponto" ${r.length ? '' : 'hidden'}>${r.length}</span>`;
   if (!r.length || scanEst.aberto) { rec.hidden = true; return; }
   const x = r[0];
   rec.innerHTML = `<button class="scan-x" type="button" aria-label="Fechar recado">×</button><b>${esc(x.titulo)}</b><p>${esc(x.texto)}</p>
@@ -6289,11 +6263,14 @@ function textoScan(t) { // negrito simples e quebras de linha, sem HTML vindo de
   return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 }
 function desenharChat() {
+  const qtd = scanEst.msgs.length; const ult = scanEst.msgs[qtd - 1];
+  if (scanEst._qtd !== undefined && qtd > scanEst._qtd && ult?.de === 'scan') { scanEst.falandoAte = Date.now() + 2400; clearTimeout(scanEst._tFala); scanEst._tFala = setTimeout(() => document.querySelector('.scan-av')?.classList.remove('falando'), 2500); }
+  scanEst._qtd = qtd;
   const ch = $('scan-chat'); if (!ch) return;
   const usadas = scanEst.usadas ?? 0; const lim = scanLimite();
   const msgs = scanEst.msgs;
-  ch.innerHTML = `<header class="scan-cab"><span class="scan-av">${scanRosto(scanEst.enviando ? 'pensando' : (msgs.at(-1)?.rosto || 'feliz'))}</span>
-      <span><b>Scan</b><small>assistente do Radar</small></span><button class="scan-x" type="button" id="scan-fechar" aria-label="Fechar o Scan">×</button></header>
+  ch.innerHTML = `<header class="scan-cab"><span class="scan-av${scanEst.enviando || scanEst.falandoAte > Date.now() ? ' falando' : ''}">${scanRosto(scanEst.enviando ? 'pensando' : (msgs.at(-1)?.rosto || 'feliz'))}${ECO_SONAR}</span>
+      <span><b>Eco</b><small>assistente do Radar</small></span><button class="scan-x" type="button" id="scan-fechar" aria-label="Fechar o Eco">×</button></header>
     <div class="scan-msgs" id="scan-msgs">
       ${msgs.length ? '' : `<div class="scan-m de-scan">Oi${estado.perfil?.nome ? ', ' + esc(String(estado.perfil.nome).split(' ')[0]) : ''}! Eu olho os números do Radar e te digo o que fazer. Pergunta o que quiser ou toca numa ideia:</div>
         <div class="scan-sug">${SCAN_SUGESTOES.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
@@ -6301,9 +6278,9 @@ function desenharChat() {
         ${m.plano ? `<div class="scan-plano"><span>${icone('cadeado', 14)}</span><span><b>${esc(m.plano.nome)}</b><small>${esc(m.plano.texto)}</small></span><a class="btn" href="${esc(linkLiberar(m.plano.nome))}" target="_blank" rel="noopener">${icone('subir', 14)} Liberar</a></div>` : ''}
         ${m.acoes?.length ? `<div class="scan-acoes">${m.acoes.map((a, i) => `<button class="btn-sec" type="button" data-acao="${i}" data-m="${mi}">${esc(a.rot)}</button>`).join('')}</div>` : ''}</div>
         ${m.sugs?.length && mi === msgs.length - 1 ? `<div class="scan-sug">${m.sugs.map((x) => `<button type="button" data-sug="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}`).join('')}
-      ${scanEst.enviando ? '<div class="scan-m de-scan scan-pensando" aria-label="O Scan está pensando"><i></i><i></i><i></i></div>' : ''}
+      ${scanEst.enviando ? '<div class="scan-m de-scan scan-pensando" aria-label="O Eco está pensando"><i></i><i></i><i></i></div>' : ''}
     </div>
-    <form class="scan-campo" id="scan-form"><textarea rows="1" placeholder="Pergunte pro Scan…" aria-label="Pergunta pro Scan" maxlength="600" ${scanEst.enviando ? 'disabled' : ''}></textarea>
+    <form class="scan-campo" id="scan-form"><textarea rows="1" placeholder="Pergunte pro Eco…" aria-label="Pergunta pro Eco" maxlength="600" ${scanEst.enviando ? 'disabled' : ''}></textarea>
       <button class="btn" type="submit" aria-label="Enviar" ${scanEst.enviando ? 'disabled' : ''}>${icone('enviar', 16)}</button></form>
     <p class="scan-uso">${scanEst.semIA ? 'Modo básico · sem IA' : (scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
   const lista = $('scan-msgs'); lista.scrollTop = lista.scrollHeight;
@@ -6330,7 +6307,7 @@ async function perguntarScan(texto) {
   if (r.usadas != null) scanEst.usadas = r.usadas;
   if (r.propria != null) scanEst.propria = r.propria;
   scanEst.msgs.push(r.ok ? { de: 'scan', texto: r.texto, rosto: r.rosto, plano: r.plano }
-    : { de: 'scan', texto: r.erro || 'Não consegui responder agora.', rosto: 'surpreso', plano: r.limite ? { nome: 'mais perguntas pro Scan', texto: 'Acabaram as perguntas do mês no seu plano.' } : null,
+    : { de: 'scan', texto: r.erro || 'Não consegui responder agora.', rosto: 'surpreso', plano: r.limite ? { nome: 'mais perguntas pro Eco', texto: 'Acabaram as perguntas do mês no seu plano.' } : null,
         acoes: r.sem_chave && acessosDe(siteAtual()).ia_chave_propria && papelDe(estado.perfil) === 'cliente' ? [{ rot: 'Abrir Configurações', fazer: () => { fecharScan(); irPara('ajustes'); } }] : null });
   desenharChat();
 }
