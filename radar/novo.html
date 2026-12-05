@@ -1021,7 +1021,8 @@
   .scan-bt img.scan-rosto { width: 58px; height: 58px; margin-top: 4px; }
   .scan-av img.scan-rosto { width: 38px; height: 38px; margin-top: 3px; }
   .scan-nav .scan-nav-av img.scan-rosto { width: 32px; height: 32px; margin-top: 3px; }
-  @media (prefers-reduced-motion: reduce) { .si-cena img.scan-arte, .cena-foguete img { animation: none; } }
+  .tour-card { padding-top: 46px !important; } .tour-card .tour-eco { position: absolute; top: -58px; left: 50%; width: 120px; transform: translateX(-50%); filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); animation: ecoFlutua 3.2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .si-cena img.scan-arte, .cena-foguete img, .tour-card .tour-eco { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .scan-pensando i { animation: none; opacity: .6; } .scan-bt { transition: none; } }
   /* equipe */
   nav .menu button.sem-acesso, nav .menu .grupo.sem-acesso { display: none !important; }
@@ -6127,7 +6128,7 @@ function iniciarTourScan() {
     let y = r.top - 14; const acima = y > 200;
     camada.innerHTML = `<div class="tour-furo" style="left:${r.left - m}px; top:${r.top - m}px; width:${r.width + m * 2}px; height:${r.height + m * 2}px"></div>
       <div class="tour-card" style="left:${x}px; ${acima ? `bottom:${window.innerHeight - r.top + m + 10}px` : `top:${r.bottom + m + 10}px`}; width:${larg}px">
-        <small>${i + 1} de ${passos.length}</small><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p>
+        ${ecoImg(i === passos.length - 1 ? 'corpo-tudo' : 'corpo-feliz', 'tour-eco')}<small>${i + 1} de ${passos.length}</small><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p>
         <div class="tour-bts"><button class="btn-sec" type="button" data-pular>Pular</button><button class="btn" type="button" data-prox>${i === passos.length - 1 ? 'Ver minha conta' : 'Próximo'}</button></div></div>`;
     camada.querySelector('[data-prox]').addEventListener('click', () => { i++; if (i >= passos.length) fim(); else pintar(); });
     camada.querySelector('[data-pular]').addEventListener('click', fim);
