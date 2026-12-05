@@ -1015,12 +1015,14 @@
   .cena-foguete { position: absolute; inset: 0; width: auto !important; overflow: hidden; }
   .cena-foguete img { width: 100%; height: 100%; object-fit: cover; object-position: 88% 30%; animation: ecoTreme .18s linear infinite; }
   @keyframes ecoTreme { 0%, 100% { transform: scale(1.04) translate(0, 0); } 25% { transform: scale(1.04) translate(1px, -1px); } 75% { transform: scale(1.04) translate(-1px, 1px); } }
-  .scan-bt, .scan-av, .scan-nav .scan-nav-av { background: #14201B !important; box-shadow: inset 0 0 0 2px #10B981; }
-  .scan-av, .scan-nav .scan-nav-av { overflow: hidden; }
-  .scan-bt { box-shadow: inset 0 0 0 2px #10B981, 0 10px 30px rgba(16,185,129,.35) !important; }
-  .scan-bt img.scan-rosto { width: 58px; height: 58px; margin-top: 4px; }
-  .scan-av img.scan-rosto { width: 38px; height: 38px; margin-top: 3px; }
-  .scan-nav .scan-nav-av img.scan-rosto { width: 32px; height: 32px; margin-top: 3px; }
+  .scan-bt, .scan-av, .scan-nav .scan-nav-av { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible; }
+  .scan-bt { width: 104px !important; height: 80px !important; }
+  .scan-bt img.scan-rosto { width: 104px; height: auto; filter: drop-shadow(0 8px 16px rgba(0,0,0,.45)); transition: transform .2s; }
+  .scan-bt:hover img.scan-rosto { transform: scale(1.06) rotate(-3deg); }
+  .scan-bt .scan-ponto { top: 2px; right: 14px; }
+  .scan-av img.scan-rosto, .scan-nav .scan-nav-av img.scan-rosto { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .scan-av img.scan-rosto { width: 44px; height: 44px; }
+  .scan-nav .scan-nav-av img.scan-rosto { width: 38px; height: 38px; }
   .tour-card { padding-top: 46px !important; } .tour-card .tour-eco { position: absolute; top: -58px; left: 50%; width: 120px; transform: translateX(-50%); filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); animation: ecoFlutua 3.2s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .si-cena img.scan-arte, .cena-foguete img, .tour-card .tour-eco { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .scan-pensando i { animation: none; opacity: .6; } .scan-bt { transition: none; } }
@@ -5940,6 +5942,7 @@ Object.assign(IC, { enviar: SV('<path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13
 const ECO_ROSTO = { feliz: 'feliz', pensando: 'pensando', surpreso: 'surpreso', comemorando: 'comemorando', tudo: 'tudo' };
 function ecoImg(nome, cls) { return `<img class="${cls} eco-img" src="eco/${nome}.webp" alt="" draggable="false" decoding="async">`; }
 function scanRosto(rosto = 'feliz') { return ecoImg('rosto-' + (ECO_ROSTO[rosto] || 'feliz'), 'scan-rosto'); }
+function ecoBotao(rosto = 'feliz') { return ecoImg('corpo-' + (ECO_ROSTO[rosto] || 'feliz'), 'scan-rosto'); }
 const scanEst = { aberto: false, msgs: [], enviando: false, recadoFechado: {} };
 const SCAN_SUGESTOES = ['Como estão as conversas hoje?', 'Qual a taxa de agendamento da semana?', 'Quem está sem follow-up?', 'De onde vieram meus clientes esse mês?'];
 const scanLimite = () => Number(acessosDe(siteAtual()).limites.scan_perguntas ?? 200);
@@ -6218,7 +6221,7 @@ function montarScan() {
   const box = document.createElement('div'); box.id = 'scan'; box.className = 'scan';
   box.innerHTML = `<div class="scan-recado" id="scan-recado" role="status" hidden></div>
     <section class="scan-chat" id="scan-chat" role="dialog" aria-label="Eco, assistente do Radar" hidden></section>
-    <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Eco, assistente do Radar" aria-expanded="false">${scanRosto('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button>`;
+    <button class="scan-bt" id="scan-bt" type="button" aria-label="Abrir o Eco, assistente do Radar" aria-expanded="false">${ecoBotao('feliz')}<span class="scan-ponto" id="scan-ponto" hidden></span></button>`;
   document.body.appendChild(box);
   $('scan-bt').addEventListener('click', () => (scanEst.aberto ? fecharScan() : abrirScan()));
   const nav = $('menu-scan'); if (nav) { nav.querySelector('.scan-nav-av').innerHTML = scanRosto('feliz'); nav.addEventListener('click', () => (!scanLigado() ? abrirIntroScan() : scanEst.aberto ? fecharScan() : abrirScan())); }
@@ -6229,7 +6232,7 @@ function atualizarScan() {
   if (!scanLigado()) { if (scanEst.aberto) fecharScan(); return; }
   const r = recadosScan().filter((x) => !scanEst.recadoFechado[x.id]);
   const rec = $('scan-recado'); const bt = $('scan-bt');
-  bt.innerHTML = scanRosto(r[0]?.rosto || 'feliz') + `<span class="scan-ponto" id="scan-ponto" ${r.length ? '' : 'hidden'}>${r.length}</span>`;
+  bt.innerHTML = ecoBotao(r[0]?.rosto || 'feliz') + `<span class="scan-ponto" id="scan-ponto" ${r.length ? '' : 'hidden'}>${r.length}</span>`;
   if (!r.length || scanEst.aberto) { rec.hidden = true; return; }
   const x = r[0];
   rec.innerHTML = `<button class="scan-x" type="button" aria-label="Fechar recado">×</button><b>${esc(x.titulo)}</b><p>${esc(x.texto)}</p>
