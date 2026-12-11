@@ -345,8 +345,8 @@
 
 
   /* ===== Fase 2 · componentes ===== */
-  :root { --cg-google: #E8EAED; --cg-direto: #4D5B52; }
-  html[data-tema="claro"] { --cg-google: #9AA5A0; --cg-direto: #CFDCD3; }
+  :root { --cg-google: #FBBC04; --cg-direto: #64748B; }
+  html[data-tema="claro"] { --cg-google: #F29900; --cg-direto: #94A3B8; }
   .delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 999px; background: var(--verde-bg); color: var(--verde-claro); font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 4px; }
   .delta.cai { background: var(--alerta-bg); color: var(--tx2); }
   .obs-delta { font-size: 12px; color: var(--tx3); margin-top: 6px; }
@@ -1783,11 +1783,11 @@ function desenhar() {
 // origens no Resultados: logo na cor da marca (só a logo é colorida)
 const GRUPOS = [
   { k: 'anuncio_meta', nome: 'Meta Ads', ic: 'meta', fundo: '#0866FF', cor: '#fff', barra: '#0866FF', origens: ['anuncio_meta'], sempre: true },
-  { k: 'google', nome: 'Google Ads', ic: 'google', fundo: '#fff', cor: '#4285F4', barra: '#4285F4', borda: true, origens: ['google'], sempre: true },
+  { k: 'google', nome: 'Google Ads', ic: 'google', fundo: '#fff', cor: '#4285F4', barra: 'var(--cg-google)', borda: true, origens: ['google'], sempre: true },
   { k: 'link', nome: 'Link rastreável', ic: 'link', fundo: '#10B981', cor: '#fff', barra: '#10B981', origens: ['link'], sempre: true },
   { k: 'site', nome: 'Site', ic: 'site', fundo: '#34D399', cor: '#04130C', barra: '#34D399', origens: ['site'] },
   { k: 'outras', nome: 'Indicação e outras', ic: 'indicacao', fundo: '#6EE7B7', cor: '#04130C', barra: '#6EE7B7', origens: ['indicacao', 'outro'] },
-  { k: 'organico', nome: 'Não rastreada', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--tx3)', borda: false, origens: ['organico'], sempre: true },
+  { k: 'organico', nome: 'Não rastreada', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--cg-direto)', borda: false, origens: ['organico'], sempre: true },
 ];
 // sem código de site/link e sem anúncio: "Não rastreada" (chamou direto, ou já conversava antes do Radar)
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
