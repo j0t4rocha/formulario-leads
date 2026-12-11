@@ -674,6 +674,11 @@
   .wa-hist { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--solido); }
   .wa-hist-ic { width:28px; height:28px; flex:0 0 28px; border-radius:8px; display:grid; place-items:center; background:rgba(16,185,129,.12); color:var(--verde-claro); }
   .bolha.historico { opacity:.75; }
+  .lk-tipos { display:flex; gap:10px; flex-wrap:wrap; }
+  .lk-tipo { flex:1 1 260px; display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; margin:0; }
+  .lk-tipo:has(input:checked) { border-color: var(--verde); background: var(--verde-bg); }
+  .lk-tipo input { width:auto; min-height:0; margin-top:3px; }
+  .lk-tipo b { display:block; font-size:14px; } .lk-tipo small { display:block; font-size:12px; color:var(--tx2); margin-top:2px; font-weight:400; }
   .aviso-hist { font-style: italic; color: var(--tx3); font-size: 13px; }
   .q-cab, .q-linha { display:grid; grid-template-columns:minmax(180px, 1.6fr) 90px 1fr 1fr; gap:12px; align-items:center; }
   .q-cab { font-size:12px; color:var(--tx3); padding:12px 0 6px; border-bottom:1px solid var(--line2); }
@@ -3748,6 +3753,16 @@ async function abrirPortfolio(siteId) {
 
 // ================= LINKS RASTREÁVEIS =================
 function urlDoLink(l) { return `${SUPABASE_URL}/functions/v1/link?c=${l.codigo}`; }
+// código pra colar no site do cliente: o script do Radar + o botão de WhatsApp (o script põe o "cód." na mensagem)
+function codigoBotaoSite(l) {
+  const site = (estado.sites || []).find((x) => x.id === l.site_id) || {};
+  const wa = `https://wa.me/${l.numero_whatsapp}?text=${encodeURIComponent(l.mensagem || '')}`;
+  return `<!-- Radar: cole antes de </head> (uma vez só no site) -->
+<script src="https://barbeariaquelucra.com/jota-tracker.js" data-site="${l.site_id}" data-endpoint="${SUPABASE_URL}/functions/v1/meta-capi/track"${site.pixel_id ? ` data-pixel="${site.pixel_id}"` : ''} defer><\/script>
+
+<!-- Botão do WhatsApp: cole onde quiser o botão -->
+<a href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>`;
+}
 
 async function telaLinks() {
   const admin = estado.perfil?.papel === 'admin';
@@ -3757,17 +3772,27 @@ async function telaLinks() {
   const porLink = {};
   (viaLink || []).forEach((m) => { (porLink[m.link_id] = porLink[m.link_id] || new Set()).add(m.contato_id); });
 
+  // cliques do botão do site: quem clicou no WhatsApp no site (evento Contact que não veio de link curto)
+  let cliquesSite = null;
+  if ((estado.links || []).some((l) => l.tipo === 'site')) {
+    try {
+      const { count } = await sb.from('tracking_events').select('id', { count: 'exact', head: true })
+        .eq('site_id', estado.site).eq('event_name', 'Contact').not('page_url', 'like', 'link:%');
+      cliquesSite = count ?? null;
+    } catch (_) { cliquesSite = null; }
+  }
   const linhas = (estado.links || []).map((l) => {
     const pessoas = [...(porLink[l.id] || new Set())];
+    const ehSite = l.tipo === 'site';
     const avancou = pessoas.filter((cid) => (etapaDe(estado.contatos.find((c) => c.id === cid) || {})?.ordem ?? 0) >= 2).length;
     return `<tr style="border-top:1px solid var(--line2); ${l.ativo ? '' : 'opacity:.55'}">
-      <td style="padding:12px 6px"><b>${esc(l.nome)}</b><div style="font-size:12px; color:var(--tx3); word-break:break-all">${esc(urlDoLink(l))}</div></td>
-      <td style="padding:12px 6px">${l.cliques}</td>
+      <td style="padding:12px 6px"><b>${esc(l.nome)}</b>${(ehSite ? 'Botão do site' : 'Link padrão') !== l.nome ? ` <span class="selo leve">${ehSite ? 'Botão do site' : 'Link padrão'}</span>` : ''}<div style="font-size:12px; color:var(--tx3); word-break:break-all">${ehSite ? 'Botão de WhatsApp no seu site · leva campanha e anúncio de quem veio' : esc(urlDoLink(l))}</div></td>
+      <td style="padding:12px 6px">${ehSite ? (cliquesSite ?? '—') : l.cliques}</td>
       <td style="padding:12px 6px">${pessoas.length}</td>
       <td style="padding:12px 6px">${avancou}</td>
       <td style="padding:12px 6px; white-space:nowrap">
         <button class="btn-sec" data-ver="${l.id}">Ver mensagens</button>
-        <button class="btn-sec" data-copiar="${l.id}">Copiar</button>
+        <button class="btn-sec" data-copiar="${l.id}">${ehSite ? 'Copiar código do botão' : 'Copiar'}</button>
         ${admin ? `<button class="btn-sec" data-ativar="${l.id}" data-estado="${l.ativo ? '0' : '1'}">${l.ativo ? 'Desativar' : 'Ativar'}</button>` : ''}
       </td></tr>`;
   }).join('');
@@ -3775,9 +3800,12 @@ async function telaLinks() {
   $('tela-links').innerHTML = `<div style="display:flex; flex-direction:column; gap:18px">
     ${admin ? `<section class="card" style="display:flex; flex-direction:column; gap:12px">
       <h2 style="margin:0">Criar link</h2>
-      <p style="margin:0; color:var(--tx2)">Um link pra cada lugar: bio do Instagram, story, anúncio, Google, cartão. Quem clicar cai no WhatsApp com a mensagem pronta, e o Radar sabe de onde veio.</p>
+      <div class="lk-tipos" role="radiogroup" aria-label="Tipo de link">
+        <label class="lk-tipo"><input type="radio" name="lk-tipo" value="padrao" ${telaLinks._tipo !== 'site' ? 'checked' : ''}><span><b>Link rastreável padrão</b><small>Um link curto pra bio do Instagram, story, Linktree, cartão, QR code. Quem clicar cai no WhatsApp com a mensagem pronta.</small></span></label>
+        <label class="lk-tipo"><input type="radio" name="lk-tipo" value="site" ${telaLinks._tipo === 'site' ? 'checked' : ''}><span><b>Botão do site</b><small>Botão de WhatsApp pro seu site. Além da origem, guarda de qual campanha e anúncio a pessoa veio. Um por negócio.</small></span></label>
+      </div>
       <div class="linha">
-        <div style="flex:1 1 200px"><label for="lk-nome">Nome do link</label><input id="lk-nome" type="text" placeholder="Ex.: Bio do Instagram"></div>
+        <div style="flex:1 1 200px"><label for="lk-nome">Nome do link</label><input id="lk-nome" type="text" placeholder="Ex.: Bio do Instagram" value="${telaLinks._tipo === 'site' ? 'Botão do site' : ''}"></div>
         <div style="flex:1 1 200px"><label for="lk-num">WhatsApp do cliente (DDD + número; outro país: comece com +)</label><input id="lk-num" type="text" inputmode="numeric" placeholder="21 99999-9999" value="${esc(telaLinks._ultimoNumero || '')}"></div>
       </div>
       <div><label for="lk-msg">Mensagem que já vem escrita</label><input id="lk-msg" type="text" value="Olá! Quero agendar um horário"></div>
@@ -3797,7 +3825,7 @@ async function telaLinks() {
   document.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => verMensagensDoLink(Number(b.dataset.ver))));
   document.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', async () => {
     const l = estado.links.find((x) => x.id === Number(b.dataset.copiar));
-    try { await navigator.clipboard.writeText(urlDoLink(l)); b.textContent = 'Copiado ✓'; }
+    try { await navigator.clipboard.writeText(l.tipo === 'site' ? codigoBotaoSite(l) : urlDoLink(l)); b.textContent = 'Copiado ✓'; if (l.tipo === 'site') toast('Código copiado. Cole no site: o script antes de </head> e o botão onde quiser.'); }
     catch (_) { toast('Selecione o endereço e copie com Ctrl + C.'); }
   }));
   document.querySelectorAll('[data-ativar]').forEach((b) => b.addEventListener('click', async () => {
@@ -3805,12 +3833,18 @@ async function telaLinks() {
     if (!r.ok) { toast(r.erro || 'Erro.'); return; }
     await carregar();
   }));
+  document.querySelectorAll('[name="lk-tipo"]').forEach((r) => r.addEventListener('change', () => {
+    telaLinks._tipo = r.value;
+    if (r.value === 'site' && !$('lk-nome').value) $('lk-nome').value = 'Botão do site';
+    if (r.value === 'padrao' && $('lk-nome').value === 'Botão do site') $('lk-nome').value = '';
+  }));
   if (admin) $('lk-criar').addEventListener('click', async () => {
     $('lk-status').textContent = 'Criando…'; $('lk-status').style.color = 'var(--tx2)';
     telaLinks._ultimoNumero = $('lk-num').value;
-    const r = await chamarAdmin({ acao: 'criar_link', site_id: estado.site, nome: $('lk-nome').value, numero: $('lk-num').value, mensagem: $('lk-msg').value });
+    const tipo = document.querySelector('[name="lk-tipo"]:checked')?.value || 'padrao';
+    const r = await chamarAdmin({ acao: 'criar_link', site_id: estado.site, nome: $('lk-nome').value, numero: $('lk-num').value, mensagem: $('lk-msg').value, tipo });
     if (!r.ok) { $('lk-status').textContent = r.erro || 'Erro.'; $('lk-status').style.color = 'var(--alerta)'; return; }
-    toast('Link criado. Clique em Copiar pra usar.');
+    toast(tipo === 'site' ? 'Botão criado. Clique em “Copiar código do botão” e cole no site.' : 'Link criado. Clique em Copiar pra usar.');
     await carregar();
   });
 }
