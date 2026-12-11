@@ -1007,6 +1007,12 @@
   .scan-uso { margin: 0; padding: 4px 14px 10px; font-size: 11.5px; color: var(--tx3); text-align: right; }
   @media (max-width: 640px) { .scan { right: 12px; bottom: 12px; } .scan-chat { width: calc(100vw - 24px); height: calc(100vh - 110px); } .scan-recado { width: calc(100vw - 100px); } }
   /* Eco (mascote em imagem) */
+  .link-esqueci { background: none; border: 0; padding: 4px 0 0; color: var(--tx2); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; align-self: center; }
+  .link-esqueci:hover { color: var(--tx); }
+  .modal.esq { width: min(420px, calc(100vw - 32px)); }
+  .esq-corpo { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+  .esq-corpo h2 { margin: 0; font-size: 20px; }
+  .esq-corpo .ajuda { margin: 0; }
   .eco-img { display: block; user-select: none; -webkit-user-drag: none; }
   .si-cena img.scan-arte { width: min(300px, 92%); height: auto; filter: drop-shadow(0 14px 24px rgba(0,0,0,.35)); animation: ecoFlutua 3.2s ease-in-out infinite; }
   @keyframes ecoFlutua { 50% { transform: translateY(-8px); } }
@@ -1156,6 +1162,7 @@
     <div id="captcha-login"></div>
     <button class="btn" type="submit" id="bt-entrar">Entrar</button>
     <div class="erro" id="erro-login" role="alert"></div>
+    <button type="button" class="link-esqueci" id="bt-esqueci">Esqueci a senha</button>
   </form>
 </section>
 
@@ -1368,6 +1375,102 @@ $('form-login').addEventListener('submit', async (e) => {
   iniciar();
 });
 $('bt-sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+// ---------- Esqueci a senha (código de uso único por e-mail + "não sou robô") ----------
+// O Supabase gera o código (uso único, com validade), limita pedidos por IP/e-mail e exige o captcha.
+// A tela nunca diz se o e-mail existe ou não.
+function captchaNoDialogo(alvo, aoMudar) {
+  const chave = window.RADAR && window.RADAR.TURNSTILE_SITEKEY;
+  if (!chave || !window.turnstile) { aoMudar(null); return null; }
+  try { return window.turnstile.render(alvo, { sitekey: chave, theme: 'dark', language: 'pt-br', callback: (t) => aoMudar(t), 'expired-callback': () => aoMudar(null), 'error-callback': () => aoMudar(null) }); } catch (_) { return null; }
+}
+function abrirEsqueci() {
+  const precisaCaptcha = !!(window.RADAR && window.RADAR.TURNSTILE_SITEKEY);
+  const dlg = document.createElement('dialog'); dlg.className = 'modal esq';
+  const st = { etapa: 'email', email: $('email').value.trim(), token: null, wid: null, reenviarEm: 0, erros: 0, validado: false };
+  const fechar = () => { try { if (st.wid !== null) window.turnstile.remove(st.wid); } catch (_) { /* ok */ } dlg.close(); dlg.remove(); };
+  const msg = (t, ok) => { const el = dlg.querySelector('#esq-msg'); if (el) { el.textContent = t || ''; el.style.color = ok ? 'var(--verde)' : ''; } };
+  const novoCaptcha = () => { st.token = null; try { if (st.wid !== null) window.turnstile.remove(st.wid); } catch (_) { /* ok */ } st.wid = captchaNoDialogo(dlg.querySelector('#esq-captcha'), (t) => { st.token = t; }); };
+  function desenhar() {
+    if (st.etapa === 'email') {
+      dlg.innerHTML = `<form class="esq-corpo" id="esq-form" novalidate>
+        <h2>Esqueci a senha</h2>
+        <p class="ajuda">Digite o e-mail do seu acesso. Se ele estiver cadastrado, você recebe um código pra criar uma senha nova.</p>
+        <div><label for="esq-email">E-mail</label><input id="esq-email" type="email" autocomplete="username" required value="${esc(st.email)}"></div>
+        <div id="esq-captcha"></div>
+        <div class="erro" id="esq-msg" role="alert"></div>
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Cancelar</button><button class="btn" type="submit" id="esq-bt">Enviar código</button></div>
+      </form>`;
+    } else {
+      dlg.innerHTML = `<form class="esq-corpo" id="esq-form" novalidate>
+        <h2>Digite o código</h2>
+        <p class="ajuda">Se <b>${esc(st.email)}</b> tiver acesso ao Radar, mandamos um código pra esse e-mail. Ele vale por pouco tempo e só pode ser usado uma vez. Olhe também o spam.</p>
+        ${st.validado ? '' : `<div><label for="esq-cod">Código</label><input id="esq-cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="000000"></div>`}
+        <div><label for="esq-s1">Nova senha</label><input id="esq-s1" type="password" autocomplete="new-password" minlength="8" required placeholder="Pelo menos 8 caracteres, com letras e números"></div>
+        <div><label for="esq-s2">Repita a nova senha</label><input id="esq-s2" type="password" autocomplete="new-password" minlength="8" required></div>
+        ${st.validado ? '' : '<div id="esq-captcha"></div>'}
+        <div class="erro" id="esq-msg" role="alert"></div>
+        <button type="button" class="link-esqueci" id="esq-reenviar" style="align-self:flex-start">Não chegou? Pedir outro código</button>
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Cancelar</button><button class="btn" type="submit" id="esq-bt">Trocar senha</button></div>
+      </form>`;
+    }
+    dlg.querySelector('[data-fechar]')?.addEventListener('click', fechar);
+    dlg.querySelector('#esq-reenviar')?.addEventListener('click', () => { if (Date.now() < st.reenviarEm) { msg(`Espere ${Math.ceil((st.reenviarEm - Date.now()) / 1000)}s pra pedir outro código.`); return; } st.etapa = 'email'; st.validado = false; desenhar(); });
+    dlg.querySelector('#esq-form').addEventListener('submit', enviar);
+    if (!st.validado) novoCaptcha();
+    setTimeout(() => dlg.querySelector('input')?.focus(), 30);
+  }
+  async function enviar(e) {
+    e.preventDefault(); msg('');
+    const bt = dlg.querySelector('#esq-bt');
+    if (st.etapa === 'email') {
+      const email = dlg.querySelector('#esq-email').value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('Digite um e-mail válido.'); return; }
+      if (precisaCaptcha && !st.token) { msg('Confirme que você não é um robô.'); return; }
+      bt.disabled = true;
+      const { error } = await sb.auth.resetPasswordForEmail(email, st.token ? { captchaToken: st.token } : undefined);
+      bt.disabled = false;
+      if (error && (error.status === 429 || /rate limit|too many|seconds/i.test(error.message || ''))) { msg('Muitos pedidos seguidos. Espere alguns minutos e tente de novo.'); novoCaptcha(); return; }
+      if (error && /captcha/i.test(error.message || '')) { msg('Confirme que você não é um robô e tente de novo.'); novoCaptcha(); return; }
+      // qualquer outro caso segue igual, pra não revelar se o e-mail existe
+      st.email = email; st.etapa = 'codigo'; st.erros = 0; st.reenviarEm = Date.now() + 60e3; desenhar();
+      return;
+    }
+    const s1 = dlg.querySelector('#esq-s1').value, s2 = dlg.querySelector('#esq-s2').value;
+    if (s1.length < 8 || !/[A-Za-z]/.test(s1) || !/\d/.test(s1)) { msg('A senha precisa ter pelo menos 8 caracteres, com letras e números.'); return; }
+    if (s1 !== s2) { msg('As duas senhas não são iguais.'); return; }
+    if (!st.validado) {
+      const cod = (dlg.querySelector('#esq-cod').value || '').replace(/\D/g, '');
+      if (cod.length < 6) { msg('Digite o código que chegou no e-mail.'); return; }
+      if (precisaCaptcha && !st.token) { msg('Confirme que você não é um robô.'); return; }
+      bt.disabled = true;
+      const { error } = await sb.auth.verifyOtp({ email: st.email, token: cod, type: 'recovery', options: st.token ? { captchaToken: st.token } : undefined });
+      if (error) {
+        bt.disabled = false; st.erros++;
+        if (error.status === 429 || /rate limit|too many/i.test(error.message || '')) { msg('Muitas tentativas. Espere alguns minutos e peça um código novo.'); }
+        else if (/captcha/i.test(error.message || '')) { msg('Confirme que você não é um robô e tente de novo.'); }
+        else if (st.erros >= 5) { msg('Código errado muitas vezes. Peça um código novo.'); st.etapa = 'email'; setTimeout(desenhar, 1600); return; }
+        else msg('Código inválido ou vencido. Confira o último e-mail que chegou.');
+        novoCaptcha(); return;
+      }
+      st.validado = true;
+    }
+    bt.disabled = true;
+    const { error: e2 } = await sb.auth.updateUser({ password: s1 });
+    if (e2) {
+      bt.disabled = false;
+      msg(/same|different|igual/i.test(e2.message || '') ? 'A senha nova tem que ser diferente da antiga.' : /weak|short|characters/i.test(e2.message || '') ? 'Essa senha é fraca. Use uma mais longa, misturando letras e números.' : 'Não deu pra trocar a senha. Tente de novo.');
+      desenhar(); return;
+    }
+    try { await sb.auth.signOut({ scope: 'others' }); } catch (_) { /* ok */ }
+    loginGuardar({});
+    fechar(); $('erro-login').style.color = 'var(--verde)'; $('erro-login').textContent = 'Senha trocada. Entrando…';
+    iniciar();
+  }
+  dlg.addEventListener('cancel', (ev) => { ev.preventDefault(); fechar(); });
+  document.body.appendChild(dlg); desenhar(); dlg.showModal();
+}
+$('bt-esqueci').addEventListener('click', abrirEsqueci);
+
 
 async function iniciar() {
   const { data: { session } } = await sb.auth.getSession();
