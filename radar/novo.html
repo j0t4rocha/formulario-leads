@@ -544,6 +544,9 @@
   .wa-infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
   .wa-infos > div { padding: 12px 14px; border-radius: 12px; background: var(--solido); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
   .wa-infos small { font-size: 12px; color: var(--tx3); } .wa-infos b { font-size: 14px; font-weight: 500; }
+  .wa-port { display:flex; flex-direction:column; gap:10px; border:1px solid var(--line2); border-radius:14px; padding:14px; }
+  .wa-port-item { display:flex; gap:12px; align-items:center; flex-wrap:wrap; } .wa-port-item b { display:block; font-size:14px; } .wa-port-item small { display:block; font-size:12px; color:var(--tx2); margin-top:2px; } .wa-port-item small.ok { color:var(--verde); } .wa-port-item small.nao { color:var(--alerta); }
+  .wa-port-info { margin:0; font-size:12px; color:var(--tx3); }
   .wa-avancado { border-top: 1px solid var(--line2); padding-top: 12px; } .wa-avancado summary, .fx-mais { cursor: pointer; font-size: 13px; color: var(--tx2); }
   .fx-grade { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; } #cf-funil { flex: 2 1 480px; min-width: 0; }
   .fx-previa { flex: 1 1 280px; min-width: 0; padding: 18px; }
@@ -3659,6 +3662,41 @@ async function conectarWhatsapp(siteId) {
   });
 }
 
+// ===== números do PRÓPRIO portfólio (só admin) =====
+// A Meta não deixa o botão "Conectar WhatsApp" puxar um número que já está no portfólio dono do app.
+async function abrirPortfolio(siteId) {
+  const box = $('wa-portfolio'); if (!box) return;
+  box.classList.remove('oculto');
+  box.innerHTML = '<p class="wa-port-info">Consultando a Meta… (só leitura, nada é alterado)</p>';
+  const r = await chamarAdmin({ acao: 'portfolio_numeros' });
+  if (!r.ok) {
+    box.innerHTML = `<p class="wa-port-info" style="color:var(--alerta)">${esc(r.erro || 'Não consegui consultar.')}</p>`
+      + (r.falta_token ? '<p class="wa-port-info">Configuração única: gere o token do usuário de sistema no Meta e cole no Supabase como secret <b class="mono">META_SISTEMA_TOKEN</b>.</p>' : '');
+    return;
+  }
+  if (!r.numeros.length) { box.innerHTML = '<p class="wa-port-info">Nenhum número no seu portfólio.</p>'; return; }
+  box.innerHTML = r.numeros.map((n, i) => n.erro
+    ? `<div class="wa-port-item"><div><b>${esc(n.conta)}</b><small style="color:var(--alerta)">${esc(n.erro)}</small></div></div>`
+    : `<div class="wa-port-item">
+        <div style="flex:1; min-width:200px"><b>${esc(n.numero || '')} · ${esc(n.nome || n.conta)}</b>
+          <small class="${n.pode_conectar ? 'ok' : 'nao'}">${esc(n.situacao)}</small>
+          ${n.ligado_em ? `<small>Já ligado em: ${esc(n.ligado_em.nome)}</small>` : ''}</div>
+        ${n.ligado_em && n.ligado_em.id === siteId ? '<span class="wa-st ok"><span></span>Neste cliente</span>'
+          : n.pode_conectar ? `<button class="btn" type="button" data-port="${i}">Conectar este número</button>` : ''}
+      </div>`).join('') + '<p class="wa-port-info">Conectar não muda nada no celular: o WhatsApp Business continua funcionando igual.</p>';
+  box.querySelectorAll('[data-port]').forEach((bt) => bt.addEventListener('click', async () => {
+    const n = r.numeros[Number(bt.dataset.port)];
+    bt.disabled = true; bt.textContent = 'Conectando…';
+    const c = await chamarAdmin({ acao: 'conectar_portfolio', site_id: siteId, waba_id: n.waba_id, phone_number_id: n.phone_number_id });
+    if (!c.ok) { bt.disabled = false; bt.textContent = 'Conectar este número'; toast(c.erro || 'Erro ao conectar.'); return; }
+    toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
+    pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+    estado.sites = sites || [];
+    telaConfig();
+  }));
+}
+
 // ================= LINKS RASTREÁVEIS =================
 function urlDoLink(l) { return `${SUPABASE_URL}/functions/v1/link?c=${l.codigo}`; }
 
@@ -3961,8 +3999,10 @@ async function telaConfig() {
       ${site.whatsapp_phone_number_id ? historicoHTML(site) : ''}
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
         <button class="btn" id="wa-conectar">${site.whatsapp_conectado_em ? 'Reconectar WhatsApp' : 'Conectar WhatsApp'}</button>
+        ${ehAdmin() ? '<button class="btn-sec" id="wa-portfolio-bt" type="button">Usar número do meu portfólio</button>' : ''}
         <span id="wa-status" style="font-size:13px; color:var(--tx2)"></span>
       </div>
+      ${ehAdmin() ? '<div id="wa-portfolio" class="wa-port oculto"></div>' : ''}
       <p style="margin:0; font-size:12px; color:var(--tx3)">Abre a janela da Meta: o dono entra com o Facebook, escolhe "conectar o app WhatsApp Business", digita o número e escaneia o QR code que chega no celular.</p>
       <details class="wa-avancado"><summary>Avançado · dados técnicos da conexão</summary>
         <div class="linha" style="margin-top:12px">
@@ -4031,6 +4071,7 @@ async function telaConfig() {
   if (novo) { $('cf-cancelar').addEventListener('click', () => { estado.novoCliente = false; estado.tela = 'dashboard'; marcarMenu(); carregar(); }); return; }
 
   $('wa-conectar').addEventListener('click', () => conectarWhatsapp(site.id));
+  if ($('wa-portfolio-bt')) $('wa-portfolio-bt').addEventListener('click', () => abrirPortfolio(site.id));
   $('wa-salvar').addEventListener('click', salvarCliente);
   $('cr-salvar').addEventListener('click', async () => {
     const st = $('cr-status'); st.style.color = 'var(--tx2)'; st.textContent = 'Salvando…';
