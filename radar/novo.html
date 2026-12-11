@@ -670,6 +670,7 @@
   .wa-hist { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--solido); }
   .wa-hist-ic { width:28px; height:28px; flex:0 0 28px; border-radius:8px; display:grid; place-items:center; background:rgba(16,185,129,.12); color:var(--verde-claro); }
   .bolha.historico { opacity:.75; }
+  .aviso-hist { font-style: italic; color: var(--tx3); font-size: 13px; }
   .q-cab, .q-linha { display:grid; grid-template-columns:minmax(180px, 1.6fr) 90px 1fr 1fr; gap:12px; align-items:center; }
   .q-cab { font-size:12px; color:var(--tx3); padding:12px 0 6px; border-bottom:1px solid var(--line2); }
   .q-linha { padding:10px 0; border-bottom:1px solid var(--line2); }
@@ -1329,8 +1330,16 @@ function quando(iso) {
                   : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
 function telefoneBonito(t) {
-  const d = String(t || '').replace(/^55/, '');
-  return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : t;
+  const bruto = String(t || '').replace(/\D/g, '');
+  // Brasil: 55 + DDD + 8 ou 9 dígitos
+  if (/^55\d{10,11}$/.test(bruto)) { const d = bruto.slice(2); return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`; }
+  if (/^\d{10,11}$/.test(bruto) && !/^1\d{10}$/.test(bruto)) return `(${bruto.slice(0, 2)}) ${bruto.slice(2, -4)}-${bruto.slice(-4)}`;
+  // outro país: mostra com + e o código do país (EUA/Canadá = 1, o resto separado em blocos)
+  if (bruto.length >= 8) {
+    if (/^1\d{10}$/.test(bruto)) return `+1 ${bruto.slice(1, 4)}-${bruto.slice(4, 7)}-${bruto.slice(7)}`;
+    return '+' + bruto.replace(/^(\d{2})(\d{4})(\d+)$/, '$1 $2 $3');
+  }
+  return t;
 }
 function pct(n, total) { return total ? Math.round((n / total) * 100) : 0; }
 
@@ -2189,7 +2198,8 @@ function itemConversa(c) {
   const nome = c.nome || '';
   const origemTxt = [g.k === 'organico' && tb ? 'cliente da base' : g.nome, c.campanha].filter(Boolean).join(' · ');
   let tag = '';
-  if (esperando(c)) tag = c.primeira_resposta_em ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
+  // contato do histórico: a 1ª resposta foi antes do Radar (no celular), então não tem como ser "sem primeira resposta"
+  if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
   else if (c.primeira_resposta_em) tag = `<span class="tag-st ok">${icone('ok', 11)} Respondida</span>`;
   const desde = c.aguardando_desde || c.ultima_msg_em || c.atualizado_em;
   const min = (Date.now() - new Date(desde)) / 60000;
@@ -2323,7 +2333,12 @@ function bolhaHTML(m) {
     : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar${custoTxt(1, ' · ')}`
     : `<b>Enviado pelo Radar</b>${custoTxt(1, ' · ')}`;
   const midia = m.midia_path ? `<div class="midia" data-path="${esc(m.midia_path)}" data-mime="${esc(m.midia_mime || '')}" data-nome="${esc(m.midia_nome || '')}"><span style="font-size:12px; color:var(--tx3)">Carregando ${rotuloMidia(m)}…</span></div>` : '';
-  const txt = m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
+  // histórico: o que a Meta não entrega pela API vira um aviso claro (o conteúdo continua no celular)
+  const avisoHist = m.historico && !m.midia_path && m.tipo === 'media_placeholder' ? 'Foto, vídeo ou áudio antigo. Está só no celular.'
+    : m.tipo === 'errors' ? 'Figurinha, enquete ou mensagem de visualização única. Só aparece no celular.'
+    : '';
+  const txt = avisoHist ? `<span class="aviso-hist">${avisoHist}</span>`
+    : m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
   if (m.ia) return `<div class="bolha saida ia" data-msg="${m.id}"><span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>${midia}${txt}<small>${quando} · respondido pela IA · grátis</small></div>`;
   return `<div class="bolha ${m.direcao}${m.historico ? ' historico' : ''}" data-msg="${m.id}">${midia}${txt}<small>${quando} · ${rotulo}</small></div>`;
 }
