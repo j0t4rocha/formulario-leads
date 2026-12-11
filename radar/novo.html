@@ -3653,7 +3653,9 @@ async function conectarWhatsapp(siteId) {
     config_id: META_CONFIG_ID,
     response_type: 'code',
     override_default_response_type: true,
-    extras: { setup: {}, featureType: 'whatsapp_business_app_onboarding', sessionInfoVersion: '3' },
+    // v5: conectar o WhatsApp Business que já está no celular (coexistência) vem ligado por padrão.
+    // (a v3, com featureType, foi desligada pela Meta em 15/10/2026 e caía no cadastro comum com SMS)
+    extras: { version: 'v5' },
   });
 }
 
