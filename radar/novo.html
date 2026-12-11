@@ -1672,7 +1672,7 @@ function deltaHTML(agora, antes) {
   const seta = d >= 0 ? '↑' : '↓';
   return `<span class="delta ${d < 0 ? 'cai' : ''}">${seta} ${Math.abs(d)}%</span> vs ${antes} no período anterior`;
 }
-const COR_GRAF = { nao_rastreada: '#64748B', anuncio_meta: '#0866FF', google: 'var(--cg-google)', link: '#10B981', site: '#34D399', outras: '#6EE7B7', organico: 'var(--cg-direto)' };
+const COR_GRAF = { anuncio_meta: '#0866FF', google: 'var(--cg-google)', link: '#10B981', site: '#34D399', outras: '#6EE7B7', organico: 'var(--cg-direto)' };
 function graficoSemana(base) {
   const dias = [];
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
@@ -1787,12 +1787,10 @@ const GRUPOS = [
   { k: 'link', nome: 'Link rastreável', ic: 'link', fundo: '#10B981', cor: '#fff', barra: '#10B981', origens: ['link'], sempre: true },
   { k: 'site', nome: 'Site', ic: 'site', fundo: '#34D399', cor: '#04130C', barra: '#34D399', origens: ['site'] },
   { k: 'outras', nome: 'Indicação e outras', ic: 'indicacao', fundo: '#6EE7B7', cor: '#04130C', barra: '#6EE7B7', origens: ['indicacao', 'outro'] },
-  { k: 'nao_rastreada', nome: 'Não rastreada', ic: 'whatsapp', fundo: 'rgba(148,163,184,.14)', cor: 'var(--tx2)', barra: '#64748B', origens: [] },
-  { k: 'organico', nome: 'Chamou direto', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--tx3)', borda: false, origens: ['organico'], sempre: true },
+  { k: 'organico', nome: 'Não rastreada', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--tx3)', borda: false, origens: ['organico'], sempre: true },
 ];
-// quem já conversava antes do Radar (histórico) e chamou sem código: "Não rastreada"
-const grupoDe = (c) => (c.importado && (!c.origem || c.origem === 'organico')) ? GRUPOS.find((g) => g.k === 'nao_rastreada')
-  : GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
+// sem código de site/link e sem anúncio: "Não rastreada" (chamou direto, ou já conversava antes do Radar)
+const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
 // dias (AAAA-MM-DD) em que o contato teve conversa; sem dado, vale o dia em que chegou
 function diasAtivos(c) { return estado.atividade?.get(c.id) || new Set([isoDia(new Date(c.criado_em))]); }
 function ativoEntre(c, de, ate) {
@@ -2228,7 +2226,7 @@ function itemConversa(c) {
   const g = grupoDe(c); const tb = toqueBase(c);
   const tel = telefoneBonito(c.telefone);
   const nome = c.nome || '';
-  const origemTxt = [g.k === 'organico' && tb ? 'cliente da base' : g.k === 'organico' && c.importado ? 'Conversa não rastreada' : g.nome, c.campanha].filter(Boolean).join(' · ');
+  const origemTxt = [g.k === 'organico' && tb ? 'cliente da base' : g.nome, c.campanha].filter(Boolean).join(' · ');
   let tag = '';
   // contato do histórico: a 1ª resposta foi antes do Radar (no celular), então não tem como ser "sem primeira resposta"
   if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
@@ -2427,7 +2425,7 @@ async function abrirConversa(id, semMarcar) {
   $('chat').innerHTML = `<div class="chat-topo">
       <button class="btn-sec bt-voltar-conv" type="button" id="bt-recolher-conv" aria-label="Recolher a conversa" title="Recolher a conversa">${icone('voltar', 16)}</button>
       <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
-      <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : gC.k === 'organico' && c.importado ? 'conversa não rastreada (de antes do Radar)' : 'veio por ' + esc(gC.nome)}</div></div>
+      <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
       <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
       <span class="espaco"></span>
@@ -4568,7 +4566,7 @@ Object.assign(IC, {
   modelo_meta: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
   raio: SV('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
 });
-const ORIGENS_IA = [['anuncio_meta', 'Anúncio da Meta (Instagram e Facebook)'], ['link', 'Links rastreáveis (bio do Instagram e outros)'], ['site', 'Site'], ['google', 'Google'], ['organico', 'Chamou direto no WhatsApp']];
+const ORIGENS_IA = [['anuncio_meta', 'Anúncio da Meta (Instagram e Facebook)'], ['link', 'Links rastreáveis (bio do Instagram e outros)'], ['site', 'Site'], ['google', 'Google'], ['organico', 'Não rastreada (chamou direto no WhatsApp)']];
 const NOME_ORIGEM_IA = Object.fromEntries(ORIGENS_IA.map(([k, t]) => [k, t.split(' (')[0]]));
 const LIBS = [['roteiro', 'Preso ao roteiro'], ['equilibrada', 'Equilibrada'], ['livre', 'Livre']];
 const LIB_AJUDA = {
