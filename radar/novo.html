@@ -1585,19 +1585,22 @@ async function carregar() {
   desenhar();
 }
 
+// texto do custo em créditos (vazio pro negócio sem crédito)
+function custoTxt(n, antes = '', depois = '') { return estado.creditos?.creditos_ilimitados ? '' : `${antes}${n} crédito${n > 1 ? 's' : ''}${depois}`; }
+
 // ================= CRÉDITOS =================
 async function atualizarCreditos() {
-  const { data } = await sb.from('sites').select('creditos_mensal, creditos_saldo_mensal, creditos_extra').eq('id', estado.site).maybeSingle();
+  const { data } = await sb.from('sites').select('creditos_mensal, creditos_saldo_mensal, creditos_extra, creditos_ilimitados').eq('id', estado.site).maybeSingle();
   estado.creditos = data || null;
   const el = $('saldo-creditos'); if (!el) return;
-  if (!data) { el.classList.add('oculto'); return; }
+  if (!data || data.creditos_ilimitados) { el.classList.add('oculto'); return; } // negócio sem crédito (o seu): nada a mostrar
   const mensal = data.creditos_mensal || 0, saldoMes = data.creditos_saldo_mensal || 0, extra = data.creditos_extra || 0;
   const total = saldoMes + extra;
   const baixo = total < Math.max(50, mensal * 0.1);
   const pctBarra = mensal ? Math.max(0, Math.min(100, Math.round((saldoMes / mensal) * 100))) : (total ? 100 : 0);
   el.classList.remove('oculto');
   el.classList.toggle('baixo', baixo);
-  el.innerHTML = `<div class="cab">Créditos <span>${baixo ? 'Baixo' : 'Ativo'}</span></div>
+  el.innerHTML = `<div class="cab">${ehAdmin() ? 'Créditos do cliente' : 'Créditos'} <span>${baixo ? 'Baixo' : 'Ativo'}</span></div>
     <div class="val"><b>${total.toLocaleString('pt-BR')}</b> / ${mensal.toLocaleString('pt-BR')}</div>
     <div class="barra" role="progressbar" aria-label="Créditos do mês" aria-valuenow="${pctBarra}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pctBarra}%"></div></div>
     <div>${mensal ? `${pctBarra}% disponível · ` : ''}${extra ? `+ ${extra.toLocaleString('pt-BR')} extras · ` : ''}Renova dia 1º</div>`;
@@ -2314,8 +2317,8 @@ function bolhaHTML(m) {
     : m.automatico ? `<b>Automático</b> · ${m.tipo === 'template' ? 'modelo' : 'grátis'}`
     : m.tipo === 'template' ? '<b>Modelo enviado pelo Radar</b>'
     : m.tipo === 'celular' ? 'Respondido pelo celular · grátis'
-    : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar · 1 crédito`
-    : '<b>Enviado pelo Radar</b> · 1 crédito';
+    : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar${custoTxt(1, ' · ')}`
+    : `<b>Enviado pelo Radar</b>${custoTxt(1, ' · ')}`;
   const midia = m.midia_path ? `<div class="midia" data-path="${esc(m.midia_path)}" data-mime="${esc(m.midia_mime || '')}" data-nome="${esc(m.midia_nome || '')}"><span style="font-size:12px; color:var(--tx3)">Carregando ${rotuloMidia(m)}…</span></div>` : '';
   const txt = m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
   if (m.ia) return `<div class="bolha saida ia" data-msg="${m.id}"><span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>${midia}${txt}<small>${quando} · respondido pela IA · grátis</small></div>`;
@@ -3105,9 +3108,9 @@ async function abrirEnvio(contatoId, tarefa) {
   const nome = c.nome || telefoneBonito(c.telefone);
   const primeiroNome = (c.nome || '').trim().split(/\s+/)[0] || '';
   corpo.innerHTML = `<h2 style="margin:0" id="me-titulo">Enviar pra ${esc(nome)}</h2>
-    <div style="font-size:13px; color:var(--tx2)">${dentro24h ? 'Falou nas últimas 24h: pode mandar mensagem livre (1 crédito) ou um modelo.' : 'Está há mais de 24h sem mandar mensagem: pela regra do WhatsApp, só dá pra enviar um <b>modelo aprovado</b>.'}</div>
+    <div style="font-size:13px; color:var(--tx2)">${dentro24h ? 'Falou nas últimas 24h: pode mandar mensagem livre' + custoTxt(1, ' (', ')') + ' ou um modelo.' : 'Está há mais de 24h sem mandar mensagem: pela regra do WhatsApp, só dá pra enviar um <b>modelo aprovado</b>.'}</div>
     ${dentro24h ? `<div><label for="me-texto">Mensagem livre</label><textarea id="me-texto" rows="3" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:10px 12px; font:inherit"></textarea>
-      <div style="margin-top:8px"><button class="btn" id="me-enviar-texto">Enviar mensagem (1 crédito)</button></div></div>
+      <div style="margin-top:8px"><button class="btn" id="me-enviar-texto">Enviar mensagem${custoTxt(1, ' (', ')')}</button></div></div>
       <div style="border-top:1px solid var(--line2); padding-top:10px; font-weight:700">Ou use um modelo</div>` : ''}
     <div id="me-modelos" style="font-size:13px">Carregando modelos aprovados…</div>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><span id="me-status" style="font-size:13px; color:var(--tx2)"></span></div>
@@ -3152,7 +3155,7 @@ async function abrirEnvio(contatoId, tarefa) {
       $('me-previa').textContent = m.texto.replace(/\{\{(\d+)\}\}/g, (_, n) => v[n] ?? '');
     };
     document.querySelectorAll('[data-var]').forEach((i) => i.addEventListener('input', previa)); previa();
-    $('me-enviar-modelo').textContent = `Enviar modelo (${m.categoria === 'MARKETING' ? '10 créditos' : '1 crédito'})`;
+    $('me-enviar-modelo').textContent = `Enviar modelo${custoTxt(m.categoria === 'MARKETING' ? 10 : 1, ' (', ')')}`;
   };
   $('me-modelo').addEventListener('change', desenharCampos); desenharCampos();
   $('me-enviar-modelo').addEventListener('click', async () => {
