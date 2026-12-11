@@ -1768,7 +1768,7 @@ const GRUPOS = [
   { k: 'link', nome: 'Link rastreável', ic: 'link', fundo: '#10B981', cor: '#fff', barra: '#10B981', origens: ['link'], sempre: true },
   { k: 'site', nome: 'Site', ic: 'site', fundo: '#34D399', cor: '#04130C', barra: '#34D399', origens: ['site'] },
   { k: 'outras', nome: 'Indicação e outras', ic: 'indicacao', fundo: '#6EE7B7', cor: '#04130C', barra: '#6EE7B7', origens: ['indicacao', 'outro'] },
-  { k: 'organico', nome: 'Chamou direto', ic: 'ajuda', fundo: 'transparent', cor: 'var(--tx2)', barra: 'var(--tx3)', borda: true, origens: ['organico'], sempre: true },
+  { k: 'organico', nome: 'Chamou direto', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--tx3)', borda: false, origens: ['organico'], sempre: true },
 ];
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
 function logoGrupo(g, tam = 34) {
@@ -2196,7 +2196,7 @@ function itemConversa(c) {
   const g = grupoDe(c); const tb = toqueBase(c);
   const tel = telefoneBonito(c.telefone);
   const nome = c.nome || '';
-  const origemTxt = [g.k === 'organico' && tb ? 'cliente da base' : g.nome, c.campanha].filter(Boolean).join(' · ');
+  const origemTxt = [g.k === 'organico' && tb ? 'cliente da base' : g.k === 'organico' && c.importado ? 'Conversa não rastreada' : g.nome, c.campanha].filter(Boolean).join(' · ');
   let tag = '';
   // contato do histórico: a 1ª resposta foi antes do Radar (no celular), então não tem como ser "sem primeira resposta"
   if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
@@ -2395,7 +2395,7 @@ async function abrirConversa(id, semMarcar) {
   $('chat').innerHTML = `<div class="chat-topo">
       <button class="btn-sec bt-voltar-conv" type="button" id="bt-recolher-conv" aria-label="Recolher a conversa" title="Recolher a conversa">${icone('voltar', 16)}</button>
       <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
-      <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : 'veio por ' + esc(gC.nome)}</div></div>
+      <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : gC.k === 'organico' && c.importado ? 'conversa não rastreada (de antes do Radar)' : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
       <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
       <span class="espaco"></span>
