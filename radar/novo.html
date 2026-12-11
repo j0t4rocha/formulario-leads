@@ -1375,6 +1375,17 @@ $('form-login').addEventListener('submit', async (e) => {
   iniciar();
 });
 $('bt-sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+// Regra de senha (igual à configurada no Supabase): 8+ caracteres, maiúscula, minúscula, número e símbolo
+const SENHA_REGRA = 'Pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo (ex.: Barba@2026)';
+function senhaFraca(s) {
+  if (!s || s.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+  const falta = [];
+  if (!/[a-z]/.test(s)) falta.push('letra minúscula');
+  if (!/[A-Z]/.test(s)) falta.push('letra maiúscula');
+  if (!/\d/.test(s)) falta.push('número');
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"|<>?,.\/`~\\]/.test(s)) falta.push('símbolo (como @ # ! ou .)');
+  return falta.length ? `Falta na senha: ${falta.join(', ')}.` : '';
+}
 // ---------- Esqueci a senha (código de uso único por e-mail + "não sou robô") ----------
 // O Supabase gera o código (uso único, com validade), limita pedidos por IP/e-mail e exige o captcha.
 // A tela nunca diz se o e-mail existe ou não.
@@ -1405,7 +1416,8 @@ function abrirEsqueci() {
         <h2>Digite o código</h2>
         <p class="ajuda">Se <b>${esc(st.email)}</b> tiver acesso ao Radar, mandamos um código pra esse e-mail. Ele vale por pouco tempo e só pode ser usado uma vez. Olhe também o spam.</p>
         ${st.validado ? '' : `<div><label for="esq-cod">Código</label><input id="esq-cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="000000"></div>`}
-        <div><label for="esq-s1">Nova senha</label><input id="esq-s1" type="password" autocomplete="new-password" minlength="8" required placeholder="Pelo menos 8 caracteres, com letras e números"></div>
+        <div><label for="esq-s1">Nova senha</label><input id="esq-s1" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8, com Aa, número e símbolo"></div>
+        <p class="ajuda" style="margin:0">${SENHA_REGRA}.</p>
         <div><label for="esq-s2">Repita a nova senha</label><input id="esq-s2" type="password" autocomplete="new-password" minlength="8" required></div>
         ${st.validado ? '' : '<div id="esq-captcha"></div>'}
         <div class="erro" id="esq-msg" role="alert"></div>
@@ -1436,7 +1448,7 @@ function abrirEsqueci() {
       return;
     }
     const s1 = dlg.querySelector('#esq-s1').value, s2 = dlg.querySelector('#esq-s2').value;
-    if (s1.length < 8 || !/[A-Za-z]/.test(s1) || !/\d/.test(s1)) { msg('A senha precisa ter pelo menos 8 caracteres, com letras e números.'); return; }
+    { const f = senhaFraca(s1); if (f) { msg(f); return; } }
     if (s1 !== s2) { msg('As duas senhas não são iguais.'); return; }
     if (!st.validado) {
       const cod = (dlg.querySelector('#esq-cod').value || '').replace(/\D/g, '');
@@ -1458,7 +1470,7 @@ function abrirEsqueci() {
     const { error: e2 } = await sb.auth.updateUser({ password: s1 });
     if (e2) {
       bt.disabled = false;
-      msg(/same|different|igual/i.test(e2.message || '') ? 'A senha nova tem que ser diferente da antiga.' : /weak|short|characters/i.test(e2.message || '') ? 'Essa senha é fraca. Use uma mais longa, misturando letras e números.' : 'Não deu pra trocar a senha. Tente de novo.');
+      msg(/same|different|igual/i.test(e2.message || '') ? 'A senha nova tem que ser diferente da antiga.' : /weak|short|characters/i.test(e2.message || '') ? 'Essa senha é fraca. ' + SENHA_REGRA + '.' : 'Não deu pra trocar a senha. Tente de novo.');
       desenhar(); return;
     }
     try { await sb.auth.signOut({ scope: 'others' }); } catch (_) { /* ok */ }
@@ -5698,7 +5710,7 @@ function abrirPerfil() {
     <div class="pl-corpo">
       <div class="linha" style="align-items:center; gap:14px"><span class="eu-topo-av grande">${fotoHTML(p.foto_path, p.nome, 56)}</span><button class="btn-sec" type="button" id="pf-foto">Trocar foto</button></div>
       <form id="pf-form" style="display:flex; flex-direction:column; gap:10px">
-        <div><label for="pf-senha">Nova senha</label><input id="pf-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Pelo menos 8 caracteres"></div>
+        <div><label for="pf-senha">Nova senha</label><input id="pf-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8, com Aa, número e símbolo"><p class="ajuda" style="margin:4px 0 0">${SENHA_REGRA}.</p></div>
         <div><label for="pf-senha2">Repita a nova senha</label><input id="pf-senha2" type="password" autocomplete="new-password" minlength="8"></div>
         <p class="ajuda" id="pf-status" role="status" style="margin:0"></p>
         <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button><button class="btn" type="submit">Trocar senha</button></div>
@@ -5709,7 +5721,7 @@ function abrirPerfil() {
   dlg.querySelector('#pf-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const s1 = dlg.querySelector('#pf-senha').value, s2 = dlg.querySelector('#pf-senha2').value; const st = dlg.querySelector('#pf-status');
-    if (s1.length < 8) { st.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; st.style.color = 'var(--alerta)'; return; }
+    { const f = senhaFraca(s1); if (f) { st.textContent = f; st.style.color = 'var(--alerta)'; return; } }
     if (s1 !== s2) { st.textContent = 'As duas senhas estão diferentes.'; st.style.color = 'var(--alerta)'; return; }
     st.textContent = 'Salvando…'; st.style.color = 'var(--tx2)';
     const { error } = await sb.auth.updateUser({ password: s1 });
@@ -6030,14 +6042,14 @@ async function telaAceitarConvite(token) {
     <div><h2 style="margin:0; font-size:19px">Oi, ${esc(String(c.nome).split(' ')[0])}!</h2>
       <p class="ajuda" style="margin:6px 0 0">Você foi convidado pra equipe da <b style="color:var(--tx)">${esc(c.site_nome)}</b> como ${esc(PAPEIS[c.papel]?.nome || 'Atendente')}. Crie sua senha pra entrar.</p></div>
     <div><label for="cv-email">E-mail</label><input id="cv-email" type="email" value="${esc(c.email)}" disabled></div>
-    <div><label for="cv-senha">Crie uma senha</label><input id="cv-senha" type="password" autocomplete="new-password" minlength="8" required placeholder="Pelo menos 8 caracteres"></div>
+    <div><label for="cv-senha">Crie uma senha</label><input id="cv-senha" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8, com Aa, número e símbolo"><p class="ajuda" style="margin:4px 0 0">${SENHA_REGRA}.</p></div>
     <div><label for="cv-senha2">Repita a senha</label><input id="cv-senha2" type="password" autocomplete="new-password" minlength="8" required></div>
     <button class="btn" type="submit" id="cv-entrar">Entrar na equipe</button>
     <div class="erro" id="cv-erro" role="alert"></div>`;
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const s1 = $('cv-senha').value, s2 = $('cv-senha2').value;
-    if (s1.length < 8) return void ($('cv-erro').textContent = 'A senha precisa ter pelo menos 8 caracteres.');
+    { const f = senhaFraca(s1); if (f) return void ($('cv-erro').textContent = f); }
     if (s1 !== s2) return void ($('cv-erro').textContent = 'As duas senhas estão diferentes.');
     $('cv-entrar').disabled = true; $('cv-erro').textContent = '';
     let r;
