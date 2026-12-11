@@ -345,8 +345,8 @@
 
 
   /* ===== Fase 2 · componentes ===== */
-  :root { --cg-google: #E8EAED; --cg-direto: #4D5B52; }
-  html[data-tema="claro"] { --cg-google: #9AA5A0; --cg-direto: #CFDCD3; }
+  :root { --cg-google: #FBBC04; --cg-direto: #64748B; }
+  html[data-tema="claro"] { --cg-google: #F29900; --cg-direto: #7C8A99; }
   .delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 999px; background: var(--verde-bg); color: var(--verde-claro); font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 4px; }
   .delta.cai { background: var(--alerta-bg); color: var(--tx2); }
   .obs-delta { font-size: 12px; color: var(--tx3); margin-top: 6px; }
@@ -573,17 +573,21 @@
   /* ===== tema claro (opcional) ===== */
   html[data-tema="claro"] {
     color-scheme: light;
-    --bg: #F2F7F3; --card: rgba(255, 255, 255, 0.78); --card-solido: #FFFFFF; --side: rgba(255, 255, 255, 0.72);
-    --line: rgba(15, 26, 19, 0.10); --line2: rgba(15, 26, 19, 0.06);
-    --tx: #0F1A13; --tx2: #4D5B52; --tx3: #5F6E64;
-    --verde: #10B981; --verde-claro: #047857; --verde-bg: rgba(16, 185, 129, 0.12); --verde-bd: rgba(5, 150, 105, 0.35);
+    --bg: #DDE6E0; --card: #FFFFFF; --card-solido: #FFFFFF; --side: #FFFFFF;
+    --line: rgba(15, 26, 19, 0.20); --line2: rgba(15, 26, 19, 0.13);
+    --tx: #08110C; --tx2: #24312A; --tx3: #3B4841;
+    --verde: #059669; --verde-claro: #046C4E; --verde-bg: rgba(16, 185, 129, 0.12); --verde-bd: rgba(4, 120, 87, 0.45);
     --frio: #5E7D6E; --frio-bg: #EEF3F0; --frio-bd: #CBDAD2;
     --morno: #059669; --morno-bg: #E3F7EE; --morno-bd: #A7E3C8;
     --quente: #065F46; --quente-bg: #BDEFD6; --quente-bd: #4FC596;
     --alerta: #0F1A15; --alerta-bg: #E9ECEA; --alerta-bd: #9AA5A0;
-    --campo: #FFFFFF; --campo-bd: #CFDCD3;
-    --bolha-saida: #D9F2E1; --bolha-entrada: #F1F4F2;
+    --campo: #FFFFFF; --campo-bd: #B9C9BF;
+    --bolha-saida: #CDEEDB; --bolha-entrada: #EAEFEC;
   }
+  /* contraste do modo claro: cards se separam do fundo, balões e selos mais legíveis */
+  html[data-tema="claro"] .card, html[data-tema="claro"] .ccard { box-shadow: 0 1px 3px rgba(15,26,19,.08), 0 0 0 1px rgba(15,26,19,.06) !important; }
+  html[data-tema="claro"] .bolha.entrada { border: 1px solid var(--line2); }
+  html[data-tema="claro"] .tag-st.cheia { background: #046C4E; color: #fff; }
   html[data-tema="claro"] body {
     background:
       radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
@@ -670,6 +674,7 @@
   .wa-hist { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--solido); }
   .wa-hist-ic { width:28px; height:28px; flex:0 0 28px; border-radius:8px; display:grid; place-items:center; background:rgba(16,185,129,.12); color:var(--verde-claro); }
   .bolha.historico { opacity:.75; }
+  .aviso-hist { font-style: italic; color: var(--tx3); font-size: 13px; }
   .q-cab, .q-linha { display:grid; grid-template-columns:minmax(180px, 1.6fr) 90px 1fr 1fr; gap:12px; align-items:center; }
   .q-cab { font-size:12px; color:var(--tx3); padding:12px 0 6px; border-bottom:1px solid var(--line2); }
   .q-linha { padding:10px 0; border-bottom:1px solid var(--line2); }
@@ -1304,7 +1309,7 @@ const ORIGEM = {
   link:         { nome: 'Link rastreável',  cor: '#10B981', ic: 'link' },
   site:         { nome: 'Site',             cor: '#A7F3D0', ic: 'site' },
   indicacao:    { nome: 'Indicação',        cor: '#4ADE80', ic: 'indicacao' },
-  organico:     { nome: 'Orgânico / direto', cor: '#8FB3A1', ic: 'organico' },
+  organico:     { nome: 'Não rastreada', cor: '#8FB3A1', ic: 'whatsapp' },
   outro:        { nome: 'Outro',            cor: '#5E6B64', ic: 'outro' },
 };
 function icone(nome, tam = 14) { return `<span class="ic" style="width:${tam}px; height:${tam}px" aria-hidden="true">${IC[nome] || IC.outro}</span>`; }
@@ -1329,8 +1334,16 @@ function quando(iso) {
                   : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
 function telefoneBonito(t) {
-  const d = String(t || '').replace(/^55/, '');
-  return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : t;
+  const bruto = String(t || '').replace(/\D/g, '');
+  // Brasil: 55 + DDD + 8 ou 9 dígitos
+  if (/^55\d{10,11}$/.test(bruto)) { const d = bruto.slice(2); return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`; }
+  if (/^\d{10,11}$/.test(bruto) && !/^1\d{10}$/.test(bruto)) return `(${bruto.slice(0, 2)}) ${bruto.slice(2, -4)}-${bruto.slice(-4)}`;
+  // outro país: mostra com + e o código do país (EUA/Canadá = 1, o resto separado em blocos)
+  if (bruto.length >= 8) {
+    if (/^1\d{10}$/.test(bruto)) return `+1 ${bruto.slice(1, 4)}-${bruto.slice(4, 7)}-${bruto.slice(7)}`;
+    return '+' + bruto.replace(/^(\d{2})(\d{4})(\d+)$/, '$1 $2 $3');
+  }
+  return t;
 }
 function pct(n, total) { return total ? Math.round((n / total) * 100) : 0; }
 
@@ -1576,6 +1589,7 @@ async function carregar() {
   ]);
   estado.etapas = etapas || [];
   estado.contatos = contatos || [];
+  try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; }
   const { data: links } = await sb.from('links').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false });
   estado.links = links || [];
   const { data: tq } = await sb.from('toques').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false }).limit(5000);
@@ -1586,6 +1600,22 @@ async function carregar() {
   estado.tarefasAbertas = (tAbertas || []).length;
   await atualizarCreditos();
   desenhar();
+}
+
+// dias com conversa de cada contato nos últimos 90 dias (pro gráfico e pro "De onde vieram")
+async function carregarAtividade() {
+  const desde = new Date(Date.now() - 90 * 864e5); // cobre todos os períodos do painel sem recarregar
+  const mapa = new Map();
+  for (let pag = 0; pag < 40; pag++) {
+    const { data, error } = await sb.from('mensagens').select('contato_id, criado_em').eq('site_id', estado.site)
+      .gte('criado_em', desde.toISOString()).order('criado_em').range(pag * 1000, pag * 1000 + 999);
+    if (error || !data?.length) break;
+    for (const m of data) { if (!m.contato_id) continue; let st = mapa.get(m.contato_id); if (!st) mapa.set(m.contato_id, st = new Set()); st.add(isoDia(new Date(m.criado_em))); }
+    if (data.length < 1000) break;
+  }
+  // contato sem mensagem no intervalo ainda conta no dia em que chegou
+  for (const c of estado.contatos || []) { const dc = isoDia(new Date(c.criado_em)); if (!mapa.has(c.id)) mapa.set(c.id, new Set([dc])); else mapa.get(c.id).add(dc); }
+  estado.atividade = mapa;
 }
 
 // texto do custo em créditos (vazio pro negócio sem crédito)
@@ -1654,13 +1684,15 @@ function graficoSemana(base) {
   const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const porDia = dias.map((d) => {
     const fim = new Date(d); fim.setDate(fim.getDate() + 1);
-    const doDia = base.filter((c) => { const t = new Date(c.criado_em); return t >= d && t < fim; });
+    const dia = isoDia(d);
+    const doDia = base.filter((c) => diasAtivos(c).has(dia));
     const grupos = GRUPOS.map((g) => ({ g, n: doDia.filter((c) => grupoDe(c) === g).length }));
     return { d, total: doDia.length, grupos };
   });
   const total = porDia.reduce((a, x) => a + x.total, 0);
   const iniAnt = new Date(dias[0]); iniAnt.setDate(iniAnt.getDate() - 7);
-  const antes = base.filter((c) => { const t = new Date(c.criado_em); return t >= iniAnt && t < dias[0]; }).length;
+  const fimAnt = new Date(dias[0]); fimAnt.setDate(fimAnt.getDate() - 1);
+  const antes = base.filter((c) => ativoEntre(c, iniAnt, fimAnt)).length;
   const max = Math.max(1, ...porDia.map((x) => x.total));
   const ALT = 170;
   const barras = porDia.map((x, i) => {
@@ -1676,7 +1708,7 @@ function graficoSemana(base) {
   const d = antes ? Math.round(((total - antes) / antes) * 100) : null;
   return `<div class="card" style="flex:2 1 560px; min-width:0">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px">
-      <div><h2 style="margin:0">Conversas da semana</h2><div style="font-size:13px; color:var(--tx3); margin-top:4px">Novas conversas por dia nos últimos 7 dias, separadas por origem</div></div>
+      <div><h2 style="margin:0">Conversas da semana</h2><div style="font-size:13px; color:var(--tx3); margin-top:4px">Quem conversou com você em cada dia (novos e antigos), separado por origem</div></div>
       <div style="text-align:right"><div class="num" style="font-size:26px; font-weight:600">${total}</div><div style="font-size:12px; color:${d != null && d < 0 ? 'var(--tx2)' : 'var(--verde-claro)'}">${d == null ? (antes === 0 && total ? 'sem conversas na semana anterior' : '') : `${d >= 0 ? '+' : ''}${d}% vs semana anterior (${antes})`}</div></div>
     </div>
     <div class="gs" style="height:${ALT + 60}px">${grade}${barras}</div>
@@ -1755,13 +1787,21 @@ function desenhar() {
 // origens no Resultados: logo na cor da marca (só a logo é colorida)
 const GRUPOS = [
   { k: 'anuncio_meta', nome: 'Meta Ads', ic: 'meta', fundo: '#0866FF', cor: '#fff', barra: '#0866FF', origens: ['anuncio_meta'], sempre: true },
-  { k: 'google', nome: 'Google Ads', ic: 'google', fundo: '#fff', cor: '#4285F4', barra: '#4285F4', borda: true, origens: ['google'], sempre: true },
+  { k: 'google', nome: 'Google Ads', ic: 'google', fundo: '#fff', cor: '#4285F4', barra: 'var(--cg-google)', borda: true, origens: ['google'], sempre: true },
   { k: 'link', nome: 'Link rastreável', ic: 'link', fundo: '#10B981', cor: '#fff', barra: '#10B981', origens: ['link'], sempre: true },
   { k: 'site', nome: 'Site', ic: 'site', fundo: '#34D399', cor: '#04130C', barra: '#34D399', origens: ['site'] },
   { k: 'outras', nome: 'Indicação e outras', ic: 'indicacao', fundo: '#6EE7B7', cor: '#04130C', barra: '#6EE7B7', origens: ['indicacao', 'outro'] },
-  { k: 'organico', nome: 'Chamou direto', ic: 'ajuda', fundo: 'transparent', cor: 'var(--tx2)', barra: 'var(--tx3)', borda: true, origens: ['organico'], sempre: true },
+  { k: 'organico', nome: 'Não rastreada', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--cg-direto)', borda: false, origens: ['organico'], sempre: true },
 ];
+// sem código de site/link e sem anúncio: "Não rastreada" (chamou direto, ou já conversava antes do Radar)
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
+// dias (AAAA-MM-DD) em que o contato teve conversa; sem dado, vale o dia em que chegou
+function diasAtivos(c) { return estado.atividade?.get(c.id) || new Set([isoDia(new Date(c.criado_em))]); }
+function ativoEntre(c, de, ate) {
+  const d0 = de ? isoDia(de) : '0000', d1 = isoDia(ate || new Date());
+  for (const d of diasAtivos(c)) if (d >= d0 && d <= d1) return true;
+  return false;
+}
 function logoGrupo(g, tam = 34) {
   return `<span style="width:${tam}px; height:${tam}px; border-radius:9px; background:${g.fundo}; color:${g.cor}; ${g.borda ? 'border:1px solid var(--line);' : ''} display:inline-flex; align-items:center; justify-content:center; flex-shrink:0">${icone(g.ic, Math.round(tam * 0.58))}</span>`;
 }
@@ -2013,13 +2053,16 @@ function telaDashboard() {
   const iMeio = etapas.length > 2 ? 1 : -1;
   const numCard = (n, rot, i) => `<div class="card" style="flex:1 1 150px; padding:16px"><div class="num" style="font-size:30px; font-weight:700; line-height:1.1">${n}</div><div style="font-size:14px; color:var(--tx2)">${esc(rot)}</div><div style="font-size:12px; color:var(--tx3)">${n} de ${total} · ${pct(n, total)}%</div>${chegaramAnt && i != null ? `<div class="obs-delta">${deltaHTML(n, chegaramAnt[i])}</div>` : ''}</div>`;
 
-  const linhasOrigem = GRUPOS.map((g) => ({ g, n: lista.filter((c) => grupoDe(c) === g).length }))
+  const [pDe, pAte] = intervaloPeriodo();
+  const ativas = comFiltro(estado.contatos.filter((c) => ativoEntre(c, pDe, pAte)));
+  const totAtivas = ativas.length;
+  const linhasOrigem = GRUPOS.map((g) => ({ g, n: ativas.filter((c) => grupoDe(c) === g).length }))
     .filter(({ g, n }) => n > 0 || g.sempre)
     .map(({ g, n }) => `<div style="display:flex; align-items:center; gap:12px; padding:8px 0">
       ${logoGrupo(g)}
       <div style="flex:1; min-width:0">
-        <div style="display:flex; justify-content:space-between; gap:8px; font-size:15px"><span>${g.nome}</span><span><b style="font-size:17px">${n}</b> <span style="color:var(--tx3); font-size:12px">${pct(n, total)}%</span></span></div>
-        <div style="height:7px; border-radius:4px; background:var(--line2); margin-top:6px"><div style="width:${pct(n, total)}%; height:7px; border-radius:4px; background:${g.barra}"></div></div>
+        <div style="display:flex; justify-content:space-between; gap:8px; font-size:15px"><span>${g.nome}</span><span><b style="font-size:17px">${n}</b> <span style="color:var(--tx3); font-size:12px">${pct(n, totAtivas)}%</span></span></div>
+        <div style="height:7px; border-radius:4px; background:var(--line2); margin-top:6px"><div style="width:${pct(n, totAtivas)}%; height:7px; border-radius:4px; background:${g.barra}"></div></div>
       </div></div>`).join('');
 
   const tons = ['#10B981', '#34D399', '#6EE7B7', '#A7F3D0', '#D1FAE5'];
@@ -2041,8 +2084,8 @@ function telaDashboard() {
       ${kpiCard('Faturamento', brl(fat.soma).replace(',00', ''), `${fat.n} ${fat.n === 1 ? 'ida registrada' : 'idas registradas'}`, fatAnt ? deltaHTML(Math.round(fat.soma), Math.round(fatAnt.soma)) : '')}
     </div>
     <div class="linha">
-      ${graficoSemana(comFiltro(estado.contatos.filter((c) => !c.importado)))}
-      <div class="card" style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column"><h2>De onde vieram</h2>${linhasOrigem}
+      ${graficoSemana(comFiltro(estado.contatos))}
+      <div class="card" style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column"><h2>De onde vieram</h2><div style="font-size:12px; color:var(--tx3); margin:-6px 0 4px">${totAtivas} ${totAtivas === 1 ? 'conversa' : 'conversas'} no período, novas e antigas</div>${linhasOrigem}
         <div class="tm-box">
           <span style="color:var(--verde-claro)">${icone('relogio', 18)}</span>
           <span style="flex:1; font-size:13px; color:var(--tx2)">Tempo médio de resposta</span>
@@ -2189,7 +2232,8 @@ function itemConversa(c) {
   const nome = c.nome || '';
   const origemTxt = [g.k === 'organico' && tb ? 'cliente da base' : g.nome, c.campanha].filter(Boolean).join(' · ');
   let tag = '';
-  if (esperando(c)) tag = c.primeira_resposta_em ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
+  // contato do histórico: a 1ª resposta foi antes do Radar (no celular), então não tem como ser "sem primeira resposta"
+  if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
   else if (c.primeira_resposta_em) tag = `<span class="tag-st ok">${icone('ok', 11)} Respondida</span>`;
   const desde = c.aguardando_desde || c.ultima_msg_em || c.atualizado_em;
   const min = (Date.now() - new Date(desde)) / 60000;
@@ -2323,7 +2367,12 @@ function bolhaHTML(m) {
     : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar${custoTxt(1, ' · ')}`
     : `<b>Enviado pelo Radar</b>${custoTxt(1, ' · ')}`;
   const midia = m.midia_path ? `<div class="midia" data-path="${esc(m.midia_path)}" data-mime="${esc(m.midia_mime || '')}" data-nome="${esc(m.midia_nome || '')}"><span style="font-size:12px; color:var(--tx3)">Carregando ${rotuloMidia(m)}…</span></div>` : '';
-  const txt = m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
+  // histórico: o que a Meta não entrega pela API vira um aviso claro (o conteúdo continua no celular)
+  const avisoHist = m.historico && !m.midia_path && m.tipo === 'media_placeholder' ? 'Foto, vídeo ou áudio antigo. Está só no celular.'
+    : m.tipo === 'errors' ? 'Figurinha, enquete ou mensagem de visualização única. Só aparece no celular.'
+    : '';
+  const txt = avisoHist ? `<span class="aviso-hist">${avisoHist}</span>`
+    : m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
   if (m.ia) return `<div class="bolha saida ia" data-msg="${m.id}"><span class="ia-rot">${icone('m_ia', 11)} Atendente IA</span>${midia}${txt}<small>${quando} · respondido pela IA · grátis</small></div>`;
   return `<div class="bolha ${m.direcao}${m.historico ? ' historico' : ''}" data-msg="${m.id}">${midia}${txt}<small>${quando} · ${rotulo}</small></div>`;
 }
@@ -2380,7 +2429,7 @@ async function abrirConversa(id, semMarcar) {
   $('chat').innerHTML = `<div class="chat-topo">
       <button class="btn-sec bt-voltar-conv" type="button" id="bt-recolher-conv" aria-label="Recolher a conversa" title="Recolher a conversa">${icone('voltar', 16)}</button>
       <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
-      <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : 'veio por ' + esc(gC.nome)}</div></div>
+      <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
       <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
       <span class="espaco"></span>
@@ -4521,7 +4570,7 @@ Object.assign(IC, {
   modelo_meta: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
   raio: SV('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
 });
-const ORIGENS_IA = [['anuncio_meta', 'Anúncio da Meta (Instagram e Facebook)'], ['link', 'Links rastreáveis (bio do Instagram e outros)'], ['site', 'Site'], ['google', 'Google'], ['organico', 'Chamou direto no WhatsApp']];
+const ORIGENS_IA = [['anuncio_meta', 'Anúncio da Meta (Instagram e Facebook)'], ['link', 'Links rastreáveis (bio do Instagram e outros)'], ['site', 'Site'], ['google', 'Google'], ['organico', 'Não rastreada (chamou direto no WhatsApp)']];
 const NOME_ORIGEM_IA = Object.fromEntries(ORIGENS_IA.map(([k, t]) => [k, t.split(' (')[0]]));
 const LIBS = [['roteiro', 'Preso ao roteiro'], ['equilibrada', 'Equilibrada'], ['livre', 'Livre']];
 const LIB_AJUDA = {

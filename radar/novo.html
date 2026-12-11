@@ -346,7 +346,7 @@
 
   /* ===== Fase 2 · componentes ===== */
   :root { --cg-google: #FBBC04; --cg-direto: #64748B; }
-  html[data-tema="claro"] { --cg-google: #F29900; --cg-direto: #94A3B8; }
+  html[data-tema="claro"] { --cg-google: #F29900; --cg-direto: #7C8A99; }
   .delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 999px; background: var(--verde-bg); color: var(--verde-claro); font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 4px; }
   .delta.cai { background: var(--alerta-bg); color: var(--tx2); }
   .obs-delta { font-size: 12px; color: var(--tx3); margin-top: 6px; }
@@ -573,17 +573,21 @@
   /* ===== tema claro (opcional) ===== */
   html[data-tema="claro"] {
     color-scheme: light;
-    --bg: #F2F7F3; --card: rgba(255, 255, 255, 0.78); --card-solido: #FFFFFF; --side: rgba(255, 255, 255, 0.72);
-    --line: rgba(15, 26, 19, 0.10); --line2: rgba(15, 26, 19, 0.06);
-    --tx: #0F1A13; --tx2: #4D5B52; --tx3: #5F6E64;
-    --verde: #10B981; --verde-claro: #047857; --verde-bg: rgba(16, 185, 129, 0.12); --verde-bd: rgba(5, 150, 105, 0.35);
+    --bg: #DDE6E0; --card: #FFFFFF; --card-solido: #FFFFFF; --side: #FFFFFF;
+    --line: rgba(15, 26, 19, 0.20); --line2: rgba(15, 26, 19, 0.13);
+    --tx: #08110C; --tx2: #24312A; --tx3: #3B4841;
+    --verde: #059669; --verde-claro: #046C4E; --verde-bg: rgba(16, 185, 129, 0.12); --verde-bd: rgba(4, 120, 87, 0.45);
     --frio: #5E7D6E; --frio-bg: #EEF3F0; --frio-bd: #CBDAD2;
     --morno: #059669; --morno-bg: #E3F7EE; --morno-bd: #A7E3C8;
     --quente: #065F46; --quente-bg: #BDEFD6; --quente-bd: #4FC596;
     --alerta: #0F1A15; --alerta-bg: #E9ECEA; --alerta-bd: #9AA5A0;
-    --campo: #FFFFFF; --campo-bd: #CFDCD3;
-    --bolha-saida: #D9F2E1; --bolha-entrada: #F1F4F2;
+    --campo: #FFFFFF; --campo-bd: #B9C9BF;
+    --bolha-saida: #CDEEDB; --bolha-entrada: #EAEFEC;
   }
+  /* contraste do modo claro: cards se separam do fundo, balões e selos mais legíveis */
+  html[data-tema="claro"] .card, html[data-tema="claro"] .ccard { box-shadow: 0 1px 3px rgba(15,26,19,.08), 0 0 0 1px rgba(15,26,19,.06) !important; }
+  html[data-tema="claro"] .bolha.entrada { border: 1px solid var(--line2); }
+  html[data-tema="claro"] .tag-st.cheia { background: #046C4E; color: #fff; }
   html[data-tema="claro"] body {
     background:
       radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
@@ -1585,7 +1589,7 @@ async function carregar() {
   ]);
   estado.etapas = etapas || [];
   estado.contatos = contatos || [];
-  await carregarAtividade();
+  try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; }
   const { data: links } = await sb.from('links').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false });
   estado.links = links || [];
   const { data: tq } = await sb.from('toques').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false }).limit(5000);
