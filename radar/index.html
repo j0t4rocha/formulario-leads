@@ -2258,7 +2258,16 @@ function itemConversa(c) {
     ${tempo}
   </button>`;
 }
-function esperando(c) { return c.ultima_direcao === 'entrada'; }
+// esperando resposta = a última mensagem foi do cliente. Conversa do histórico (de antes de ligar o WhatsApp
+// no Radar) não conta: foi respondida (ou não) pelo celular, fora do Radar.
+function esperando(c) {
+  if (c.ultima_direcao !== 'entrada') return false;
+  if (c.importado) {
+    const con = (estado.sites || []).find((s) => s.id === c.site_id)?.whatsapp_conectado_em;
+    if (con && new Date(c.ultima_msg_em || c.atualizado_em || 0) < new Date(con)) return false;
+  }
+  return true;
+}
 function atualizarBadges() {
   const n = (estado.contatos || []).filter(esperando).length;
   const b = $('badge-conv'); if (b) { b.textContent = n > 99 ? '99+' : n; b.classList.toggle('oculto', !n); }
@@ -2291,7 +2300,7 @@ function listaConversas(base) {
     if (f.criativo && (c.anuncio_titulo || '') !== f.criativo && !tqs.some((t) => (t.anuncio_titulo || '') === f.criativo)) return false;
     if (f.etapa && c.etapa_id !== Number(f.etapa)) return false;
     return true;
-  }).sort((a, b) => (esperando(b) - esperando(a)) || (new Date(b.ultima_msg_em || b.atualizado_em) - new Date(a.ultima_msg_em || a.atualizado_em)));
+  }).sort((a, b) => new Date(b.ultima_msg_em || b.atualizado_em) - new Date(a.ultima_msg_em || a.atualizado_em)); // igual ao WhatsApp: mensagem mais recente em cima
 }
 function telaConversas() {
   const lista = listaConversas(estado.contatos);
@@ -6440,7 +6449,7 @@ function listasScan() {
   const primeira = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem)[0]?.id;
   return {
     cs,
-    semResp: cs.filter((c) => c.ultima_direcao === 'entrada' && agora - t(c) > 30 * 60e3).sort((a, b) => t(a) - t(b)),
+    semResp: cs.filter((c) => esperando(c) && agora - t(c) > 30 * 60e3).sort((a, b) => t(a) - t(b)),
     semFollow: cs.filter((c) => c.ultima_direcao === 'saida' && (!c.etapa_id || c.etapa_id === primeira) && !c.auto_pausado && agora - t(c) > 864e5 && agora - t(c) < 7 * 864e5).sort((a, b) => t(a) - t(b)),
   };
 }
