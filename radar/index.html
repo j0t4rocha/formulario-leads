@@ -1012,6 +1012,8 @@
   .modal.esq { width: min(420px, calc(100vw - 32px)); }
   .esq-corpo { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
   .esq-corpo h2 { margin: 0; font-size: 20px; }
+  .esq-feito { align-items: center; text-align: center; }
+  .esq-ok { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: rgba(16,185,129,.15); color: #10B981; }
   .esq-corpo .ajuda { margin: 0; }
   .eco-img { display: block; user-select: none; -webkit-user-drag: none; }
   .si-cena img.scan-arte { width: min(300px, 92%); height: auto; filter: drop-shadow(0 14px 24px rgba(0,0,0,.35)); animation: ecoFlutua 3.2s ease-in-out infinite; }
@@ -1473,12 +1475,22 @@ function abrirEsqueci() {
       msg(/same|different|igual/i.test(e2.message || '') ? 'A senha nova tem que ser diferente da antiga.' : /weak|short|characters/i.test(e2.message || '') ? 'Essa senha é fraca. ' + SENHA_REGRA + '.' : 'Não deu pra trocar a senha. Tente de novo.');
       return;
     }
-    try { await sb.auth.signOut({ scope: 'others' }); } catch (_) { /* ok */ }
+    // troca feita: encerra todas as sessões (inclusive esta) e pede login com a senha nova
+    try { await sb.auth.signOut({ scope: 'global' }); } catch (_) { try { await sb.auth.signOut(); } catch (__) { /* ok */ } }
     loginGuardar({});
-    fechar(); $('erro-login').style.color = 'var(--verde)'; $('erro-login').textContent = 'Senha trocada. Entrando…';
-    iniciar();
+    st.etapa = 'feito';
+    dlg.innerHTML = `<div class="esq-corpo esq-feito">
+        <div class="esq-ok" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2>Senha trocada com sucesso</h2>
+        <p class="ajuda">Agora entre no Radar com o seu e-mail e a <b>senha nova</b>. Por segurança, saímos da sua conta em todos os aparelhos.</p>
+        <button class="btn" type="button" id="esq-login">Fazer login</button>
+      </div>`;
+    dlg.querySelector('#esq-login').addEventListener('click', () => {
+      fechar(); $('app').classList.add('oculto'); $('login').classList.remove('oculto');
+      $('email').value = st.email; $('senha').value = ''; $('erro-login').textContent = ''; $('senha').focus();
+    });
   }
-  dlg.addEventListener('cancel', (ev) => { ev.preventDefault(); fechar(); });
+  dlg.addEventListener('cancel', (ev) => { ev.preventDefault(); if (st.etapa === 'feito') dlg.querySelector('#esq-login')?.click(); else fechar(); });
   document.body.appendChild(dlg); desenhar(); dlg.showModal();
 }
 $('bt-esqueci').addEventListener('click', abrirEsqueci);
