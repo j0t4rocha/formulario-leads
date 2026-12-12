@@ -679,7 +679,28 @@
   .camp-bt { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; background:var(--campo, transparent); border:1px solid var(--campo-bd, var(--line)); border-radius:10px; color:var(--tx); font:inherit; padding:10px 12px; min-height:44px; cursor:pointer; }
   .camp-bt span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .camp-pop { position:absolute; z-index:85; width:min(420px, 90vw); background:var(--card-solido); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; }
-  .camp-topo, .camp-pe { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; }
+  .camp-topo { display:flex; flex-direction:column; gap:10px; padding:12px; }
+  .camp-pe { display:flex; align-items:center; gap:8px; padding:10px 12px; }
+  .camp-modos { display:flex; gap:6px; flex-wrap:wrap; }
+  .camp-modo { position:relative; cursor:pointer; }
+  .camp-modo input { position:absolute; opacity:0; pointer-events:none; }
+  .camp-modo span { display:inline-flex; align-items:center; gap:7px; padding:7px 12px 7px 10px; border:1px solid var(--line); border-radius:999px; font-size:13px; color:var(--tx2); }
+  .camp-modo span::before { content:''; width:12px; height:12px; border-radius:50%; border:2px solid var(--tx3); box-sizing:border-box; }
+  .camp-modo input:checked + span { border-color:var(--verde-bd); background:var(--verde-bg); color:var(--verde-claro); font-weight:600; }
+  .camp-modo input:checked + span::before { border-color:var(--verde); background:var(--verde); box-shadow:inset 0 0 0 2px var(--card-solido); }
+  .camp-modo input:focus-visible + span { outline:2px solid var(--verde); outline-offset:2px; }
+  .camp-modo small { color:var(--tx3); font-weight:500; }
+  .camp-busca { position:relative; }
+  .camp-busca input { width:100%; box-sizing:border-box; min-height:40px; padding:9px 12px; font-size:13.5px; }
+  .camp-sug { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:2; background:var(--card-solido); border:1px solid var(--line); border-radius:10px; padding:4px; box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  .camp-sug button { display:flex; align-items:center; gap:8px; width:100%; text-align:left; border:0; background:none; color:var(--tx); font:inherit; font-size:13.5px; padding:8px 10px; border-radius:8px; cursor:pointer; }
+  .camp-sug button:hover, .camp-sug button:focus-visible { background:var(--solido-2); outline:none; }
+  .camp-sug small { color:var(--tx3); font-size:12px; } .camp-sug .sug-nome { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .camp-pop mark { background:transparent; color:var(--verde-claro); font-weight:700; }
+  .camp-st { font-style:normal; font-size:11px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); color:var(--tx3); margin-left:auto; flex-shrink:0; }
+  .camp-st.on { border-color:var(--verde-bd); color:var(--verde-claro); background:var(--verde-bg); }
+  .camp-st + small { margin-left:6px !important; }
+  .camp-vazio { padding:16px 8px; color:var(--tx3); font-size:13px; text-align:center; }
   .camp-topo { border-bottom:1px solid var(--line2); } .camp-pe { border-top:1px solid var(--line2); justify-content:flex-end; }
   .camp-lista { max-height:340px; overflow:auto; padding:6px 8px; }
   .camp-linha { display:flex; align-items:center; gap:4px; } .camp-linha.folha { padding-left:24px; }
@@ -1638,6 +1659,7 @@ async function carregar() {
   try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; }
   const { data: links } = await sb.from('links').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false });
   estado.links = links || [];
+  try { const { data: mn } = await sb.from('meta_nomes').select('id, tipo, nome, status').eq('site_id', estado.site); estado.metaNomes = new Map((mn || []).map((x) => [x.id, x])); } catch (_) { estado.metaNomes = new Map(); }
   const { data: tq } = await sb.from('toques').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false }).limit(5000);
   estado.toques = tq || [];
   const { data: vsT } = await sb.from('visitas').select('id, contato_id, data, valor, status').eq('site_id', estado.site).not('contato_id', 'is', null).limit(10000);
@@ -1810,67 +1832,105 @@ function chavesAnuncio(c) {
 }
 function folhaAnuncio(c) { const k = chavesAnuncio(c); return k ? `${k.camp}|${k.conj}|${k.ad}` : ''; }
 function arvoreCampanhas() {
-  const nomeOu = (nome, id, tipo) => nome || (id ? `${tipo} …${String(id).slice(-6)}` : `Sem ${tipo.toLowerCase()}`);
+  const mn = estado.metaNomes || new Map();
+  const nomeOu = (nome, id, tipo) => nome || mn.get(id)?.nome || (id ? `${tipo} …${String(id).slice(-6)}` : `Sem ${tipo.toLowerCase()}`);
   const camps = new Map();
+  const novaCamp = (k, nome) => ({ k, nome, status: mn.get(k)?.status || null, conjs: new Map() });
   (estado.contatos || []).forEach((c) => {
     const k = chavesAnuncio(c); if (!k) return;
-    if (!camps.has(k.camp)) camps.set(k.camp, { k: k.camp, nome: nomeOu(c.campanha, c.campanha_id, 'Campanha'), conjs: new Map() });
+    if (!camps.has(k.camp)) camps.set(k.camp, novaCamp(k.camp, nomeOu(c.campanha, c.campanha_id, 'Campanha')));
     const cp = camps.get(k.camp);
     if (!cp.conjs.has(k.conj)) cp.conjs.set(k.conj, { k: k.conj, nome: nomeOu(c.conjunto, c.conjunto_id, 'Conjunto'), ads: new Map() });
     const cj = cp.conjs.get(k.conj);
     if (!cj.ads.has(k.ad)) cj.ads.set(k.ad, { k: k.ad, nome: nomeOu(c.anuncio_nome || c.anuncio_titulo, c.anuncio_id, 'Anúncio'), folha: `${k.camp}|${k.conj}|${k.ad}`, n: 0 });
     cj.ads.get(k.ad).n++;
   });
+  // campanhas da conta de anúncios que ainda não trouxeram ninguém também aparecem (com 0)
+  mn.forEach((x) => { if (x.tipo === 'campanha' && !camps.has(x.id)) camps.set(x.id, novaCamp(x.id, x.nome)); });
   const ord = (m) => [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  return ord(camps).map((cp) => ({ ...cp, conjs: ord(cp.conjs).map((cj) => ({ ...cj, ads: ord(cj.ads) })) }));
+  return ord(camps).map((cp) => {
+    const conjs = ord(cp.conjs).map((cj) => ({ ...cj, ads: ord(cj.ads) }));
+    const folhas = conjs.length ? conjs.flatMap((cj) => cj.ads.map((a) => a.folha)) : [`${cp.k}||`];
+    const n = conjs.reduce((t, cj) => t + cj.ads.reduce((u, a) => u + a.n, 0), 0);
+    return { ...cp, conjs, folhas, n, ativa: cp.status ? cp.status === 'ACTIVE' : n > 0 };
+  }).sort((a, b) => (b.ativa - a.ativa) || (b.n - a.n) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 function textoFiltroCampanha() {
   const sel = estado.filtro.anuncios; if (!sel || !sel.size) return 'Todas as campanhas';
-  const arv = arvoreCampanhas(); const todas = arv.flatMap((cp) => cp.conjs.flatMap((cj) => cj.ads.map((a) => a.folha)));
-  const camps = arv.filter((cp) => cp.conjs.some((cj) => cj.ads.some((a) => sel.has(a.folha))));
-  if (camps.length === 1) { const tudo = camps[0].conjs.every((cj) => cj.ads.every((a) => sel.has(a.folha))); return tudo ? camps[0].nome : `${camps[0].nome} (parte)`; }
-  return `${sel.size} de ${todas.length} anúncios`;
+  const camps = arvoreCampanhas().filter((cp) => cp.folhas.some((f) => sel.has(f)));
+  if (camps.length === 1) return camps[0].folhas.every((f) => sel.has(f)) ? camps[0].nome : `${camps[0].nome} (parte)`;
+  return `${camps.length} campanhas`;
 }
 function abrirArvoreCampanhas(bt, redesenhar) {
   document.querySelector('.camp-pop')?.remove();
   const arv = arvoreCampanhas();
-  const todas = arv.flatMap((cp) => cp.conjs.flatMap((cj) => cj.ads.map((a) => a.folha)));
-  const sel = new Set(estado.filtro.anuncios && estado.filtro.anuncios.size ? estado.filtro.anuncios : todas);
-  const abertos = new Set(arv.length === 1 ? [arv[0].k] : []);
+  const todas = arv.flatMap((cp) => cp.folhas);
+  const sel = new Set(estado.filtro.anuncios && estado.filtro.anuncios.size ? estado.filtro.anuncios : []);
+  let modo = abrirArvoreCampanhas._modo || (arv.some((cp) => cp.ativa) ? 'ativas' : 'todas');
+  let busca = '';
+  const abertos = new Set();
+  const visiveis = () => arv.filter((cp) => (modo === 'todas' || (modo === 'ativas') === cp.ativa) && (!busca || semAc(cp.nome).includes(semAc(busca))));
+  const conta = (m) => arv.filter((cp) => m === 'todas' || (m === 'ativas') === cp.ativa).length;
   const pop = document.createElement('div'); pop.className = 'camp-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Escolher campanhas, conjuntos e anúncios');
+  pop.innerHTML = `<div class="camp-topo">
+      <div class="camp-modos" role="radiogroup" aria-label="Quais campanhas">${[['ativas', 'Ativas'], ['inativas', 'Inativas'], ['todas', 'Todas']].map(([k, t]) => `<label class="camp-modo"><input type="radio" name="camp-modo" value="${k}" ${modo === k ? 'checked' : ''}><span>${t} <small>${conta(k)}</small></span></label>`).join('')}</div>
+      <div class="camp-busca"><input type="search" placeholder="Buscar campanha pelo nome" aria-label="Buscar campanha pelo nome" autocomplete="off"><div class="camp-sug oculto" role="listbox"></div></div>
+    </div>
+    <div class="camp-lista"></div>
+    <div class="camp-pe"><button type="button" class="btn-sec mini" data-tudo></button><span style="flex:1"></span><button type="button" class="btn-sec mini" data-fechar>Cancelar</button><button type="button" class="btn mini" data-aplicar>Aplicar</button></div>`;
+  const lista = pop.querySelector('.camp-lista'); const inp = pop.querySelector('.camp-busca input'); const sug = pop.querySelector('.camp-sug');
   const estadoDe = (folhas) => { const n = folhas.filter((f) => sel.has(f)).length; return n === 0 ? 'nada' : n === folhas.length ? 'tudo' : 'parte'; };
-  const caixa = (st, attrs, rot, extra = '') => `<label class="camp-it"><input type="checkbox" ${attrs} ${st === 'tudo' ? 'checked' : ''} data-parte="${st === 'parte' ? 1 : 0}"><span>${esc(rot)}</span>${extra}</label>`;
-  const desenhar = () => {
-    pop.innerHTML = `<div class="camp-topo"><b>Campanhas</b><button type="button" class="btn-sec mini" data-tudo>${sel.size === todas.length ? 'Desmarcar tudo' : 'Marcar tudo'}</button></div>
-      <div class="camp-lista">${arv.length ? arv.map((cp) => {
-        const fc = cp.conjs.flatMap((cj) => cj.ads.map((a) => a.folha)); const ab = abertos.has(cp.k);
-        return `<div class="camp-no"><div class="camp-linha"><button type="button" class="camp-seta" data-abrir="${esc(cp.k)}" aria-expanded="${ab}" aria-label="Abrir conjuntos">${ab ? '▾' : '▸'}</button>${caixa(estadoDe(fc), `data-folhas="${esc(fc.join('\n'))}"`, cp.nome)}</div>
-          ${ab ? `<div class="camp-filhos">${cp.conjs.map((cj) => { const fs = cj.ads.map((a) => a.folha); const k2 = cp.k + '>' + cj.k; const ab2 = abertos.has(k2);
-            return `<div class="camp-no"><div class="camp-linha"><button type="button" class="camp-seta" data-abrir="${esc(k2)}" aria-expanded="${ab2}" aria-label="Abrir anúncios">${ab2 ? '▾' : '▸'}</button>${caixa(estadoDe(fs), `data-folhas="${esc(fs.join('\n'))}"`, cj.nome)}</div>
-              ${ab2 ? `<div class="camp-filhos">${cj.ads.map((a) => `<div class="camp-linha folha">${caixa(sel.has(a.folha) ? 'tudo' : 'nada', `data-folhas="${esc(a.folha)}"`, a.nome, `<small>${a.n}</small>`)}</div>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
-      }).join('') : '<div class="vazio" style="padding:14px">Nenhum contato com campanha ainda.</div>'}</div>
-      <div class="camp-pe"><button type="button" class="btn-sec mini" data-fechar>Cancelar</button><button type="button" class="btn mini" data-aplicar ${sel.size ? '' : 'disabled'}>Aplicar</button></div>`;
-    pop.querySelectorAll('input[data-parte="1"]').forEach((i) => { i.indeterminate = true; });
+  const marca = (nome) => { if (!busca) return esc(nome); const i = semAc(nome).indexOf(semAc(busca)); return i < 0 ? esc(nome) : esc(nome.slice(0, i)) + '<mark>' + esc(nome.slice(i, i + busca.length)) + '</mark>' + esc(nome.slice(i + busca.length)); };
+  const caixa = (st, folhas, rot, extra = '') => `<label class="camp-it"><input type="checkbox" data-folhas="${esc(folhas.join('\n'))}" ${st === 'tudo' ? 'checked' : ''} data-parte="${st === 'parte' ? 1 : 0}"><span>${rot}</span>${extra}</label>`;
+  const selo = (cp) => `<em class="camp-st ${cp.ativa ? 'on' : ''}">${cp.ativa ? 'Ativa' : 'Inativa'}</em><small>${cp.n}</small>`;
+  const desenharLista = () => {
+    const vs = visiveis(); const abrirSo = vs.length === 1;
+    lista.innerHTML = vs.length ? vs.map((cp) => {
+      const ab = abrirSo || abertos.has(cp.k); const temFilhos = cp.conjs.length > 0;
+      return `<div class="camp-no"><div class="camp-linha">${temFilhos ? `<button type="button" class="camp-seta" data-abrir="${esc(cp.k)}" aria-expanded="${ab}" aria-label="Abrir conjuntos">${ab ? '▾' : '▸'}</button>` : '<span class="camp-seta"></span>'}${caixa(estadoDe(cp.folhas), cp.folhas, marca(cp.nome), selo(cp))}</div>
+        ${ab && temFilhos ? `<div class="camp-filhos">${cp.conjs.map((cj) => { const fs = cj.ads.map((a) => a.folha); const k2 = cp.k + '>' + cj.k; const ab2 = abertos.has(k2);
+          return `<div class="camp-no"><div class="camp-linha"><button type="button" class="camp-seta" data-abrir="${esc(k2)}" aria-expanded="${ab2}" aria-label="Abrir anúncios">${ab2 ? '▾' : '▸'}</button>${caixa(estadoDe(fs), fs, esc(cj.nome))}</div>
+            ${ab2 ? `<div class="camp-filhos">${cj.ads.map((a) => `<div class="camp-linha folha">${caixa(sel.has(a.folha) ? 'tudo' : 'nada', [a.folha], esc(a.nome), `<small>${a.n}</small>`)}</div>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
+    }).join('') : `<div class="camp-vazio">${busca ? 'Nenhuma campanha com esse nome.' : modo === 'ativas' ? 'Nenhuma campanha ativa.' : modo === 'inativas' ? 'Nenhuma campanha inativa.' : 'Nenhuma campanha ainda.'}</div>`;
+    lista.querySelectorAll('input[data-parte="1"]').forEach((i) => { i.indeterminate = true; });
+    const fv = vs.flatMap((cp) => cp.folhas); const tudoVis = fv.length && fv.every((f) => sel.has(f));
+    pop.querySelector('[data-tudo]').textContent = tudoVis ? 'Desmarcar estas' : 'Marcar estas';
+    pop.querySelector('[data-tudo]').disabled = !fv.length;
   };
-  desenhar();
+  const desenharSug = () => {
+    const q = semAc(busca);
+    const ach = q ? arv.filter((cp) => semAc(cp.nome).includes(q)).sort((a, b) => semAc(a.nome).indexOf(q) - semAc(b.nome).indexOf(q)).slice(0, 5) : [];
+    sug.classList.toggle('oculto', !ach.length);
+    sug.innerHTML = ach.map((cp) => `<button type="button" role="option" data-sug="${esc(cp.k)}"><span class="sug-nome">${marca(cp.nome)}</span>${selo(cp)}</button>`).join('');
+  };
+  desenharLista();
+  pop.querySelectorAll('[name="camp-modo"]').forEach((r) => r.addEventListener('change', () => { modo = r.value; abrirArvoreCampanhas._modo = modo; desenharLista(); }));
+  inp.addEventListener('input', () => { busca = inp.value.trim(); desenharSug(); desenharLista(); });
+  inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { const p1 = sug.querySelector('[data-sug]'); if (p1) { ev.preventDefault(); p1.click(); } } });
   pop.addEventListener('click', (ev) => {
     ev.stopPropagation(); // o menu se redesenha: sem isso o clique "de fora" fecharia ele
-    const ab = ev.target.closest('[data-abrir]'); if (ab) { const k = ab.dataset.abrir; abertos.has(k) ? abertos.delete(k) : abertos.add(k); desenhar(); return; }
-    if (ev.target.closest('[data-tudo]')) { if (sel.size === todas.length) sel.clear(); else todas.forEach((f) => sel.add(f)); desenhar(); return; }
+    const sg = ev.target.closest('[data-sug]');
+    if (sg) { // escolher a campanha sugerida: marca só ela e abre os conjuntos
+      const cp = arv.find((x) => x.k === sg.dataset.sug); sel.clear(); cp.folhas.forEach((f) => sel.add(f)); abertos.add(cp.k);
+      if (modo !== 'todas' && (modo === 'ativas') !== cp.ativa) { modo = 'todas'; pop.querySelector('[name="camp-modo"][value="todas"]').checked = true; }
+      busca = cp.nome; inp.value = cp.nome; sug.classList.add('oculto'); desenharLista(); return;
+    }
+    const ab = ev.target.closest('[data-abrir]'); if (ab) { const k = ab.dataset.abrir; abertos.has(k) ? abertos.delete(k) : abertos.add(k); desenharLista(); return; }
+    if (ev.target.closest('[data-tudo]')) { const fv = visiveis().flatMap((cp) => cp.folhas); const tudo = fv.every((f) => sel.has(f)); fv.forEach((f) => (tudo ? sel.delete(f) : sel.add(f))); desenharLista(); return; }
     if (ev.target.closest('[data-fechar]')) { pop.remove(); return; }
-    if (ev.target.closest('[data-aplicar]')) { estado.filtro.anuncios = sel.size === todas.length ? null : new Set(sel); pop.remove(); redesenhar(); }
+    if (ev.target.closest('[data-aplicar]')) { estado.filtro.anuncios = !sel.size || sel.size === todas.length ? null : new Set(sel); pop.remove(); redesenhar(); }
   });
-  pop.addEventListener('change', (ev) => {
+  lista.addEventListener('change', (ev) => {
     const i = ev.target.closest('input[data-folhas]'); if (!i) return;
     const fs = i.dataset.folhas.split('\n'); const marcar = !fs.every((f) => sel.has(f));
-    fs.forEach((f) => (marcar ? sel.add(f) : sel.delete(f))); desenhar();
+    fs.forEach((f) => (marcar ? sel.add(f) : sel.delete(f))); desenharLista();
   });
   // fica no body (a tela pode se redesenhar sozinha com mensagem nova) e se posiciona embaixo do botão
   document.body.appendChild(pop);
   const r = bt.getBoundingClientRect();
   pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
   pop.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 8)) + 'px';
-  setTimeout(() => document.addEventListener('click', function fora(ev) { if (!pop.isConnected) { document.removeEventListener('click', fora); return; } if (!pop.contains(ev.target) && !ev.target.closest?.('#fl-campanha')) { pop.remove(); document.removeEventListener('click', fora); } }), 0);
+  setTimeout(() => { inp.focus(); document.addEventListener('click', function fora(ev) { if (!pop.isConnected) { document.removeEventListener('click', fora); return; } if (!pop.contains(ev.target) && !ev.target.closest?.('#fl-campanha')) { pop.remove(); document.removeEventListener('click', fora); } }); }, 0);
 }
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
