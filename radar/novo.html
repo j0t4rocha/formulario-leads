@@ -676,6 +676,19 @@
   .lk-utm-campos { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
   .lk-utm-acoes { display:flex; gap:8px; flex-wrap:wrap; }
   .lk-utm small { color:var(--tx3); font-size:12px; }
+  .camp-bt { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; background:var(--campo, transparent); border:1px solid var(--campo-bd, var(--line)); border-radius:10px; color:var(--tx); font:inherit; padding:10px 12px; min-height:44px; cursor:pointer; }
+  .camp-bt span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .camp-pop { position:absolute; z-index:85; width:min(420px, 90vw); background:var(--card-solido); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; }
+  .camp-topo, .camp-pe { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; }
+  .camp-topo { border-bottom:1px solid var(--line2); } .camp-pe { border-top:1px solid var(--line2); justify-content:flex-end; }
+  .camp-lista { max-height:340px; overflow:auto; padding:6px 8px; }
+  .camp-linha { display:flex; align-items:center; gap:4px; } .camp-linha.folha { padding-left:24px; }
+  .camp-filhos { padding-left:20px; border-left:1px solid var(--line2); margin-left:12px; }
+  .camp-seta { width:24px; height:28px; border:0; background:none; color:var(--tx3); cursor:pointer; font-size:12px; flex-shrink:0; }
+  .camp-it { display:flex; align-items:center; gap:8px; padding:6px 4px; cursor:pointer; flex:1; min-width:0; font-size:13.5px; }
+  .camp-it span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .camp-it small { margin-left:auto; color:var(--tx3); font-size:12px; }
+  .camp-it input { width:16px; height:16px; accent-color:var(--verde); flex-shrink:0; }
+  .card.filtros:has(.camp-pop) { position:relative; z-index:45; }
   #per-aplicar.pulsar { box-shadow:0 0 0 3px rgba(16,185,129,.35); }
   .seq-dias { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; }
   .seq-antigos { display:flex; gap:12px; align-items:center; justify-content:space-between; font-size:13px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; }
@@ -1783,10 +1796,81 @@ function noPeriodo(lista) {
   return lista.filter((c) => { const t = new Date(c.criado_em).getTime(); return (!de || t >= de.getTime()) && (!ate || t <= ate.getTime()); });
 }
 // filtros de origem / campanha / lugar (Resultados)
-estado.filtro = { origem: '', campanha: '', lugar: '' };
+estado.filtro = { origem: '', anuncios: null };
 function comFiltro(lista) {
   const f = estado.filtro;
-  return lista.filter((c) => (!f.origem || c.origem === f.origem) && (!f.campanha || (c.campanha || '') === f.campanha) && (!f.lugar || (c.lugar || '') === f.lugar));
+  const sel = f.anuncios && f.anuncios.size ? f.anuncios : null;
+  return lista.filter((c) => (!f.origem || c.origem === f.origem) && (!sel || sel.has(folhaAnuncio(c))));
+}
+// ---- filtro de campanha em árvore: Campanha > Conjunto > Anúncio ----
+function chavesAnuncio(c) {
+  const camp = c.campanha_id || c.campanha || '';
+  if (!camp) return null;
+  return { camp, conj: c.conjunto_id || c.conjunto || '', ad: c.anuncio_id || c.anuncio_nome || c.anuncio_titulo || '' };
+}
+function folhaAnuncio(c) { const k = chavesAnuncio(c); return k ? `${k.camp}|${k.conj}|${k.ad}` : ''; }
+function arvoreCampanhas() {
+  const nomeOu = (nome, id, tipo) => nome || (id ? `${tipo} …${String(id).slice(-6)}` : `Sem ${tipo.toLowerCase()}`);
+  const camps = new Map();
+  (estado.contatos || []).forEach((c) => {
+    const k = chavesAnuncio(c); if (!k) return;
+    if (!camps.has(k.camp)) camps.set(k.camp, { k: k.camp, nome: nomeOu(c.campanha, c.campanha_id, 'Campanha'), conjs: new Map() });
+    const cp = camps.get(k.camp);
+    if (!cp.conjs.has(k.conj)) cp.conjs.set(k.conj, { k: k.conj, nome: nomeOu(c.conjunto, c.conjunto_id, 'Conjunto'), ads: new Map() });
+    const cj = cp.conjs.get(k.conj);
+    if (!cj.ads.has(k.ad)) cj.ads.set(k.ad, { k: k.ad, nome: nomeOu(c.anuncio_nome || c.anuncio_titulo, c.anuncio_id, 'Anúncio'), folha: `${k.camp}|${k.conj}|${k.ad}`, n: 0 });
+    cj.ads.get(k.ad).n++;
+  });
+  const ord = (m) => [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  return ord(camps).map((cp) => ({ ...cp, conjs: ord(cp.conjs).map((cj) => ({ ...cj, ads: ord(cj.ads) })) }));
+}
+function textoFiltroCampanha() {
+  const sel = estado.filtro.anuncios; if (!sel || !sel.size) return 'Todas as campanhas';
+  const arv = arvoreCampanhas(); const todas = arv.flatMap((cp) => cp.conjs.flatMap((cj) => cj.ads.map((a) => a.folha)));
+  const camps = arv.filter((cp) => cp.conjs.some((cj) => cj.ads.some((a) => sel.has(a.folha))));
+  if (camps.length === 1) { const tudo = camps[0].conjs.every((cj) => cj.ads.every((a) => sel.has(a.folha))); return tudo ? camps[0].nome : `${camps[0].nome} (parte)`; }
+  return `${sel.size} de ${todas.length} anúncios`;
+}
+function abrirArvoreCampanhas(bt, redesenhar) {
+  document.querySelector('.camp-pop')?.remove();
+  const arv = arvoreCampanhas();
+  const todas = arv.flatMap((cp) => cp.conjs.flatMap((cj) => cj.ads.map((a) => a.folha)));
+  const sel = new Set(estado.filtro.anuncios && estado.filtro.anuncios.size ? estado.filtro.anuncios : todas);
+  const abertos = new Set(arv.length === 1 ? [arv[0].k] : []);
+  const pop = document.createElement('div'); pop.className = 'camp-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Escolher campanhas, conjuntos e anúncios');
+  const estadoDe = (folhas) => { const n = folhas.filter((f) => sel.has(f)).length; return n === 0 ? 'nada' : n === folhas.length ? 'tudo' : 'parte'; };
+  const caixa = (st, attrs, rot, extra = '') => `<label class="camp-it"><input type="checkbox" ${attrs} ${st === 'tudo' ? 'checked' : ''} data-parte="${st === 'parte' ? 1 : 0}"><span>${esc(rot)}</span>${extra}</label>`;
+  const desenhar = () => {
+    pop.innerHTML = `<div class="camp-topo"><b>Campanhas</b><button type="button" class="btn-sec mini" data-tudo>${sel.size === todas.length ? 'Desmarcar tudo' : 'Marcar tudo'}</button></div>
+      <div class="camp-lista">${arv.length ? arv.map((cp) => {
+        const fc = cp.conjs.flatMap((cj) => cj.ads.map((a) => a.folha)); const ab = abertos.has(cp.k);
+        return `<div class="camp-no"><div class="camp-linha"><button type="button" class="camp-seta" data-abrir="${esc(cp.k)}" aria-expanded="${ab}" aria-label="Abrir conjuntos">${ab ? '▾' : '▸'}</button>${caixa(estadoDe(fc), `data-folhas="${esc(fc.join('\n'))}"`, cp.nome)}</div>
+          ${ab ? `<div class="camp-filhos">${cp.conjs.map((cj) => { const fs = cj.ads.map((a) => a.folha); const k2 = cp.k + '>' + cj.k; const ab2 = abertos.has(k2);
+            return `<div class="camp-no"><div class="camp-linha"><button type="button" class="camp-seta" data-abrir="${esc(k2)}" aria-expanded="${ab2}" aria-label="Abrir anúncios">${ab2 ? '▾' : '▸'}</button>${caixa(estadoDe(fs), `data-folhas="${esc(fs.join('\n'))}"`, cj.nome)}</div>
+              ${ab2 ? `<div class="camp-filhos">${cj.ads.map((a) => `<div class="camp-linha folha">${caixa(sel.has(a.folha) ? 'tudo' : 'nada', `data-folhas="${esc(a.folha)}"`, a.nome, `<small>${a.n}</small>`)}</div>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
+      }).join('') : '<div class="vazio" style="padding:14px">Nenhum contato com campanha ainda.</div>'}</div>
+      <div class="camp-pe"><button type="button" class="btn-sec mini" data-fechar>Cancelar</button><button type="button" class="btn mini" data-aplicar ${sel.size ? '' : 'disabled'}>Aplicar</button></div>`;
+    pop.querySelectorAll('input[data-parte="1"]').forEach((i) => { i.indeterminate = true; });
+  };
+  desenhar();
+  pop.addEventListener('click', (ev) => {
+    ev.stopPropagation(); // o menu se redesenha: sem isso o clique "de fora" fecharia ele
+    const ab = ev.target.closest('[data-abrir]'); if (ab) { const k = ab.dataset.abrir; abertos.has(k) ? abertos.delete(k) : abertos.add(k); desenhar(); return; }
+    if (ev.target.closest('[data-tudo]')) { if (sel.size === todas.length) sel.clear(); else todas.forEach((f) => sel.add(f)); desenhar(); return; }
+    if (ev.target.closest('[data-fechar]')) { pop.remove(); return; }
+    if (ev.target.closest('[data-aplicar]')) { estado.filtro.anuncios = sel.size === todas.length ? null : new Set(sel); pop.remove(); redesenhar(); }
+  });
+  pop.addEventListener('change', (ev) => {
+    const i = ev.target.closest('input[data-folhas]'); if (!i) return;
+    const fs = i.dataset.folhas.split('\n'); const marcar = !fs.every((f) => sel.has(f));
+    fs.forEach((f) => (marcar ? sel.add(f) : sel.delete(f))); desenhar();
+  });
+  // fica no body (a tela pode se redesenhar sozinha com mensagem nova) e se posiciona embaixo do botão
+  document.body.appendChild(pop);
+  const r = bt.getBoundingClientRect();
+  pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+  pop.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 8)) + 'px';
+  setTimeout(() => document.addEventListener('click', function fora(ev) { if (!pop.isConnected) { document.removeEventListener('click', fora); return; } if (!pop.contains(ev.target) && !ev.target.closest?.('#fl-campanha')) { pop.remove(); document.removeEventListener('click', fora); } }), 0);
 }
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
@@ -2158,19 +2242,19 @@ function telaDashboard() {
 
 // filtros de origem/campanha/lugar (Resultados e Clientes usam os mesmos)
 function filtrosResultados(total, totalPeriodo) {
-  const f = estado.filtro; const temFiltro = f.origem || f.campanha || f.lugar;
+  const f = estado.filtro; const temFiltro = f.origem || (f.anuncios && f.anuncios.size);
   const opc = (vals, atual, todos) => `<option value="">${todos}</option>` + vals.map((v) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(v)}</option>`).join('');
   return `<div class="card filtros" style="margin-bottom:12px">
       <div><label for="fl-origem">De onde veio</label><select id="fl-origem">${`<option value="">Todas as origens</option>` + Object.entries(ORIGEM).filter(([k]) => origemDisponivel(k) || k === f.origem).map(([k, o]) => `<option value="${k}" ${k === f.origem ? 'selected' : ''}>${o.nome}</option>`).join('')}</select></div>
-      <div><label for="fl-campanha">Campanha</label><select id="fl-campanha">${opc(valoresDe('campanha'), f.campanha, 'Todas as campanhas')}</select></div>
-      <div><label for="fl-lugar">Lugar</label><select id="fl-lugar">${opc(valoresDe('lugar'), f.lugar, 'Todos os lugares')}</select></div>
+      <div style="position:relative"><label for="fl-campanha">Campanha</label><button type="button" id="fl-campanha" class="sel-bt camp-bt" aria-haspopup="dialog"><span>${esc(textoFiltroCampanha())}</span></button></div>
       ${temFiltro ? '<div style="flex:0 0 auto"><button class="btn-sec" id="fl-limpar">Limpar filtros</button></div>' : ''}
     </div>
     <div style="font-size:13px; color:var(--tx3); margin:0 0 12px">Período: ${esc(textoPeriodo())}${temFiltro ? ` · mostrando ${total} de ${totalPeriodo} conversas` : ''}</div>`;
 }
 function ligarFiltros(redesenhar) {
-  ['origem', 'campanha', 'lugar'].forEach((k) => $('fl-' + k).addEventListener('change', (ev2) => { estado.filtro[k] = ev2.target.value; redesenhar(); }));
-  if ($('fl-limpar')) $('fl-limpar').addEventListener('click', () => { estado.filtro = { origem: '', campanha: '', lugar: '' }; redesenhar(); });
+  $('fl-origem').addEventListener('change', (ev2) => { estado.filtro.origem = ev2.target.value; redesenhar(); });
+  $('fl-campanha').addEventListener('click', (ev2) => { ev2.stopPropagation(); if (document.querySelector('.camp-pop')) { document.querySelector('.camp-pop').remove(); return; } abrirArvoreCampanhas($('fl-campanha'), () => { document.querySelector('.camp-pop')?.remove(); redesenhar(); }); });
+  if ($('fl-limpar')) $('fl-limpar').addEventListener('click', () => { estado.filtro = { origem: '', anuncios: null }; redesenhar(); });
 }
 
 // ================= CLIENTES =================
@@ -2507,7 +2591,7 @@ async function abrirConversa(id, semMarcar) {
       <button class="btn-sec" id="resp-modelo" type="button" title="Mandar um modelo aprovado (pra quem está há mais de 24h sem falar)">Modelo</button>
       <button class="btn" id="resp-enviar" type="submit">Enviar</button>
     </form>
-    <div style="padding:0 14px 10px; font-size:11px; color:var(--tx3)">Cada mensagem enviada pelo Radar usa 1 crédito. Responder pelo celular não gasta crédito.</div>`;
+    <div style="padding:0 14px 10px; font-size:11px; color:var(--tx3)">Responder em até 24h não gasta crédito, aqui ou no celular. Só modelos (lembrete, follow-up, reativação) gastam.</div>`;
   $('resp-modelo').addEventListener('click', () => abrirEnvio(id, null));
   $('bt-recolher-conv').addEventListener('click', fecharConversa);
   $('bt-olho').addEventListener('click', alternarDetalhes);
