@@ -1104,7 +1104,7 @@
   .eq-stat { display: flex; flex-direction: column; gap: 2px; } .eq-stat b { font-size: 20px; font-variant-numeric: tabular-nums; }
   .eq-acoes { display: flex; gap: 6px; justify-content: flex-end; } .eq-acoes .btn-sec { display: inline-flex; align-items: center; gap: 6px; }
   .btn-sec.perigo { color: var(--alerta); } .btn-sec.perigo:hover { border-color: var(--alerta); }
-  .btn.perigo { background: var(--alerta); border-color: var(--alerta); color: #fff; } .pl-ic.alerta { background: rgba(239,68,68,.12); color: var(--alerta); }
+  .btn.perigo { background: #DC2626; border-color: #DC2626; color: #fff; box-shadow: 0 0 0 1px rgba(220,38,38,.45), 0 8px 24px rgba(220,38,38,.18); } .btn.perigo:hover { background: #B91C1C; } .pl-ic.alerta { background: rgba(239,68,68,.12); color: var(--alerta); }
   .eq-papeis { margin-top: 16px; } .eq-papeis h3 { margin: 0 0 12px; font-size: 14px; }
   .eq-papeis-g { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; } .eq-papeis-g p { margin: 8px 0 0; font-size: 13px; color: var(--tx2); }
   .eq-papel-esc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1287,6 +1287,9 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// cor da barra do funil: a que a pessoa escolheu na etapa (Verde-escuro / Verde / Verde-claro)
+const TOM_ETAPA = { frio: '#10B981', morno: '#34D399', quente: '#A7F3D0' };
+function corEtapaFunil(e, i) { return TOM_ETAPA[e?.temperatura] || ['#10B981', '#34D399', '#6EE7B7', '#A7F3D0', '#D1FAE5'][Math.min(i, 4)]; }
 const COR = {
   frio:   { c: 'var(--frio)',   bg: 'var(--frio-bg)',   bd: 'var(--frio-bd)' },
   morno:  { c: 'var(--morno)',  bg: 'var(--morno-bg)',  bd: 'var(--morno-bd)' },
@@ -1771,7 +1774,7 @@ function ultimasConversas(lista) {
       <td style="color:var(--tx2); font-size:13px; white-space:nowrap">${haQuanto(c.ultima_msg_em || c.atualizado_em)}</td>
       <td style="text-align:right">${c.ultima_direcao === 'entrada' ? '<span class="badge-nova">NOVA</span>' : ''}</td></tr>`;
   }).join('');
-  return `<div class="card" style="flex:1.3 1 460px; min-width:0"><h2>Últimas conversas</h2>${ult.length ? `<div style="overflow-x:auto"><table class="tab-ult"><thead><tr><th>Contato</th><th>Etapa</th><th>Última mensagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>` : '<div class="vazio">Nenhuma conversa neste período.</div>'}</div>`;
+  return `<div class="card" style="flex:1.3 1 460px; min-width:0"><h2>Conversas novas</h2>${ult.length ? `<div style="overflow-x:auto"><table class="tab-ult"><thead><tr><th>Contato</th><th>Etapa</th><th>Última mensagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>` : '<div class="vazio">Ninguém novo neste período.</div>'}</div>`;
 }
 function noPeriodo(lista) {
   const [de, ate] = intervaloPeriodo();
@@ -2107,7 +2110,7 @@ function telaDashboard() {
     const larg = etapas.length > 1 ? 100 - (i * 44) / (etapas.length - 1) : 100;
     const passo = i > 0 ? `<div style="text-align:center; font-size:13px; color:var(--tx3); padding:6px 0">↓ ${chegaram[i]} de ${chegaram[i - 1]} avançaram · ${pct(chegaram[i], chegaram[i - 1])}%</div>` : '';
     const aberto = telaDashboard._etapa === e.id;
-    return `${passo}<div style="display:flex; justify-content:center"><button class="etapa-funil ${aberto ? 'aberta' : ''}" data-etapa-res="${e.id}" aria-expanded="${aberto}" title="Ver quem está aqui" style="width:${larg}%; background:${tons[Math.min(i, tons.length - 1)]}">
+    return `${passo}<div style="display:flex; justify-content:center"><button class="etapa-funil ${aberto ? 'aberta' : ''}" data-etapa-res="${e.id}" aria-expanded="${aberto}" title="Ver quem está aqui" style="width:${larg}%; background:${corEtapaFunil(e, i)}">
       <span style="font-size:15px; font-weight:600">${esc(e.nome)}</span><span style="display:flex; align-items:center; gap:8px"><span style="font-size:24px; font-weight:800">${chegaram[i]}</span><span class="seta">${aberto ? '▴' : '▾'}</span></span></button></div>`;
   }).join('');
 
@@ -4491,7 +4494,7 @@ function avisosFunil() {
     const qtd = l.map((e) => (estado.contatos || []).filter((c) => { const et = estado.etapas.find((x) => x.id === c.etapa_id); const pos = l.findIndex((y) => y.id && y.id === et?.id); return pos >= l.indexOf(e); }).length);
     pv.innerHTML = `<h3 style="margin:0 0 4px; font-size:15px">Prévia no Resultados</h3><div style="font-size:12px; color:var(--tx3); margin-bottom:10px">atualiza enquanto você edita</div>` + l.map((e, i) => {
       const larg = n > 1 ? 100 - (i * 44) / (n - 1) : 100;
-      return `${i ? `<div style="text-align:center; font-size:12px; color:var(--tx3); padding:5px 0">↓ ${qtd[i]} de ${qtd[i - 1]}</div>` : ''}<div style="display:flex; justify-content:center"><div class="etapa-funil" style="width:${larg}%; background:${tons[Math.min(i, tons.length - 1)]}; cursor:default"><span style="font-size:14px; font-weight:600">${esc(e.nome || '…')}</span><span style="font-size:20px; font-weight:600">${qtd[i]}</span></div></div>`;
+      return `${i ? `<div style="text-align:center; font-size:12px; color:var(--tx3); padding:5px 0">↓ ${qtd[i]} de ${qtd[i - 1]}</div>` : ''}<div style="display:flex; justify-content:center"><div class="etapa-funil" style="width:${larg}%; background:${corEtapaFunil(e, i)}; cursor:default"><span style="font-size:14px; font-weight:600">${esc(e.nome || '…')}</span><span style="font-size:20px; font-weight:600">${qtd[i]}</span></div></div>`;
     }).join('');
   }
 }
@@ -6150,7 +6153,9 @@ async function telaEquipe() {
     return nomes.length === TELAS_EQUIPE.length ? 'Tudo, menos o plano' : nomes.join(', ');
   };
   const quaisNumeros = (m) => nums.length <= 1 ? '' : `<span class="eq-num">${icone('numero', 12)} ${!m.numeros?.length ? 'Todos os números' : m.numeros.map((id) => esc(nomeNumero(site, id))).join(', ')}</span>`;
-  const podeMexer = (m) => m.user_id !== eu && m.papel !== 'cliente' && !(papelDe(estado.perfil) === 'gerente' && m.papel === 'gerente');
+  // admin (Jota) tira qualquer um, inclusive o dono; o dono e o gerente seguem as regras de sempre
+  const souAdmin = estado.perfil?.papel === 'admin';
+  const podeMexer = (m) => m.user_id !== eu && (souAdmin || m.papel !== 'cliente') && !(papelDe(estado.perfil) === 'gerente' && m.papel === 'gerente');
   el.innerHTML = `
     <div class="eq-topo card">
       <div class="eq-topo-txt"><h2>Quem atende no Radar</h2>
@@ -6167,7 +6172,7 @@ async function telaEquipe() {
         <span class="eq-ve"><small>Vê no Radar</small><span>${esc(vendo(m))}</span></span>
         <span class="eq-stat"><b>${Number(m.conversas_7d) || 0}</b><small>conversas respondidas<br>nos últimos 7 dias</small></span>
         <span class="eq-stat"><b>${m.tempo_medio_min == null ? '—' : duracao(m.tempo_medio_min * 60000)}</b><small>tempo médio pra<br>responder</small></span>
-        <span class="eq-acoes">${podeMexer(m) ? `<button class="btn-sec" type="button" data-eq-editar="${esc(m.user_id)}">${icone('lapis', 14)} Editar</button><button class="btn-sec perigo" type="button" data-eq-tirar="${esc(m.user_id)}" aria-label="Tirar ${esc(m.nome || '')} da equipe">${icone('lixo', 14)}</button>` : ''}</span>
+        <span class="eq-acoes">${podeMexer(m) ? `${m.papel !== 'cliente' ? `<button class="btn-sec" type="button" data-eq-editar="${esc(m.user_id)}">${icone('lapis', 14)} Editar</button>` : ''}<button class="btn-sec perigo" type="button" data-eq-tirar="${esc(m.user_id)}" aria-label="Tirar ${esc(m.nome || '')} da equipe">${icone('lixo', 14)}</button>` : ''}</span>
       </div>`).join('')}
       ${convites.map((c) => `<div class="eq-pessoa card pendente">
         <span class="eq-av vazio">${icone('convite', 20)}</span>
