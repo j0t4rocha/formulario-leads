@@ -703,8 +703,20 @@
   .camp-vazio { padding:16px 8px; color:var(--tx3); font-size:13px; text-align:center; }
   .camp-topo { border-bottom:1px solid var(--line2); } .camp-pe { border-top:1px solid var(--line2); justify-content:flex-end; }
   .camp-lista { max-height:340px; overflow:auto; padding:6px 8px; }
-  .camp-linha { display:flex; align-items:center; gap:4px; } .camp-linha.folha { padding-left:24px; }
-  .camp-filhos { padding-left:20px; border-left:1px solid var(--line2); margin-left:12px; }
+  .camp-linha { display:flex; align-items:center; gap:8px; padding:3px 4px; border-radius:8px; min-height:36px; }
+  .camp-linha:hover { background:var(--solido-2); }
+  .camp-linha.folha, .camp-linha.camp-todos { cursor:pointer; font-size:13.5px; }
+  .camp-todos span { color:var(--verde-claro); font-weight:600; font-size:13px; }
+  .camp-chk { width:17px; height:17px; accent-color:var(--verde); flex-shrink:0; cursor:pointer; margin:0; }
+  .camp-nome { flex:1; min-width:0; display:flex; align-items:center; gap:8px; border:0; background:none; color:var(--tx); font:inherit; font-size:13.5px; font-weight:600; text-align:left; padding:6px 2px; cursor:pointer; }
+  .camp-nome.sem { cursor:default; }
+  .camp-txt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:1; }
+  .camp-linha.folha .camp-txt { font-weight:500; }
+  .camp-linha small { color:var(--tx3); font-size:12px; min-width:14px; text-align:right; }
+  .camp-seta-ic { flex-shrink:0; color:var(--tx3); transition:transform .15s; } .camp-seta-ic.ab { transform:rotate(90deg); color:var(--verde-claro); }
+  .camp-seta-ic.vazio { width:16px; display:inline-block; }
+  .camp-nome:hover .camp-seta-ic { color:var(--verde-claro); }
+  .camp-filhos { padding-left:14px; border-left:1px solid var(--line2); margin-left:12px; }
   .camp-seta { width:24px; height:28px; border:0; background:none; color:var(--tx3); cursor:pointer; font-size:12px; flex-shrink:0; }
   .camp-it { display:flex; align-items:center; gap:8px; padding:6px 4px; cursor:pointer; flex:1; min-width:0; font-size:13.5px; }
   .camp-it span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .camp-it small { margin-left:auto; color:var(--tx3); font-size:12px; }
@@ -1888,18 +1900,29 @@ function abrirArvoreCampanhas(bt, redesenhar) {
   const marca = (nome) => { if (!busca) return esc(nome); const i = semAc(nome).indexOf(semAc(busca)); return i < 0 ? esc(nome) : esc(nome.slice(0, i)) + '<mark>' + esc(nome.slice(i, i + busca.length)) + '</mark>' + esc(nome.slice(i + busca.length)); };
   const caixa = (st, folhas, rot, extra = '') => `<label class="camp-it" title="${esc(String(rot).replace(/<[^>]+>/g, ''))}"><input type="checkbox" data-folhas="${esc(folhas.join('\n'))}" ${st === 'tudo' ? 'checked' : ''} data-parte="${st === 'parte' ? 1 : 0}"><span>${rot}</span>${extra}</label>`;
   const selo = (cp) => `<em class="camp-st ${cp.ativa ? 'on' : ''}">${cp.ativa ? 'Ativa' : 'Inativa'}</em><small>${cp.n}</small>`;
+  // linha: a caixinha só marca; clicar no nome (ou na seta) abre o nível de baixo
+  const chk = (st, folhas, rot) => `<input type="checkbox" class="camp-chk" aria-label="Marcar ${esc(rot)}" data-folhas="${esc(folhas.join('\n'))}" ${st === 'tudo' ? 'checked' : ''} data-parte="${st === 'parte' ? 1 : 0}">`;
+  const seta = (ab) => `<svg class="camp-seta-ic ${ab ? 'ab' : ''}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+  const st2 = (x, fem) => x.status ? `<em class="camp-st ${x.status === 'ACTIVE' ? 'on' : ''}">${x.status === 'ACTIVE' ? (fem ? 'Ativa' : 'Ativo') : (fem ? 'Inativa' : 'Inativo')}</em>` : '';
+  const linhaPai = (k, ab, st, folhas, nomeHtml, nomeTxt, extra, filhosTxt) => `<div class="camp-linha">${chk(st, folhas, nomeTxt)}<button type="button" class="camp-nome" data-abrir="${esc(k)}" aria-expanded="${ab}" title="${esc(nomeTxt)}" aria-label="${ab ? 'Fechar' : 'Ver'} ${filhosTxt} de ${esc(nomeTxt)}">${seta(ab)}<span class="camp-txt">${nomeHtml}</span>${extra}</button></div>`;
+  const todos = (st, folhas, txt) => `<label class="camp-linha camp-todos">${chk(st, folhas, txt)}<span>${txt}</span></label>`;
   const desenharLista = () => {
-    const vs = visiveis(); const abrirSo = vs.length === 1;
+    const vs = visiveis();
     lista.innerHTML = vs.length ? vs.map((cp) => {
-      const ab = abrirSo || abertos.has(cp.k); const temFilhos = cp.conjs.length > 0;
-      return `<div class="camp-no"><div class="camp-linha">${temFilhos ? `<button type="button" class="camp-seta" data-abrir="${esc(cp.k)}" aria-expanded="${ab}" aria-label="Abrir conjuntos">${ab ? '▾' : '▸'}</button>` : '<span class="camp-seta"></span>'}${caixa(estadoDe(cp.folhas), cp.folhas, marca(cp.nome), selo(cp))}</div>
-        ${ab && temFilhos ? `<div class="camp-filhos">${cp.conjs.map((cj) => { const fs = cj.ads.map((a) => a.folha); const k2 = cp.k + '>' + cj.k; const ab2 = abertos.has(k2);
-          return `<div class="camp-no"><div class="camp-linha"><button type="button" class="camp-seta" data-abrir="${esc(k2)}" aria-expanded="${ab2}" aria-label="Abrir anúncios">${ab2 ? '▾' : '▸'}</button>${caixa(estadoDe(fs), fs, esc(cj.nome), cj.status ? `<em class="camp-st ${cj.status === 'ACTIVE' ? 'on' : ''}">${cj.status === 'ACTIVE' ? 'Ativo' : 'Inativo'}</em>` : '')}</div>
-            ${ab2 ? `<div class="camp-filhos">${cj.ads.map((a) => `<div class="camp-linha folha">${caixa(sel.has(a.folha) ? 'tudo' : 'nada', [a.folha], esc(a.nome), `${a.status ? `<em class="camp-st ${a.status === 'ACTIVE' ? 'on' : ''}">${a.status === 'ACTIVE' ? 'Ativo' : 'Inativo'}</em>` : ''}<small${a.status ? '' : ' style="margin-left:auto"'}>${a.n}</small>`)}</div>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
+      const ab = abertos.has(cp.k); const n = cp.n;
+      const extra = `${st2(cp, true)}<small>${n}</small>`;
+      if (!cp.conjs.length) return `<div class="camp-no"><div class="camp-linha">${chk(estadoDe(cp.folhas), cp.folhas, cp.nome)}<span class="camp-nome sem" title="${esc(cp.nome)}"><span class="camp-seta-ic vazio"></span><span class="camp-txt">${marca(cp.nome)}</span>${extra}</span></div></div>`;
+      return `<div class="camp-no">${linhaPai(cp.k, ab, estadoDe(cp.folhas), cp.folhas, marca(cp.nome), cp.nome, extra, 'conjuntos')}
+        ${ab ? `<div class="camp-filhos">${cp.conjs.length ? todos(estadoDe(cp.folhas), cp.folhas, `Todos os conjuntos (${cp.conjs.length})`) : ''}${cp.conjs.map((cj) => {
+          const fs = cj.ads.map((a) => a.folha); const k2 = cp.k + '>' + cj.k; const ab2 = abertos.has(k2);
+          const n2 = cj.ads.reduce((t, a) => t + a.n, 0);
+          return `<div class="camp-no">${linhaPai(k2, ab2, estadoDe(fs), fs, esc(cj.nome), cj.nome, `${st2(cj)}<small>${n2}</small>`, 'anúncios')}
+            ${ab2 ? `<div class="camp-filhos">${cj.ads.length ? todos(estadoDe(fs), fs, `Todos os anúncios (${cj.ads.length})`) : ''}${cj.ads.map((a) => `<label class="camp-linha folha" title="${esc(a.nome)}">${chk(sel.has(a.folha) ? 'tudo' : 'nada', [a.folha], a.nome)}<span class="camp-txt">${esc(a.nome)}</span>${st2(a)}<small>${a.n}</small></label>`).join('')}</div>` : ''}</div>`;
+        }).join('')}</div>` : ''}</div>`;
     }).join('') : `<div class="camp-vazio">${busca ? 'Nenhuma campanha com esse nome.' : modo === 'ativas' ? 'Nenhuma campanha ativa.' : modo === 'inativas' ? 'Nenhuma campanha inativa.' : 'Nenhuma campanha ainda.'}</div>`;
     lista.querySelectorAll('input[data-parte="1"]').forEach((i) => { i.indeterminate = true; });
     const fv = vs.flatMap((cp) => cp.folhas); const tudoVis = fv.length && fv.every((f) => sel.has(f));
-    pop.querySelector('[data-tudo]').textContent = tudoVis ? 'Desmarcar estas' : 'Marcar estas';
+    pop.querySelector('[data-tudo]').textContent = tudoVis ? 'Desmarcar todas' : 'Selecionar todas';
     pop.querySelector('[data-tudo]').disabled = !fv.length;
   };
   const desenharSug = () => {
