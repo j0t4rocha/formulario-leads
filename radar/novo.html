@@ -669,10 +669,10 @@
   .seq-modelo { display:flex; gap:8px; align-items:flex-start; font-size:13px; cursor:pointer; }
   .seq-modelo small { display:block; color:var(--tx3); margin-top:2px; }
   .seq-resumo { font-size:12px; color:var(--tx3); }
+  #per-aplicar.pulsar { box-shadow:0 0 0 3px rgba(16,185,129,.35); }
   .seq-dias { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; }
-  .seq-antigos { display:flex; gap:10px; align-items:flex-start; font-size:13px; cursor:pointer; }
-  .seq-antigos input { margin-top:3px; width:16px; height:16px; accent-color:var(--verde); flex-shrink:0; }
-  .seq-antigos b { display:block; } .seq-antigos small { display:block; color:var(--tx3); font-size:12px; margin-top:2px; }
+  .seq-antigos { display:flex; gap:12px; align-items:center; justify-content:space-between; font-size:13px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; }
+  .seq-antigos > span > b { display:block; } .seq-antigos > span > small { display:block; color:var(--tx3); font-size:12px; margin-top:2px; }
   .pausado-box { display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:12px; border:1px dashed var(--line2); font-size:13px; color:var(--tx2); }
   .wa-hist { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--solido); }
   .wa-hist-ic { width:28px; height:28px; flex:0 0 28px; border-radius:8px; display:grid; place-items:center; background:rgba(16,185,129,.12); color:var(--verde-claro); }
@@ -1242,6 +1242,7 @@
           <label for="per-de" class="oculto">De</label><input type="date" id="per-de">
           <span style="color:var(--tx3)">até</span>
           <label for="per-ate" class="oculto">Até</label><input type="date" id="per-ate">
+          <button class="btn mini" type="button" id="per-aplicar">Aplicar</button>
         </span>
         <button class="btn-sec bt-ic" id="bt-atualizar" type="button" title="Atualizar" aria-label="Atualizar"></button>
       </div>
@@ -1658,13 +1659,15 @@ async function atualizarCreditos() {
 
 function etapaDe(c) { return estado.etapas.find((e) => e.id === c.etapa_id) || null; }
 function hojeISODe(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+// datas do período personalizado que valem (só mudam no botão Aplicar)
+const perAplicado = { de: '', ate: '' };
 function intervaloPeriodo() {
   const v = $('sel-periodo').value; const agora = new Date();
   const ini = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   if (v === 'hoje') return [ini(agora), null];
   if (v === 'mes') return [new Date(agora.getFullYear(), agora.getMonth(), 1), null];
   if (v === 'custom') {
-    const de = $('per-de').value, ate = $('per-ate').value;
+    const de = perAplicado.de, ate = perAplicado.ate;
     return [de ? new Date(de + 'T00:00:00') : null, ate ? new Date(ate + 'T23:59:59.999') : null];
   }
   return [new Date(Date.now() - Number(v) * 864e5), null];
@@ -1673,7 +1676,7 @@ function textoPeriodo() {
   const v = $('sel-periodo').value;
   if (v !== 'custom') return $('sel-periodo').selectedOptions[0]?.textContent.toLowerCase() || '';
   const f = (d) => d ? d.split('-').reverse().join('/') : '…';
-  return `de ${f($('per-de').value)} até ${f($('per-ate').value)}`;
+  return `de ${f(perAplicado.de)} até ${f(perAplicado.ate)}`;
 }
 function periodoAnterior() {
   const [de, ate] = intervaloPeriodo();
@@ -3565,7 +3568,8 @@ function desenharSequencias() {
       <div class="seq-topo"><span class="seq-ic">${icone(F.ic, 16)}</span><div class="seq-tit"><h3>${F.t}</h3><small>${F.d}</small></div>
         <label class="chavinha" title="Liga ou desliga"><input type="checkbox" data-seq-liga="${f}" ${fl.ligado ? 'checked' : ''}><span></span><b>${fl.ligado ? 'Ligado' : 'Desligado'}</b></label></div>
       ${f === 'reativacao' ? `<div class="seq-dias"><label for="seq-dias">Começa com</label><span class="auto-num"><input type="number" id="seq-dias" min="7" max="365" value="${esc(fl.dias)}"><span>dias sem vir</span></span></div>
-        <label class="seq-antigos"><input type="checkbox" id="seq-antigos" ${fl.incluir_antigos ? 'checked' : ''}><span><b>Incluir conversas antigas</b><small>Quem não fala com você há mais dias que isso, mesmo sem ida registrada. Não manda pra quem agendou ou recebeu aviso de horário nesse período.</small></span></label>` : ''}
+        <div class="seq-antigos"><span><b>Incluir conversas antigas</b><small>Também quem não tem ida registrada e está esse tempo sem agendar pelo WhatsApp.</small></span>
+          <label class="chavinha" title="Liga ou desliga"><input type="checkbox" id="seq-antigos" ${fl.incluir_antigos ? 'checked' : ''}><span></span><b>${fl.incluir_antigos ? 'Ligado' : 'Desligado'}</b></label></div>` : ''}
       <div class="seq-linha">${linha || '<span class="seq-resumo">Sem passos</span>'}</div>
       <div class="seq-rodape"><span class="seq-resumo">${resumoFluxo(f, fl)}</span><button class="btn-sec mini" type="button" data-seq-abrir="${f}" aria-expanded="${aberto}">${aberto ? 'Fechar' : 'Editar passos'}</button></div>
       ${aberto ? `<ol class="seq-passos">${fl.passos.map((p, i) => passoHTML(f, p, i, fl.passos.length, aprovados, info, F.ancora)).join('')}</ol>
@@ -3614,7 +3618,7 @@ function ligarEventosSeq() {
   const box = $('seq-fluxos');
   box.querySelectorAll('[data-seq-liga]').forEach((ch) => ch.addEventListener('change', () => { estado.seq[ch.dataset.seqLiga].ligado = ch.checked; desenharSequencias(); seqSujo(); }));
   if ($('seq-dias')) $('seq-dias').addEventListener('input', (e) => { estado.seq.reativacao.dias = Number(e.target.value) || 30; seqSujo(); });
-  if ($('seq-antigos')) $('seq-antigos').addEventListener('change', (e) => { estado.seq.reativacao.incluir_antigos = e.target.checked; seqSujo(); });
+  if ($('seq-antigos')) $('seq-antigos').addEventListener('change', (e) => { estado.seq.reativacao.incluir_antigos = e.target.checked; const r = e.target.closest('.chavinha')?.querySelector('b'); if (r) r.textContent = e.target.checked ? 'Ligado' : 'Desligado'; seqSujo(); });
   box.querySelectorAll('[data-seq-abrir]').forEach((b) => b.addEventListener('click', () => { const f = b.dataset.seqAbrir; estado.seqAberto[f] = !estado.seqAberto[f]; estado.seqPasso = null; desenharSequencias(); }));
   box.querySelectorAll('[data-p-abrir]').forEach((b) => b.addEventListener('click', () => { estado.seqPasso = b.dataset.pAbrir || null; desenharSequencias(); }));
   box.querySelectorAll('[data-seq-add]').forEach((b) => b.addEventListener('click', () => {
@@ -4255,7 +4259,7 @@ async function telaConfig() {
   if ($('sv-lista')) iniciarServicos(site.id);
   desenharFunil();
   $('cf-add-etapa').addEventListener('click', () => {
-    estado.funilEdit.push({ id: null, nome: '', temperatura: 'morno', evento_meta: null, valor_padrao: null, palavras_txt: '' });
+    estado.funilEdit.push({ id: null, nome: '', temperatura: 'morno', evento_meta: null, valor_padrao: null, palavras_txt: '', _aberto: true });
     desenharFunil();
   });
   $('cf-salvar-funil').addEventListener('click', salvarFunil);
@@ -6664,14 +6668,25 @@ document.querySelectorAll('[data-tela]').forEach((b) => b.addEventListener('clic
 }));
 $('sel-site').addEventListener('change', (e) => { estado.site = e.target.value; estado.aberto = null; estado.novoCliente = false; carregar(); });
 $('sel-periodo').addEventListener('change', () => {
-  if ($('sel-periodo').value === 'custom' && !$('per-de').value) {
+  if ($('sel-periodo').value === 'custom' && !perAplicado.de) {
     const hoje = new Date(); const ini = new Date(Date.now() - 29 * 864e5);
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    $('per-de').value = iso(ini); $('per-ate').value = iso(hoje);
+    if (!$('per-de').value || !$('per-ate').value || $('per-de').value > $('per-ate').value) { $('per-de').value = iso(ini); $('per-ate').value = iso(hoje); }
+    perAplicado.de = $('per-de').value; perAplicado.ate = $('per-ate').value;
   }
   desenhar();
 });
-['per-de', 'per-ate'].forEach((id) => $(id).addEventListener('change', desenhar));
+['per-de', 'per-ate'].forEach((id) => $(id).addEventListener('change', () => {
+  const muda = $('per-de').value !== perAplicado.de || $('per-ate').value !== perAplicado.ate;
+  $('per-aplicar').classList.toggle('pulsar', muda);
+}));
+$('per-aplicar').addEventListener('click', () => {
+  const de = $('per-de').value, ate = $('per-ate').value;
+  if (!de || !ate) { toast('Escolha as duas datas.', true); return; }
+  if (de > ate) { toast('A data inicial tem que vir antes da final.', true); return; }
+  perAplicado.de = de; perAplicado.ate = ate; $('per-aplicar').classList.remove('pulsar');
+  desenhar();
+});
 document.querySelectorAll('[data-per]').forEach((b) => b.addEventListener('click', () => { $('sel-periodo').value = b.dataset.per; $('sel-periodo').dispatchEvent(new Event('change')); }));
 document.querySelectorAll('[data-ic]').forEach((el) => { el.innerHTML = icone(el.dataset.ic, 18); });
 $('bt-menu').addEventListener('click', alternarMenu);
