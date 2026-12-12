@@ -1814,15 +1814,10 @@ const GRUPOS = [
   { k: 'organico', nome: 'Não rastreada', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--cg-direto)', borda: false, origens: ['organico'], sempre: true },
 ];
 // origens que o cliente tem de verdade (filtros e listas não mostram o que ele não usa)
-// Google Ads e Não rastreada sempre; Meta se tem pixel ou contato de anúncio; link se tem link; o resto só com contato
+// padrão: Meta Ads, Google Ads, Link rastreável e Não rastreada; o resto (site, indicação, outro) só com contato
 function origemDisponivel(k) {
-  if (k === 'organico' || k === 'google') return true;
-  const cts = estado.contatos || [];
-  if (cts.some((c) => c.origem === k)) return true;
-  const sites = estado.site ? (estado.sites || []).filter((x) => x.id === estado.site) : (estado.sites || []);
-  if (k === 'anuncio_meta') return sites.some((x) => x.pixel_id);
-  if (k === 'link') return (estado.links || []).length > 0;
-  return false;
+  if (['anuncio_meta', 'google', 'link', 'organico'].includes(k)) return true;
+  return (estado.contatos || []).some((c) => c.origem === k);
 }
 const grupoVisivel = (g) => g.origens.some(origemDisponivel);
 // sem código de site/link e sem anúncio: "Não rastreada" (chamou direto, ou já conversava antes do Radar)
