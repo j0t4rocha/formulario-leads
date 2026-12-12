@@ -957,6 +957,30 @@
   .ac-mods { display: flex; gap: 8px; flex-wrap: wrap; } .ac-mi { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tx2); } .ac-mi.off { color: var(--tx3); opacity: .7; }
   .ac-num { font-variant-numeric: tabular-nums; }
   nav .menu button.trancado-menu .badge { display: none; }
+  dialog.modal.nc-modal { margin: 9vh auto auto; width: min(560px, 94vw); max-height: 92vh; overflow: auto; background: rgba(22, 27, 31, .58); backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 30px 90px rgba(0,0,0,.55); }
+  dialog.modal.nc-modal::backdrop { background: rgba(0,0,0,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  html[data-tema="claro"] dialog.modal.nc-modal { background: rgba(255,255,255,.72); border-color: rgba(15,26,19,.10); }
+  .nc-cab { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 6px; }
+  .nc-cab h2 { margin: 0; font-size: 19px; }
+  .nc-x { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--tx2); font-size: 20px; line-height: 1; cursor: pointer; }
+  .nc-passos { display: flex; align-items: center; gap: 8px; padding: 8px 22px 4px; font-size: 13px; color: var(--tx3); }
+  .nc-p { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .nc-p i { font-style: normal; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); font-size: 12px; font-weight: 800; transition: background .2s, color .2s, border-color .2s; }
+  .nc-p.atual { color: var(--tx); font-weight: 700; } .nc-p.atual i { border-color: var(--verde); background: var(--verde-bg); color: var(--verde-claro); }
+  .nc-p.feito i { background: var(--verde); border-color: var(--verde); color: #04130C; }
+  .nc-traco { flex: 1; height: 1px; background: var(--line); min-width: 14px; }
+  .nc-palco { padding: 14px 22px 4px; overflow: hidden; }
+  .nc-sec { display: flex; flex-direction: column; gap: 12px; }
+  .nc-sec h3 { margin: 0; font-size: 16px; }
+  .nc-status { margin: 0; padding: 0 22px; min-height: 18px; font-size: 13px; }
+  .nc-bts { display: flex; gap: 10px; align-items: center; padding: 10px 22px 20px; }
+  .nc-bts .invisivel { visibility: hidden; }
+  .nc-sai-esq { animation: nc-sai-esq .15s ease-in forwards; } .nc-sai-dir { animation: nc-sai-dir .15s ease-in forwards; }
+  .nc-entra-dir { animation: nc-entra-dir .22s ease-out; } .nc-entra-esq { animation: nc-entra-esq .22s ease-out; }
+  @keyframes nc-sai-esq { to { opacity: 0; transform: translateX(-28px); } }
+  @keyframes nc-sai-dir { to { opacity: 0; transform: translateX(28px); } }
+  @keyframes nc-entra-dir { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes nc-entra-esq { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
   .lb-painel .ac-tog, .lb-painel .ac-step { padding: 12px 0; }
   .lb-painel .ac-tog + .ac-step, .lb-painel .ac-step + .ac-tog { border-top: 1px solid var(--line); }
   .lb-painel .ac-seg button { padding: 7px 11px; }
@@ -4781,10 +4805,11 @@ async function salvarFunil(op = {}) {
   return true;
 }
 
-async function salvarCliente(silencioso) {
-  const novo = !!estado.novoCliente;
-  $('cf-status').textContent = 'Salvando…'; $('cf-status').style.color = 'var(--tx2)';
-  const r = await chamarAdmin({
+async function salvarCliente(silencioso, dados) {
+  const novo = dados ? true : !!estado.novoCliente;
+  const stEl = dados ? dados.statusEl : $('cf-status');
+  stEl.textContent = 'Salvando…'; stEl.style.color = 'var(--tx2)';
+  const r = dados ? await chamarAdmin({ acao: 'salvar_cliente', novo: true, id: dados.id, nome: dados.nome, pixel_id: dados.pixel_id, token: dados.token, origens: dados.origens, whatsapp_phone_number_id: '', wa_token: '' }) : await chamarAdmin({
     acao: 'salvar_cliente', novo,
     id: $('cf-id').value.trim(), nome: $('cf-nome').value.trim(),
     pixel_id: $('cf-pixel').value.trim(), token: $('cf-token').value.trim(),
@@ -4792,7 +4817,7 @@ async function salvarCliente(silencioso) {
     whatsapp_waba_id: $('cf-waba') ? $('cf-waba').value.trim() : undefined,
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
-  if (!r.ok) { $('cf-status').textContent = r.erro || 'Erro ao salvar.'; $('cf-status').style.color = 'var(--alerta)'; return false; }
+  if (!r.ok) { stEl.textContent = r.erro || 'Erro ao salvar.'; stEl.style.color = 'var(--alerta)'; return false; }
   const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
@@ -4866,9 +4891,97 @@ async function criarUsuario() {
 function marcarMenu() {
   document.querySelectorAll('[data-tela]').forEach((x) => x.classList.toggle('ativo', x.dataset.tela === estado.tela));
 }
-$('bt-novo-cliente').addEventListener('click', () => {
-  estado.novoCliente = true; estado.tela = 'config'; marcarMenu(); desenhar();
-});
+$('bt-novo-cliente').addEventListener('click', () => abrirNovoCliente());
+
+// ---------- Novo cliente: pop-up de vidro em 3 etapas (Dados › Liberar › Login) ----------
+function abrirNovoCliente() {
+  const lib = liberarPadraoNovo();
+  const dlg = document.createElement('dialog'); dlg.className = 'modal nc-modal';
+  const passos = ['Dados', 'Liberar', 'Login'];
+  dlg.innerHTML = `<div class="nc-cab"><h2>Novo cliente</h2><button type="button" class="nc-x" data-fechar aria-label="Fechar">×</button></div>
+    <div class="nc-passos">${passos.map((n, i) => `<span class="nc-p" data-p="${i}"><i>${i + 1}</i>${n}</span>`).join('<span class="nc-traco" aria-hidden="true"></span>')}</div>
+    <div class="nc-palco">
+      <section class="nc-sec" data-s="0">
+        <h3>Dados do cliente</h3>
+        <div><label for="nc-nome">Nome do cliente</label><input id="nc-nome" type="text" placeholder="Ex.: Barbearia Avante" autocomplete="off"></div>
+        <div><label for="nc-id">ID (aparece no código do site)</label><input id="nc-id" type="text" placeholder="barbearia-avante" autocomplete="off"></div>
+        <div class="linha"><div style="flex:1 1 200px"><label for="nc-pixel">ID do pixel</label><input id="nc-pixel" type="text" inputmode="numeric" placeholder="Gerenciador de Eventos › pixel"></div>
+          <div style="flex:1 1 200px"><label for="nc-token">Token da API de Conversões</label><input id="nc-token" type="password" autocomplete="off" placeholder="Cole o token aqui"></div></div>
+        <div><label for="nc-dom">Site do cliente · opcional</label><input id="nc-dom" type="text" placeholder="barbeariaavante.com.br" autocomplete="off"></div>
+      </section>
+      <section class="nc-sec oculto" data-s="1">
+        <h3>O que liberar</h3><p class="ajuda" style="margin:0">Dá pra mudar depois em Configurações › Acessos.</p>
+        <div class="lb-painel" id="nc-lib"></div>
+      </section>
+      <section class="nc-sec oculto" data-s="2">
+        <h3>Login do dono</h3><p class="ajuda" style="margin:0">Opcional. Deixe em branco pra criar depois.</p>
+        <div><label for="nc-lnome">Nome</label><input id="nc-lnome" type="text" placeholder="Ex.: Victor" autocomplete="off"></div>
+        <div><label for="nc-lemail">E-mail</label><input id="nc-lemail" type="email" autocomplete="off"></div>
+        <div><label for="nc-lsenha">Senha (mín. 8)</label><input id="nc-lsenha" type="text" autocomplete="off"></div>
+      </section>
+    </div>
+    <p class="nc-status" id="nc-status" role="status"></p>
+    <div class="nc-bts"><button type="button" class="btn-sec" data-voltar>Voltar</button><span style="flex:1"></span><button type="button" class="btn" data-seguir>Prosseguir</button></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  const q = (x) => dlg.querySelector(x);
+  pintarLiberar(q('#nc-lib'), lib);
+  let passo = 0; let idMexido = false; let ocupado = false;
+  q('#nc-nome').addEventListener('input', () => { if (!idMexido) q('#nc-id').value = slug(q('#nc-nome').value); });
+  q('#nc-id').addEventListener('input', () => { idMexido = true; });
+  dlg.addEventListener('input', () => { if (q('#nc-status').style.color === 'rgb(248, 113, 113)') st(''); });
+  const st = (t, erro) => { const e = q('#nc-status'); e.textContent = t || ''; e.style.color = erro ? '#F87171' : 'var(--tx2)'; };
+  const pintarTopo = () => {
+    dlg.querySelectorAll('.nc-p').forEach((p) => { const i = Number(p.dataset.p); p.classList.toggle('feito', i < passo); p.classList.toggle('atual', i === passo); });
+    q('[data-voltar]').classList.toggle('invisivel', passo === 0);
+    q('[data-seguir]').textContent = passo === 2 ? 'Criar cliente e acesso' : 'Prosseguir';
+  };
+  const irPara = (novo) => {
+    if (novo === passo || ocupado) return;
+    const dir = novo > passo ? 1 : -1;
+    const sai = q(`[data-s="${passo}"]`); const entra = q(`[data-s="${novo}"]`);
+    const rapido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    passo = novo; pintarTopo(); st('');
+    if (rapido) { sai.classList.add('oculto'); entra.classList.remove('oculto'); entra.querySelector('input')?.focus(); return; }
+    ocupado = true;
+    sai.classList.add(dir > 0 ? 'nc-sai-esq' : 'nc-sai-dir');
+    setTimeout(() => {
+      sai.classList.add('oculto'); sai.classList.remove('nc-sai-esq', 'nc-sai-dir');
+      entra.classList.remove('oculto'); entra.classList.add(dir > 0 ? 'nc-entra-dir' : 'nc-entra-esq');
+      setTimeout(() => { entra.classList.remove('nc-entra-dir', 'nc-entra-esq'); ocupado = false; entra.querySelector('input')?.focus(); }, 220);
+    }, 150);
+  };
+  const criar = async () => {
+    const login = { nome: q('#nc-lnome').value.trim(), email: q('#nc-lemail').value.trim(), senha: q('#nc-lsenha').value };
+    const querLogin = !!(login.nome || login.email || login.senha);
+    if (querLogin && (!login.email || login.senha.length < 8)) { st('Pra criar o login, preencha e-mail e senha (mín. 8).', true); return; }
+    const bt = q('[data-seguir]'); bt.disabled = true; q('[data-voltar]').disabled = true;
+    telaConfig._aba = 'acessos';
+    const ok = await salvarCliente(true, { id: q('#nc-id').value.trim(), nome: q('#nc-nome').value.trim(), pixel_id: q('#nc-pixel').value.trim(),
+      token: q('#nc-token').value.trim(), origens: [q('#nc-dom').value.trim()].filter(Boolean), statusEl: q('#nc-status') });
+    if (!ok) { telaConfig._aba = 'cliente'; bt.disabled = false; q('[data-voltar]').disabled = false; return; }
+    const avisos = [];
+    const { error } = await salvarLiberar(estado.site, lib);
+    if (error) avisos.push('liberação não salvou (' + error.message + ')');
+    if (querLogin) {
+      const r = await chamarAdmin({ acao: 'criar_usuario', site_id: estado.site, nome: login.nome, email: login.email, senha: login.senha });
+      if (!r.ok) avisos.push('login não criado (' + (r.erro || 'erro') + ')');
+    }
+    dlg.close();
+    aplicarAcessos(); estado.tela = 'config'; marcarMenu(); desenhar();
+    toast(avisos.length ? 'Cliente cadastrado, mas: ' + avisos.join(' · ') : querLogin ? 'Cliente e acesso criados. Mande o e-mail e a senha pro cliente.' : 'Cliente cadastrado.');
+  };
+  q('[data-fechar]').addEventListener('click', () => dlg.close());
+  q('[data-voltar]').addEventListener('click', () => irPara(passo - 1));
+  q('[data-seguir]').addEventListener('click', () => {
+    if (passo === 0) {
+      if (!q('#nc-nome').value.trim()) { st('Preencha o nome do cliente.', true); q('#nc-nome').focus(); return; }
+      if (!q('#nc-id').value.trim()) q('#nc-id').value = slug(q('#nc-nome').value);
+    }
+    if (passo < 2) irPara(passo + 1); else criar();
+  });
+  dlg.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); q('[data-seguir]').click(); } });
+  pintarTopo(); dlg.showModal(); q('#nc-nome').focus();
+}
 
 
 // ================= SELECT PRÓPRIO (troca o menu nativo, sem azul) =================
