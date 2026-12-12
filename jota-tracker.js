@@ -1,5 +1,7 @@
 /* ============================================================
-   Jota Tracker v1 — rastreamento próprio (pixel + servidor)
+   Jota Tracker v2 — rastreamento próprio (pixel + servidor)
+   v2: guarda o clique do Google Ads (gclid/gbraid/wbraid) por 90 dias e marca
+       clique em app de agendamento como "ClicouAgendar".
 
    Instalação (no <head>):
    <script src="jota-tracker.js?v=1"
@@ -41,7 +43,13 @@
     document.cookie = nome + "=" + encodeURIComponent(valor) + "; expires=" + exp + "; path=/; SameSite=Lax";
   }
 
-  var fbclid = new URLSearchParams(location.search).get("fbclid");
+  var qs = new URLSearchParams(location.search);
+  var fbclid = qs.get("fbclid");
+  // clique do Google Ads: guarda o último por 90 dias (com a hora do clique)
+  ["gclid", "gbraid", "wbraid"].forEach(function (k) {
+    var v = qs.get(k);
+    if (v) { gravarCookie("_j" + k, v, 90); gravarCookie("_jgclick", String(Date.now()), 90); }
+  });
   if (fbclid) gravarCookie("_fbc", "fb.1." + Date.now() + "." + fbclid, 90);
   if (!lerCookie("_fbp")) {
     gravarCookie("_fbp", "fb.1." + Date.now() + "." + Math.floor(Math.random() * 1e10), 90);
@@ -72,12 +80,16 @@
     };
   }
 
+  var PADRAO = ["PageView", "Contact", "Lead", "ViewContent", "Schedule", "Purchase", "CompleteRegistration"];
+  // apps de agendamento (o clique leva pra fora do site, então registramos o clique)
+  var APPS_AGENDA = /booksy\.|trinks\.|appbarber|cashbarber|bestbarbers|agendafacil|simplesagenda|avec\.app|agendabarber|calendly\.|reservio|salaovip|beautyapp|meuagendamento/i;
+
   // ---------- função principal ----------
   function track(eventName, customData, userData, eventIdManual) {
     var eventId = eventIdManual || novoId();
 
     if (window.fbq) {
-      window.fbq("track", eventName, customData || {}, { eventID: eventId });
+      window.fbq(PADRAO.indexOf(eventName) >= 0 ? "track" : "trackCustom", eventName, customData || {}, { eventID: eventId });
     }
 
     fetch(ENDPOINT, {
@@ -91,6 +103,10 @@
         fbp: lerCookie("_fbp"),
         fbc: lerCookie("_fbc"),
         ref_code: ref,
+        gclid: lerCookie("_jgclid") || undefined,
+        gbraid: lerCookie("_jgbraid") || undefined,
+        wbraid: lerCookie("_jwbraid") || undefined,
+        clique_em: lerCookie("_jgclick") || undefined,
         custom_data: customData || {},
         telefone: userData && userData.telefone,
         email: userData && userData.email,
@@ -125,7 +141,17 @@
     track("Contact", { content_name: "Clique WhatsApp" }, dadosDaPagina());
   }, true);
 
-  // 3) Envio de formulário -> Lead (pode ser desligado com data-auto-lead="off")
+  // 3) Clique em link de app de agendamento -> ClicouAgendar
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (!APPS_AGENDA.test(href)) return;
+    var host = ""; try { host = new URL(href, location.href).hostname; } catch (err) {}
+    track("ClicouAgendar", { content_name: host || "app de agendamento" });
+  }, true);
+
+  // 4) Envio de formulário -> Lead (pode ser desligado com data-auto-lead="off")
   if (AUTO_LEAD) {
     document.addEventListener("submit", function () {
       track("Lead", { content_name: "Formulário" }, dadosDaPagina());
