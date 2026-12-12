@@ -678,7 +678,7 @@
   .lk-utm small { color:var(--tx3); font-size:12px; }
   .camp-bt { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; background:var(--campo, transparent); border:1px solid var(--campo-bd, var(--line)); border-radius:10px; color:var(--tx); font:inherit; padding:10px 12px; min-height:44px; cursor:pointer; }
   .camp-bt span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .camp-pop { position:absolute; z-index:85; width:min(420px, 90vw); background:var(--card-solido); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; }
+  .camp-pop { position:absolute; z-index:85; width:min(480px, 92vw); background:var(--card-solido); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; }
   .camp-topo { display:flex; flex-direction:column; gap:10px; padding:12px; }
   .camp-pe { display:flex; align-items:center; gap:8px; padding:10px 12px; }
   .camp-modos { display:flex; gap:6px; flex-wrap:wrap; }
@@ -1659,7 +1659,7 @@ async function carregar() {
   try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; }
   const { data: links } = await sb.from('links').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false });
   estado.links = links || [];
-  try { const { data: mn } = await sb.from('meta_nomes').select('id, tipo, nome, status').eq('site_id', estado.site); estado.metaNomes = new Map((mn || []).map((x) => [x.id, x])); } catch (_) { estado.metaNomes = new Map(); }
+  try { const { data: mn } = await sb.from('meta_nomes').select('id, tipo, nome, status, pai').eq('site_id', estado.site); estado.metaNomes = new Map((mn || []).map((x) => [x.id, x])); } catch (_) { estado.metaNomes = new Map(); }
   const { data: tq } = await sb.from('toques').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false }).limit(5000);
   estado.toques = tq || [];
   const { data: vsT } = await sb.from('visitas').select('id, contato_id, data, valor, status').eq('site_id', estado.site).not('contato_id', 'is', null).limit(10000);
@@ -1845,8 +1845,13 @@ function arvoreCampanhas() {
     if (!cj.ads.has(k.ad)) cj.ads.set(k.ad, { k: k.ad, nome: nomeOu(c.anuncio_nome || c.anuncio_titulo, c.anuncio_id, 'Anúncio'), folha: `${k.camp}|${k.conj}|${k.ad}`, n: 0 });
     cj.ads.get(k.ad).n++;
   });
-  // campanhas da conta de anúncios que ainda não trouxeram ninguém também aparecem (com 0)
+  // campanhas, conjuntos e anúncios da conta de anúncios aparecem mesmo sem conversa (com 0)
   mn.forEach((x) => { if (x.tipo === 'campanha' && !camps.has(x.id)) camps.set(x.id, novaCamp(x.id, x.nome)); });
+  mn.forEach((x) => { if (x.tipo !== 'conjunto' || !camps.has(x.pai)) return; const cp = camps.get(x.pai);
+    if (!cp.conjs.has(x.id)) cp.conjs.set(x.id, { k: x.id, nome: x.nome, ads: new Map() }); cp.conjs.get(x.id).status = x.status; });
+  mn.forEach((x) => { if (x.tipo !== 'anuncio') return; const cj = mn.get(x.pai); if (!cj || !camps.has(cj.pai)) return;
+    const cp = camps.get(cj.pai); const conj = cp.conjs.get(cj.id); if (!conj) return;
+    if (!conj.ads.has(x.id)) conj.ads.set(x.id, { k: x.id, nome: x.nome, folha: `${cp.k}|${cj.id}|${x.id}`, n: 0 }); conj.ads.get(x.id).status = x.status; });
   const ord = (m) => [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   return ord(camps).map((cp) => {
     const conjs = ord(cp.conjs).map((cj) => ({ ...cj, ads: ord(cj.ads) }));
@@ -1881,7 +1886,7 @@ function abrirArvoreCampanhas(bt, redesenhar) {
   const lista = pop.querySelector('.camp-lista'); const inp = pop.querySelector('.camp-busca input'); const sug = pop.querySelector('.camp-sug');
   const estadoDe = (folhas) => { const n = folhas.filter((f) => sel.has(f)).length; return n === 0 ? 'nada' : n === folhas.length ? 'tudo' : 'parte'; };
   const marca = (nome) => { if (!busca) return esc(nome); const i = semAc(nome).indexOf(semAc(busca)); return i < 0 ? esc(nome) : esc(nome.slice(0, i)) + '<mark>' + esc(nome.slice(i, i + busca.length)) + '</mark>' + esc(nome.slice(i + busca.length)); };
-  const caixa = (st, folhas, rot, extra = '') => `<label class="camp-it"><input type="checkbox" data-folhas="${esc(folhas.join('\n'))}" ${st === 'tudo' ? 'checked' : ''} data-parte="${st === 'parte' ? 1 : 0}"><span>${rot}</span>${extra}</label>`;
+  const caixa = (st, folhas, rot, extra = '') => `<label class="camp-it" title="${esc(String(rot).replace(/<[^>]+>/g, ''))}"><input type="checkbox" data-folhas="${esc(folhas.join('\n'))}" ${st === 'tudo' ? 'checked' : ''} data-parte="${st === 'parte' ? 1 : 0}"><span>${rot}</span>${extra}</label>`;
   const selo = (cp) => `<em class="camp-st ${cp.ativa ? 'on' : ''}">${cp.ativa ? 'Ativa' : 'Inativa'}</em><small>${cp.n}</small>`;
   const desenharLista = () => {
     const vs = visiveis(); const abrirSo = vs.length === 1;
@@ -1889,8 +1894,8 @@ function abrirArvoreCampanhas(bt, redesenhar) {
       const ab = abrirSo || abertos.has(cp.k); const temFilhos = cp.conjs.length > 0;
       return `<div class="camp-no"><div class="camp-linha">${temFilhos ? `<button type="button" class="camp-seta" data-abrir="${esc(cp.k)}" aria-expanded="${ab}" aria-label="Abrir conjuntos">${ab ? '▾' : '▸'}</button>` : '<span class="camp-seta"></span>'}${caixa(estadoDe(cp.folhas), cp.folhas, marca(cp.nome), selo(cp))}</div>
         ${ab && temFilhos ? `<div class="camp-filhos">${cp.conjs.map((cj) => { const fs = cj.ads.map((a) => a.folha); const k2 = cp.k + '>' + cj.k; const ab2 = abertos.has(k2);
-          return `<div class="camp-no"><div class="camp-linha"><button type="button" class="camp-seta" data-abrir="${esc(k2)}" aria-expanded="${ab2}" aria-label="Abrir anúncios">${ab2 ? '▾' : '▸'}</button>${caixa(estadoDe(fs), fs, esc(cj.nome))}</div>
-            ${ab2 ? `<div class="camp-filhos">${cj.ads.map((a) => `<div class="camp-linha folha">${caixa(sel.has(a.folha) ? 'tudo' : 'nada', [a.folha], esc(a.nome), `<small>${a.n}</small>`)}</div>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
+          return `<div class="camp-no"><div class="camp-linha"><button type="button" class="camp-seta" data-abrir="${esc(k2)}" aria-expanded="${ab2}" aria-label="Abrir anúncios">${ab2 ? '▾' : '▸'}</button>${caixa(estadoDe(fs), fs, esc(cj.nome), cj.status ? `<em class="camp-st ${cj.status === 'ACTIVE' ? 'on' : ''}">${cj.status === 'ACTIVE' ? 'Ativo' : 'Inativo'}</em>` : '')}</div>
+            ${ab2 ? `<div class="camp-filhos">${cj.ads.map((a) => `<div class="camp-linha folha">${caixa(sel.has(a.folha) ? 'tudo' : 'nada', [a.folha], esc(a.nome), `${a.status ? `<em class="camp-st ${a.status === 'ACTIVE' ? 'on' : ''}">${a.status === 'ACTIVE' ? 'Ativo' : 'Inativo'}</em>` : ''}<small${a.status ? '' : ' style="margin-left:auto"'}>${a.n}</small>`)}</div>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
     }).join('') : `<div class="camp-vazio">${busca ? 'Nenhuma campanha com esse nome.' : modo === 'ativas' ? 'Nenhuma campanha ativa.' : modo === 'inativas' ? 'Nenhuma campanha inativa.' : 'Nenhuma campanha ainda.'}</div>`;
     lista.querySelectorAll('input[data-parte="1"]').forEach((i) => { i.indeterminate = true; });
     const fv = vs.flatMap((cp) => cp.folhas); const tudoVis = fv.length && fv.every((f) => sel.has(f));
