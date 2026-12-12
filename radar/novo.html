@@ -1723,7 +1723,7 @@ function graficoSemana(base) {
     return `<div class="gs-dia${eHoje ? ' hoje' : ''}" title="${esc(titulo)}"><span class="gs-tot">${x.total}</span><div class="gs-pilha">${pilha || '<div class="gs-zero"></div>'}</div><span class="gs-rot">${eHoje ? 'Hoje' : rot}</span></div>`;
   }).join('');
   const grade = [0.33, 0.66, 1].map((f) => `<div class="gs-linha" style="bottom:${28 + Math.round(f * ALT)}px"></div>`).join('');
-  const usados = GRUPOS.map((g) => ({ g, n: porDia.reduce((a, x) => a + x.grupos.find((y) => y.g === g).n, 0) })).filter(({ g, n }) => n > 0 || g.sempre);
+  const usados = GRUPOS.map((g) => ({ g, n: porDia.reduce((a, x) => a + x.grupos.find((y) => y.g === g).n, 0) })).filter(({ g, n }) => n > 0 || grupoVisivel(g));
   const legenda = usados.map(({ g, n }) => `<span><i style="background:${COR_GRAF[g.k] || g.barra}"></i>${esc(g.nome)} <b>${n}</b></span>`).join('');
   const d = antes ? Math.round(((total - antes) / antes) * 100) : null;
   return `<div class="card" style="flex:2 1 560px; min-width:0">
@@ -1813,6 +1813,18 @@ const GRUPOS = [
   { k: 'outras', nome: 'Indicação e outras', ic: 'indicacao', fundo: '#6EE7B7', cor: '#04130C', barra: '#6EE7B7', origens: ['indicacao', 'outro'] },
   { k: 'organico', nome: 'Não rastreada', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--cg-direto)', borda: false, origens: ['organico'], sempre: true },
 ];
+// origens que o cliente tem de verdade (filtros e listas não mostram o que ele não usa)
+// Google Ads e Não rastreada sempre; Meta se tem pixel ou contato de anúncio; link se tem link; o resto só com contato
+function origemDisponivel(k) {
+  if (k === 'organico' || k === 'google') return true;
+  const cts = estado.contatos || [];
+  if (cts.some((c) => c.origem === k)) return true;
+  const sites = estado.site ? (estado.sites || []).filter((x) => x.id === estado.site) : (estado.sites || []);
+  if (k === 'anuncio_meta') return sites.some((x) => x.pixel_id);
+  if (k === 'link') return (estado.links || []).length > 0;
+  return false;
+}
+const grupoVisivel = (g) => g.origens.some(origemDisponivel);
 // sem código de site/link e sem anúncio: "Não rastreada" (chamou direto, ou já conversava antes do Radar)
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
 // dias (AAAA-MM-DD) em que o contato teve conversa; sem dado, vale o dia em que chegou
@@ -1885,7 +1897,7 @@ function cardQualidade(lista) {
   };
   const linhas = GRUPOS.map((g) => {
     const doGrupo = lista.filter((c) => grupoDe(c) === g); const r = conta(doGrupo);
-    if (!doGrupo.length && !g.sempre && !voltasBase[g.k] && !reativados[g.k]) return '';
+    if (!doGrupo.length && !grupoVisivel(g) && !voltasBase[g.k] && !reativados[g.k]) return '';
     let html = linha(logoGrupo(g, 28), g.nome, r, voltasBase[g.k] || 0, false, reativados[g.k] || 0);
     if (g.k === 'link') {
       const porLink = {}; doGrupo.forEach((c) => { const k = c.link_id || 0; (porLink[k] = porLink[k] || []).push(c); });
@@ -2077,7 +2089,7 @@ function telaDashboard() {
   const ativas = comFiltro(estado.contatos.filter((c) => ativoEntre(c, pDe, pAte)));
   const totAtivas = ativas.length;
   const linhasOrigem = GRUPOS.map((g) => ({ g, n: ativas.filter((c) => grupoDe(c) === g).length }))
-    .filter(({ g, n }) => n > 0 || g.sempre)
+    .filter(({ g, n }) => n > 0 || grupoVisivel(g))
     .map(({ g, n }) => `<div style="display:flex; align-items:center; gap:12px; padding:8px 0">
       ${logoGrupo(g)}
       <div style="flex:1; min-width:0">
@@ -2139,7 +2151,7 @@ function filtrosResultados(total, totalPeriodo) {
   const f = estado.filtro; const temFiltro = f.origem || f.campanha || f.lugar;
   const opc = (vals, atual, todos) => `<option value="">${todos}</option>` + vals.map((v) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(v)}</option>`).join('');
   return `<div class="card filtros" style="margin-bottom:12px">
-      <div><label for="fl-origem">De onde veio</label><select id="fl-origem">${`<option value="">Todas as origens</option>` + Object.entries(ORIGEM).map(([k, o]) => `<option value="${k}" ${k === f.origem ? 'selected' : ''}>${o.nome}</option>`).join('')}</select></div>
+      <div><label for="fl-origem">De onde veio</label><select id="fl-origem">${`<option value="">Todas as origens</option>` + Object.entries(ORIGEM).filter(([k]) => origemDisponivel(k) || k === f.origem).map(([k, o]) => `<option value="${k}" ${k === f.origem ? 'selected' : ''}>${o.nome}</option>`).join('')}</select></div>
       <div><label for="fl-campanha">Campanha</label><select id="fl-campanha">${opc(valoresDe('campanha'), f.campanha, 'Todas as campanhas')}</select></div>
       <div><label for="fl-lugar">Lugar</label><select id="fl-lugar">${opc(valoresDe('lugar'), f.lugar, 'Todos os lugares')}</select></div>
       ${temFiltro ? '<div style="flex:0 0 auto"><button class="btn-sec" id="fl-limpar">Limpar filtros</button></div>' : ''}
@@ -2335,9 +2347,9 @@ function telaConversas() {
       </div>
       ${aberto ? `<div class="cv-painel">
         <div class="cv-per"><span class="cv-rot">Período</span><div class="pilulas">${pers.map(([k, t]) => `<button type="button" data-cv-per="${k}" aria-pressed="${f.per === k}">${t}</button>`).join('')}</div>
-          ${f.per === 'custom' ? `<span class="periodo-datas"><label for="cv-de" class="oculto">De</label><input type="date" id="cv-de" value="${esc(f.de)}"><span style="color:var(--tx3)">até</span><label for="cv-ate" class="oculto">Até</label><input type="date" id="cv-ate" value="${esc(f.ate)}"></span>` : ''}</div>
+          ${f.per === 'custom' ? `<span class="periodo-datas"><label for="cv-de" class="oculto">De</label><input type="date" id="cv-de" value="${esc(f.de)}"><span style="color:var(--tx3)">até</span><label for="cv-ate" class="oculto">Até</label><input type="date" id="cv-ate" value="${esc(f.ate)}"><button class="btn mini" type="button" id="cv-aplicar">Aplicar</button></span>` : ''}</div>
         <div class="cv-sels">
-          <div><label for="cv-origem">Origem</label><select id="cv-origem">${opc(GRUPOS.map((g) => [g.k, g.nome]), f.origem, 'Todas as origens')}</select></div>
+          <div><label for="cv-origem">Origem</label><select id="cv-origem">${opc(GRUPOS.filter((g) => grupoVisivel(g) || g.k === f.origem).map((g) => [g.k, g.nome]), f.origem, 'Todas as origens')}</select></div>
           <div><label for="cv-link">Link rastreável</label><select id="cv-link">${opc((estado.links || []).map((l) => [l.id, l.nome]), f.link, 'Todos os links')}</select></div>
           <div><label for="cv-camp">Campanha</label><select id="cv-camp">${opc(valoresDe('campanha').map((v) => [v, v]), f.camp, 'Todas as campanhas')}</select></div>
           <div><label for="cv-criativo">Criativo</label><select id="cv-criativo">${opc(criativos.map((v) => [v, v]), f.criativo, 'Todos os criativos')}</select></div>
@@ -2364,7 +2376,13 @@ function telaConversas() {
   });
   $('cv-bt-filtros').addEventListener('click', () => { telaConversas._filtros = !telaConversas._filtros; telaConversas(); });
   document.querySelectorAll('[data-cv-per]').forEach((b) => b.addEventListener('click', () => { f.per = b.dataset.cvPer; telaConversas(); }));
-  [['cv-origem', 'origem'], ['cv-link', 'link'], ['cv-camp', 'camp'], ['cv-criativo', 'criativo'], ['cv-etapa', 'etapa'], ['cv-de', 'de'], ['cv-ate', 'ate']].forEach(([id, k]) => { if ($(id)) $(id).addEventListener('change', (e) => { f[k] = e.target.value; telaConversas(); }); });
+  if ($('cv-aplicar')) $('cv-aplicar').addEventListener('click', () => {
+    const de = $('cv-de').value, ate = $('cv-ate').value;
+    if (!de || !ate) { toast('Escolha as duas datas.', true); return; }
+    if (de > ate) { toast('A data inicial tem que vir antes da final.', true); return; }
+    f.de = de; f.ate = ate; telaConversas();
+  });
+  [['cv-origem', 'origem'], ['cv-link', 'link'], ['cv-camp', 'camp'], ['cv-criativo', 'criativo'], ['cv-etapa', 'etapa']].forEach(([id, k]) => { if ($(id)) $(id).addEventListener('change', (e) => { f[k] = e.target.value; telaConversas(); }); });
   if ($('cv-limpar')) $('cv-limpar').addEventListener('click', () => { telaConversas._f = null; telaConversas(); });
   document.querySelectorAll('[data-aba-conv]').forEach((b) => b.addEventListener('click', () => { telaConversas._aba = b.dataset.abaConv; telaConversas(); }));
   document.querySelectorAll('[data-contato]').forEach((b) => b.addEventListener('click', () => abrirConversa(Number(b.dataset.contato))));
