@@ -677,6 +677,7 @@
   .aviso-cartao { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:14px 16px; border-radius:14px; border:1px solid rgba(245,158,11,.45); background:rgba(245,158,11,.10); }
   .aviso-cartao b { display:block; font-size:14px; } .aviso-cartao small { display:block; font-size:12.5px; color:var(--tx2); margin-top:3px; }
   .aviso-cartao .ac-ic { color:#F59E0B; display:flex; }
+  .toast-ic.erro { background:#DC2626 !important; }
   .lk-tipos { display:flex; gap:10px; flex-wrap:wrap; }
   .lk-tipo { flex:1 1 260px; display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; margin:0; }
   .lk-tipo:has(input:checked) { border-color: var(--verde); background: var(--verde-bg); }
@@ -1331,9 +1332,12 @@ function lugarHTML(l) { if (!l) return ''; const ic = icLugar(l); return `<span 
 
 const estado = { perfil: null, site: null, tela: 'dashboard', etapas: [], contatos: [], aberto: null };
 
-function toast(msg) {
-  const t = $('toast'); t.innerHTML = `<span class="toast-ic" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#04130C" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(msg)}</span>`; t.classList.remove('oculto');
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('oculto'), 3500);
+function toast(msg, erro = false) {
+  const t = $('toast'); t.innerHTML = erro
+    ? `<span class="toast-ic erro" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>${esc(msg)}</span>`
+    : `<span class="toast-ic" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#04130C" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(msg)}</span>`;
+  t.classList.remove('oculto');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('oculto'), erro ? 9000 : 3500);
 }
 function quando(iso) {
   const d = new Date(iso), hoje = new Date();
@@ -3375,7 +3379,7 @@ document.addEventListener('click', async (ev) => {
   b.disabled = true; b.textContent = 'Verificando…';
   const r = await chamarAdmin({ acao: 'checar_pagamento', site_id: siteId });
   b.disabled = false; b.textContent = txt;
-  if (!r.ok) { toast(r.erro || 'Não consegui verificar agora.'); return; }
+  if (!r.ok) { toast(r.erro || 'Não consegui verificar agora.', true); return; }
   const s = (estado.sites || []).find((x) => x.id === siteId);
   if (s) { s.wa_pagamento_ok = r.tem_cartao; s.wa_pagamento_checado_em = new Date().toISOString(); if (r.tem_cartao) s.wa_pagamento_erro_em = null; }
   toast(r.tem_cartao ? 'Cartão encontrado na Meta. As mensagens automáticas voltam a sair.' : 'A Meta ainda não mostra cartão nessa conta de WhatsApp.');
