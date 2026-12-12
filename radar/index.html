@@ -926,6 +926,27 @@
   .menu-eu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--tx); font: inherit; font-size: 14px; padding: 10px; border-radius: 9px; cursor: pointer; text-align: left; }
   .menu-eu button:hover, .menu-eu button:focus-visible { background: var(--solido-2); outline: none; }
   .menu-eu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+  .pf-senha { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .pf-senha h3 { margin: 0; font-size: 15px; }
+  .pf-senha .nc-passos { padding: 0; }
+  .pf-palco { overflow: hidden; padding: 4px 0; }
+  .menu-eu .eu-sub { margin-left: auto; color: var(--tx3); font-size: 12px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eu-vazio { margin: 4px 8px 6px; font-size: 12.5px; color: var(--tx3); }
+  .menu-eu .eu-lapis { margin-left: auto; display: inline-flex; color: var(--tx3); }
+  .menu-eu .eu-cab:hover .eu-lapis { color: var(--verde-claro); }
+  .eu-seta { margin-left: auto; display: inline-flex; color: var(--tx3); transform: rotate(-90deg); transition: transform .2s; }
+  .menu-eu [aria-expanded="true"] .eu-seta { transform: none; color: var(--verde-claro); }
+  .eu-clientes { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; margin: 0 0 4px 14px; padding-left: 8px; border-left: 1px solid var(--line); animation: nc-entra-dir .18s ease-out; }
+  .eu-clientes.oculto { display: none; }
+  .eu-cl { display: flex; align-items: center; border-radius: 9px; }
+  .eu-cl.atual { background: var(--verde-bg); } .eu-cl.atual .eu-cl-nome { color: var(--verde-claro); font-weight: 700; }
+  .menu-eu .eu-cl button { padding: 7px 8px; font-size: 13.5px; }
+  .eu-cl [data-ir] { flex: 1; min-width: 0; }
+  .eu-cl-av { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; overflow: hidden; background: var(--verde-bg); color: var(--verde-claro); font-size: 10px; font-weight: 800; flex: none; }
+  .eu-cl-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-eu .eu-olho { width: auto; flex: none; color: var(--tx3); padding: 7px; }
+  .menu-eu .eu-olho:hover { color: var(--verde-claro); }
+  .menu-eu .eu-criar { color: var(--verde-claro); font-size: 13.5px; padding: 8px; }
   #app.menu-mini nav .eu-topo { justify-content: center; padding: 6px 0; } #app.menu-mini nav .eu-topo-txt, #app.menu-mini nav .eu-topo-seta { display: none; }
   #app.menu-mini .menu-eu { left: 10px; right: auto; width: 220px; }
   nav .menu button.trancado-menu .mt, nav .menu button.trancado-menu .mi { opacity: .6; }
@@ -958,6 +979,10 @@
   .ac-num { font-variant-numeric: tabular-nums; }
   nav .menu button.trancado-menu .badge { display: none; }
   dialog.modal.nc-modal { margin: 9vh auto auto; width: min(560px, 94vw); max-height: 92vh; overflow: auto; background: rgba(22, 27, 31, .58); backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 30px 90px rgba(0,0,0,.55); }
+  .faixa-vc { position: fixed; z-index: 95; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 14px; background: rgba(10,20,15,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(52,211,153,.45); box-shadow: 0 12px 40px rgba(0,0,0,.45); color: var(--tx); font-size: 13.5px; }
+  .faixa-vc > svg { color: var(--verde-claro); flex: none; }
+  .faixa-vc small { display: block; color: var(--tx3); font-size: 12px; }
+  .faixa-vc .btn { padding: 7px 14px; min-height: 0; }
   dialog.modal.nc-modal::backdrop { background: rgba(0,0,0,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   html[data-tema="claro"] dialog.modal.nc-modal { background: rgba(255,255,255,.72); border-color: rgba(15,26,19,.10); }
   .nc-cab { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 6px; }
@@ -1288,7 +1313,7 @@
       <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Eco, sua IA assistente"><span class="mi scan-nav-av"></span><span class="mt"><b>Eco</b><small>sua IA assistente</small></span></button>
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
-      <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Clientes</span></button>
+      <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Retenção</span></button>
       <button data-tela="rotina"><span class="mi" data-ic="m_tarefas"></span><span class="mt">Tarefas</span><span class="badge oculto" id="badge-hoje"></span></button>
       <div class="grupo">Atendimento</div>
       <button data-tela="conversas"><span class="mi" data-ic="m_conversas"></span><span class="mt">Conversas</span><span class="badge oculto" id="badge-conv" title="Esperando resposta"></span></button>
@@ -1998,7 +2023,7 @@ function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[camp
 function desenhar() {
   if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); }
   ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe', 'ajustes'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Clientes', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
+  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
   aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard' || estado.tela === 'clientes';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
@@ -2346,9 +2371,8 @@ function telaDashboard() {
       ${ultimasConversas(lista)}
     </div>
     ${listaEtapa(lista)}
-    <a class="ir-clientes card" href="#" id="ir-clientes"><span>${icone('m_clientes', 20)}</span><span><b>Quem virou cliente?</b><small>Qualidade por fonte, clientes novos e fidelizados, ${esc(etapaVenda()?.nome || 'vendas')} e por campanha agora ficam em Clientes.</small></span><span class="ir-seta">›</span></a>`;
+`;
   ligarFiltros(telaDashboard);
-  $('ir-clientes').addEventListener('click', (ev2) => { ev2.preventDefault(); estado.tela = 'clientes'; marcarMenu(); desenhar(); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-etapa-res]').forEach((b) => b.addEventListener('click', () => {
     const id = Number(b.dataset.etapaRes); telaDashboard._etapa = telaDashboard._etapa === id ? null : id;
     telaDashboard._soAqui = false; telaDashboard();
@@ -4893,6 +4917,63 @@ function marcarMenu() {
 }
 $('bt-novo-cliente').addEventListener('click', () => abrirNovoCliente());
 
+// ---------- Meus clientes (admin): lista com setinha dentro do menu do perfil ----------
+let perfisDosClientes = null;
+// a conta da própria Jota Ads não é cliente: fica no item "Meu painel"
+const SITE_PROPRIO = 'jota-ads';
+const sitePropio = () => (estado.sites || []).find((s) => s.id === SITE_PROPRIO);
+async function alternarMeusClientes(bt) {
+  const box = $('eu-clientes'); const abrir = box.classList.contains('oculto');
+  bt.setAttribute('aria-expanded', String(abrir)); box.classList.toggle('oculto', !abrir);
+  if (!abrir) return;
+  const pintar = () => {
+    const lista = (estado.sites || []).filter((s) => s.id !== SITE_PROPRIO);
+    box.innerHTML = (lista.length ? '' : '<p class="eu-vazio">Nenhum cliente ainda.</p>') + lista.map((s) => {
+      const dono = (perfisDosClientes || []).find((p) => p.site_id === s.id && papelDe(p) === 'cliente');
+      return `<div class="eu-cl${s.id === estado.site && !estado.perfilReal ? ' atual' : ''}">
+        <button type="button" role="menuitem" data-ir="${esc(s.id)}" title="${esc(s.nome)}"><span class="eu-cl-av">${fotoHTML(s.logo_path, s.nome, 22)}</span><span class="eu-cl-nome">${esc(s.nome)}</span></button>
+        ${dono ? `<button type="button" class="eu-olho" data-vc="${esc(s.id)}" title="Ver como ${esc(dono.nome || 'o dono')} vê" aria-label="Ver como ${esc(dono.nome || 'o dono')} vê">${icone('olho', 15)}</button>` : ''}
+      </div>`;
+    }).join('') + `<button type="button" role="menuitem" class="eu-criar" data-criar>${icone('mais', 15)} Criar cliente</button>`;
+    box.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => { fecharMenuEu(); trocarCliente(b.dataset.ir, estado.tela === 'config' || estado.tela === 'acessos' ? 'dashboard' : estado.tela); }));
+    box.querySelectorAll('[data-vc]').forEach((b) => b.addEventListener('click', () => {
+      const s = (estado.sites || []).find((x) => x.id === b.dataset.vc); const p = (perfisDosClientes || []).find((x) => x.site_id === b.dataset.vc && papelDe(x) === 'cliente');
+      if (s && p) { fecharMenuEu(); verComo(s, p); }
+    }));
+    box.querySelector('[data-criar]').addEventListener('click', () => { fecharMenuEu(); abrirNovoCliente(); });
+  };
+  pintar();
+  if (!perfisDosClientes) {
+    const { data } = await sb.from('perfis').select('user_id, nome, papel, telas, numeros, site_id, foto_path').not('site_id', 'is', null);
+    perfisDosClientes = data || []; if (!box.classList.contains('oculto')) pintar();
+  }
+}
+function trocarCliente(siteId, tela) {
+  if (estado.perfilReal) sairVerComo(true);
+  estado.site = siteId; $('sel-site').value = siteId; estado.novoCliente = false;
+  estado.tela = tela; marcarMenu(); carregar();
+}
+// "Ver como": o admin vê o painel do cliente como aquela pessoa vê (só na tela; o login continua sendo o do admin)
+function verComo(site, p) {
+  if (!estado.perfilReal) estado.perfilReal = estado.perfil;
+  estado.perfil = { ...p, site_id: site.id, user_id: estado.perfilReal.user_id };
+  estado.site = site.id; $('sel-site').value = site.id; estado.novoCliente = false;
+  $('bloco-cliente').classList.add('oculto'); $('menu-config').classList.add('oculto');
+  estado.tela = ehEquipe() ? (telasDe(estado.perfil)[0] || 'conversas') : 'dashboard'; marcarMenu();
+  $('faixa-vercomo')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="faixa-vercomo" class="faixa-vc" role="status">${icone('olho', 16)}<span>Vendo como <b>${esc(p.nome || 'Sem nome')}</b> · ${esc(PAPEIS[papelDe(p)]?.nome || 'Dono')} · ${esc(site.nome)}<small>O que você fizer aqui sai como admin.</small></span><button type="button" class="btn" id="bt-sair-vc">Sair</button></div>`);
+  $('bt-sair-vc').addEventListener('click', () => sairVerComo());
+  desenharEu(); carregar();
+}
+function sairVerComo(semRecarregar) {
+  if (!estado.perfilReal) return;
+  estado.perfil = estado.perfilReal; estado.perfilReal = null;
+  $('bloco-cliente').classList.remove('oculto'); $('menu-config').classList.remove('oculto'); $('menu-ia').classList.remove('oculto');
+  $('faixa-vercomo')?.remove(); desenharEu();
+  if (semRecarregar === true) return;
+  estado.tela = 'dashboard'; marcarMenu(); carregar();
+}
+
 // ---------- Novo cliente: pop-up de vidro em 3 etapas (Dados › Liberar › Login) ----------
 function abrirNovoCliente() {
   const lib = liberarPadraoNovo();
@@ -6294,20 +6375,25 @@ $('bt-eu').addEventListener('click', (ev) => {
   ev.stopPropagation();
   const m = $('menu-eu');
   if (!m.classList.contains('oculto')) return fecharMenuEu();
-  m.innerHTML = `${ehEquipe() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
+  const pe = estado.perfil;
+  m.innerHTML = `<button role="menuitem" type="button" data-eu="perfil" class="eu-cab"><span class="eu-topo-av">${fotoHTML(pe.foto_path, pe.nome, 32)}</span><span class="eu-topo-txt"><b>${esc(pe.nome || 'Você')}</b></span><span class="eu-lapis" aria-hidden="true">${icone('lapis', 15)}</span><span class="oculto">Editar perfil</span></button><hr>
+    ${ehEquipe() || ehAdmin() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
     ${cuidaDaEquipe() ? `<button role="menuitem" type="button" data-eu="equipe">${icone('equipe', 16)} Equipe</button>` : ''}
-    ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="acessos">${icone('chaves', 16)} Acessos dos clientes</button>` : ''}
-    <button role="menuitem" type="button" data-eu="perfil">${icone('perfil', 16)} Perfil</button>
+    ${ehAdmin() && sitePropio() ? `<button role="menuitem" type="button" data-eu="meu">${icone('m_resultados', 16)} Meu painel</button>` : ''}
+    ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="clientes" aria-expanded="false">${icone('m_clientes', 16)} Meus clientes<span class="eu-seta" aria-hidden="true">${icone('seta_baixo', 15)}</span></button>
+      <div class="eu-clientes oculto" id="eu-clientes"></div>` : ''}
     <hr><button role="menuitem" type="button" data-eu="sair">${icone('sair', 16)} Sair</button>`;
   m.style.top = ($('bt-eu').offsetTop + $('bt-eu').offsetHeight + 6) + 'px';
   m.classList.remove('oculto'); $('bt-eu').setAttribute('aria-expanded', 'true');
   m.querySelector('[data-eu]').focus();
-  m.querySelectorAll('[data-eu]').forEach((b) => b.addEventListener('click', () => {
-    fecharMenuEu();
+  m.querySelectorAll('[data-eu]').forEach((b) => b.addEventListener('click', (ev) => {
     const k = b.dataset.eu;
+    if (k === 'clientes') { ev.stopPropagation(); return alternarMeusClientes(b); }
+    fecharMenuEu();
     if (k === 'sair') return $('bt-sair').click();
     if (k === 'perfil') return abrirPerfil();
     if (k === 'plano') return abrirSeuPlano();
+    if (k === 'meu') return trocarCliente(SITE_PROPRIO, estado.tela === 'config' || estado.tela === 'acessos' ? 'dashboard' : estado.tela);
     if (k === 'acessos' || k === 'equipe') { estado.tela = k; marcarMenu(); desenhar(); }
   }));
 });
@@ -6376,32 +6462,158 @@ async function abrirSeuPlano() {
 }
 
 // ---------- Perfil ----------
+// troca de etapa com a animação do cadastro (some pra um lado, a outra entra do outro)
+function trocarEtapa(raiz, de, para, depois) {
+  const sai = raiz.querySelector(`[data-s="${de}"]`); const entra = raiz.querySelector(`[data-s="${para}"]`);
+  const dir = para > de ? 1 : -1;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { sai.classList.add('oculto'); entra.classList.remove('oculto'); depois?.(entra); return; }
+  sai.classList.add(dir > 0 ? 'nc-sai-esq' : 'nc-sai-dir');
+  setTimeout(() => {
+    sai.classList.add('oculto'); sai.classList.remove('nc-sai-esq', 'nc-sai-dir');
+    entra.classList.remove('oculto'); entra.classList.add(dir > 0 ? 'nc-entra-dir' : 'nc-entra-esq');
+    setTimeout(() => entra.classList.remove('nc-entra-dir', 'nc-entra-esq'), 220);
+    depois?.(entra);
+  }, 150);
+}
+function passosHTML(nomes) { return `<div class="nc-passos">${nomes.map((n, i) => `<span class="nc-p" data-p="${i}"><i>${i + 1}</i>${n}</span>`).join('<span class="nc-traco" aria-hidden="true"></span>')}</div>`; }
+function marcarPassos(raiz, passo) { raiz.querySelectorAll('.nc-p').forEach((p) => { const i = Number(p.dataset.p); p.classList.toggle('feito', i < passo); p.classList.toggle('atual', i === passo); }); }
+
 function abrirPerfil() {
   const p = estado.perfil;
   const dlg = document.createElement('dialog'); dlg.className = 'modal';
   dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('perfil', 22)}</div><div><h2>Perfil</h2><p>${esc(p.nome || '')} · ${ehAdmin() ? 'Administrador' : PAPEIS[papelDe(p)].nome}</p></div></div>
     <div class="pl-corpo">
       <div class="linha" style="align-items:center; gap:14px"><span class="eu-topo-av grande">${fotoHTML(p.foto_path, p.nome, 56)}</span><button class="btn-sec" type="button" id="pf-foto">Trocar foto</button></div>
-      <form id="pf-form" style="display:flex; flex-direction:column; gap:10px">
-        <div><label for="pf-senha">Nova senha</label><input id="pf-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8, com Aa, número e símbolo"><p class="ajuda" style="margin:4px 0 0">${SENHA_REGRA}.</p></div>
-        <div><label for="pf-senha2">Repita a nova senha</label><input id="pf-senha2" type="password" autocomplete="new-password" minlength="8"></div>
-        <p class="ajuda" id="pf-status" role="status" style="margin:0"></p>
-        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button><button class="btn" type="submit">Trocar senha</button></div>
-      </form></div>`;
+      <div class="pf-senha">
+        <h3>Trocar senha</h3>
+        ${passosHTML(['E-mail', 'Código', 'Nova senha'])}
+        <div class="pf-palco">
+          <section data-s="0" class="nc-sec">
+            <div><label for="pf-email">Seu e-mail de acesso</label><input id="pf-email" type="email" autocomplete="email" placeholder="voce@gmail.com"></div>
+            <div class="pl-bts"><button class="btn" type="button" id="pf-pedir">Pedir código</button></div>
+          </section>
+          <section data-s="1" class="nc-sec oculto">
+            <div><label for="pf-codigo">Código que chegou no seu e-mail</label><input id="pf-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6 números"></div>
+            <p class="ajuda" style="margin:0">Não chegou? Olhe o spam ou <button type="button" class="link-bt" id="pf-reenviar">peça outro</button>.</p>
+            <div class="pl-bts"><button class="btn-sec" type="button" data-volta="0">Voltar</button><button class="btn" type="button" id="pf-seguir">Prosseguir</button></div>
+          </section>
+          <section data-s="2" class="nc-sec oculto">
+            <div><label for="pf-senha">Nova senha</label><input id="pf-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8, com Aa, número e símbolo"><p class="ajuda" style="margin:4px 0 0">${SENHA_REGRA}.</p></div>
+            <div><label for="pf-senha2">Repita a nova senha</label><input id="pf-senha2" type="password" autocomplete="new-password" minlength="8"></div>
+            <div class="pl-bts"><button class="btn-sec" type="button" data-volta="1">Voltar</button><button class="btn" type="button" id="pf-trocar">Trocar senha</button></div>
+          </section>
+        </div>
+        <p class="ajuda" id="pf-status" role="status" style="margin:0; min-height:18px"></p>
+      </div>
+      <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button></div>
+    </div>`;
   document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
-  dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
-  dlg.querySelector('#pf-foto').addEventListener('click', () => { dlg.close(); $('quem-arq').click(); });
-  dlg.querySelector('#pf-form').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const s1 = dlg.querySelector('#pf-senha').value, s2 = dlg.querySelector('#pf-senha2').value; const st = dlg.querySelector('#pf-status');
-    { const f = senhaFraca(s1); if (f) { st.textContent = f; st.style.color = 'var(--alerta)'; return; } }
-    if (s1 !== s2) { st.textContent = 'As duas senhas estão diferentes.'; st.style.color = 'var(--alerta)'; return; }
-    st.textContent = 'Salvando…'; st.style.color = 'var(--tx2)';
-    const { error } = await sb.auth.updateUser({ password: s1 });
-    st.textContent = error ? 'Não trocou: ' + error.message : 'Senha trocada.'; st.style.color = error ? 'var(--alerta)' : 'var(--verde)';
-    if (!error) { dlg.querySelector('#pf-senha').value = ''; dlg.querySelector('#pf-senha2').value = ''; }
+  const q = (x) => dlg.querySelector(x); const box = q('.pf-senha');
+  q('[data-fechar]').addEventListener('click', () => dlg.close());
+  q('#pf-foto').addEventListener('click', () => { dlg.close(); $('quem-arq').click(); });
+  const aviso = (t, tipo) => { const e = q('#pf-status'); e.textContent = t || ''; e.style.color = tipo === 'erro' ? '#F87171' : tipo === 'ok' ? 'var(--verde)' : 'var(--tx2)'; };
+  let passo = 0;
+  const ir = (n) => { if (n === passo) return; const de = passo; passo = n; marcarPassos(box, passo); trocarEtapa(box, de, n, (el) => el.querySelector('input')?.focus()); };
+  marcarPassos(box, 0);
+  let emailConta = '';
+  const pedir = async (bt) => {
+    const digitado = q('#pf-email').value.trim().toLowerCase();
+    if (!digitado) { aviso('Digite seu e-mail.', 'erro'); return false; }
+    if (!emailConta) { const { data: { user } } = await sb.auth.getUser(); emailConta = String(user?.email || '').toLowerCase(); }
+    if (digitado !== emailConta) { aviso('Esse não é o e-mail da sua conta.', 'erro'); return false; }
+    bt.disabled = true; aviso('Enviando código…');
+    const { error } = await sb.auth.reauthenticate();
+    bt.disabled = false;
+    if (error) { aviso('Não enviou o código: ' + (/rate|seconds|many/i.test(error.message) ? 'espere um minuto e tente de novo.' : error.message), 'erro'); return false; }
+    aviso('Código enviado. Olhe também o spam.', 'ok'); return true;
+  };
+  q('#pf-pedir').addEventListener('click', async (ev) => { if (await pedir(ev.currentTarget)) ir(1); });
+  q('#pf-reenviar').addEventListener('click', (ev) => pedir(ev.currentTarget));
+  q('#pf-seguir').addEventListener('click', () => {
+    if (!/^\d{6,10}$/.test(q('#pf-codigo').value.replace(/\s/g, ''))) { aviso('Digite o código que chegou no seu e-mail.', 'erro'); return; }
+    aviso(''); ir(2);
   });
-  dlg.showModal();
+  dlg.querySelectorAll('[data-volta]').forEach((b) => b.addEventListener('click', () => { aviso(''); ir(Number(b.dataset.volta)); }));
+  q('#pf-trocar').addEventListener('click', async (ev) => {
+    const s1 = q('#pf-senha').value, s2 = q('#pf-senha2').value; const cod = q('#pf-codigo').value.replace(/\s/g, '');
+    { const f = senhaFraca(s1); if (f) { aviso(f, 'erro'); return; } }
+    if (s1 !== s2) { aviso('As duas senhas estão diferentes.', 'erro'); return; }
+    const bt = ev.currentTarget; bt.disabled = true; aviso('Salvando…');
+    const { error } = await sb.auth.updateUser({ password: s1, nonce: cod });
+    bt.disabled = false;
+    if (error) {
+      if (/nonce|reauth|otp|expired|invalid|token/i.test(error.message)) { aviso('Código errado ou vencido. Confira ou peça outro.', 'erro'); q('#pf-codigo').value = ''; ir(1); }
+      else aviso('Não trocou: ' + error.message, 'erro');
+      return;
+    }
+    ['#pf-senha', '#pf-senha2', '#pf-codigo'].forEach((x) => { q(x).value = ''; });
+    ir(0); setTimeout(() => aviso('Senha trocada. Use a nova senha no próximo login.', 'ok'), 400);
+  });
+  dlg.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT') return;
+    ev.preventDefault(); ({ 0: '#pf-pedir', 1: '#pf-seguir', 2: '#pf-trocar' })[passo] && q(({ 0: '#pf-pedir', 1: '#pf-seguir', 2: '#pf-trocar' })[passo]).click();
+  });
+  dlg.showModal(); q('#pf-email').focus();
+}
+
+// ---------- Trocar o e-mail de alguém da equipe (só o dono ou o admin; código vai pro e-mail novo) ----------
+async function chamarEquipe(corpo) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.reload(); return { erro: 'Faça login de novo.' }; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/radar-equipe`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY }, body: JSON.stringify(corpo) });
+    return await res.json().catch(() => ({ erro: 'Resposta inválida do servidor.' }));
+  } catch (_) { return { erro: 'Sem conexão. Tente de novo.' }; }
+}
+const podeTrocarEmail = (m) => !!m && m.papel !== 'cliente' && m.papel !== 'admin' && m.user_id !== estado.perfil?.user_id && (ehAdmin() || papelDe(estado.perfil) === 'cliente');
+function abrirTrocarEmail(m, aoTrocar) {
+  const dlg = document.createElement('dialog'); dlg.className = 'modal nc-modal';
+  dlg.innerHTML = `<div class="nc-cab"><h2>Trocar e-mail de ${esc(m.nome || '')}</h2><button type="button" class="nc-x" data-fechar aria-label="Fechar">×</button></div>
+    ${passosHTML(['E-mail novo', 'Código'])}
+    <div class="nc-palco">
+      <section class="nc-sec" data-s="0">
+        <p class="ajuda" style="margin:0">E-mail de hoje: <b>${esc(m.email || '')}</b></p>
+        <div><label for="te-email">E-mail novo</label><input id="te-email" type="email" autocomplete="off" placeholder="nome@gmail.com"></div>
+        <div><label for="te-email2">Repita o e-mail novo</label><input id="te-email2" type="email" autocomplete="off"></div>
+        <p class="ajuda" style="margin:0">O código vai pro e-mail novo. A pessoa te passa o código e você confirma.</p>
+      </section>
+      <section class="nc-sec oculto" data-s="1">
+        <p class="ajuda" style="margin:0">Mandamos um código pra <b id="te-pra"></b>. Peça pra ${esc(String(m.nome || 'pessoa').split(' ')[0])} te passar.</p>
+        <div><label for="te-cod">Código</label><input id="te-cod" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 números"></div>
+      </section>
+    </div>
+    <p class="nc-status" id="te-status" role="status"></p>
+    <div class="nc-bts"><button type="button" class="btn-sec invisivel" data-voltar>Voltar</button><span style="flex:1"></span><button type="button" class="btn" data-seguir>Enviar código</button></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  const q = (x) => dlg.querySelector(x);
+  const st = (t, erro) => { const e = q('#te-status'); e.textContent = t || ''; e.style.color = erro ? '#F87171' : 'var(--tx2)'; };
+  let passo = 0; marcarPassos(dlg, 0);
+  const ir = (n) => { const de = passo; passo = n; marcarPassos(dlg, n); q('[data-voltar]').classList.toggle('invisivel', n === 0); q('[data-seguir]').textContent = n === 0 ? 'Enviar código' : 'Salvar e-mail'; trocarEtapa(dlg, de, n, (el) => el.querySelector('input')?.focus()); };
+  q('[data-fechar]').addEventListener('click', () => dlg.close());
+  q('[data-voltar]').addEventListener('click', () => { st(''); ir(0); });
+  q('[data-seguir]').addEventListener('click', async (ev) => {
+    const bt = ev.currentTarget;
+    if (passo === 0) {
+      const e1 = q('#te-email').value.trim().toLowerCase(), e2 = q('#te-email2').value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e1)) { st('Esse e-mail não parece certo.', true); return; }
+      if (e1 !== e2) { st('Os dois e-mails estão diferentes.', true); return; }
+      if (e1 === String(m.email || '').toLowerCase()) { st('Esse já é o e-mail de hoje.', true); return; }
+      bt.disabled = true; st('Enviando código…');
+      const r = await chamarEquipe({ acao: 'email_pedir', user_id: m.user_id, novo_email: e1 });
+      bt.disabled = false;
+      if (!r.ok) { st(r.erro || 'Não enviou.', true); return; }
+      q('#te-pra').textContent = e1; st(''); ir(1); return;
+    }
+    const cod = q('#te-cod').value.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(cod)) { st('O código tem 6 números.', true); return; }
+    bt.disabled = true; st('Salvando…');
+    const r = await chamarEquipe({ acao: 'email_confirmar', user_id: m.user_id, codigo: cod });
+    bt.disabled = false;
+    if (!r.ok) { st(r.erro || 'Não trocou.', true); return; }
+    dlg.close(); toast(`E-mail de ${m.nome || 'pessoa'} trocado. Agora ela entra com ${r.email}.`); aoTrocar?.(r.email);
+  });
+  dlg.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); q('[data-seguir]').click(); } });
+  dlg.showModal(); q('#te-email').focus();
 }
 
 // ---------- tela do admin: Acessos dos clientes ----------
@@ -6493,7 +6705,7 @@ const TELAS_EQUIPE = [
   ['crm', 'Funil', 'Mudar a etapa de cada cliente'],
   ['rotina', 'Tarefas', 'Lembretes do dia e quem chamar'],
   ['dashboard', 'Resultados', 'Conversas, funil e de onde vem cada cliente'],
-  ['clientes', 'Clientes', 'Quem virou cliente, voltou e quanto gastou'],
+  ['clientes', 'Retenção', 'Quem virou cliente, voltou e quanto gastou'],
   ['links', 'Links rastreáveis', 'Criar e ver os links'],
   ['modelos', 'Mensagens', 'Modelos e mensagens automáticas'],
   ['ia', 'Atendente IA 24h', 'Montar e mudar as trilhas da IA'],
@@ -6634,7 +6846,7 @@ function editarPessoa(m) {
       <form class="pl-corpo" id="eq-form">
         <div class="linha" style="gap:12px">
           <div style="flex:1 1 200px"><label for="eq-nome">Nome</label><input id="eq-nome" type="text" required maxlength="60" placeholder="Ex.: Bruno" value="${esc(f.nome)}"></div>
-          <div style="flex:1 1 240px"><label for="eq-email">E-mail que a pessoa vai usar pra entrar</label><input id="eq-email" type="email" required ${novo ? '' : 'disabled'} placeholder="bruno@gmail.com" value="${esc(f.email)}"></div>
+          <div style="flex:1 1 240px"><label for="eq-email">E-mail que a pessoa vai usar pra entrar</label><input id="eq-email" type="email" required ${novo ? '' : 'disabled'} placeholder="bruno@gmail.com" value="${esc(f.email)}">${!novo && podeTrocarEmail(m) ? '<button type="button" class="link-bt" id="eq-trocar-email" style="margin-top:6px">Trocar e-mail</button>' : ''}</div>
         </div>
         <div><label>Papel</label><div class="eq-papel-esc">
           ${['atendente', 'gerente'].map((k) => `<button type="button" data-papel="${k}" aria-pressed="${f.papel === k}" ${gerenteMexendo && k === 'gerente' ? 'disabled title="Só o dono cria gerentes"' : ''}><b>${PAPEIS[k].nome}</b><small>${PAPEIS[k].desc}</small></button>`).join('')}
@@ -6653,6 +6865,7 @@ function editarPessoa(m) {
       </form>`;
     const ler = () => { f.nome = dlg.querySelector('#eq-nome').value; f.email = dlg.querySelector('#eq-email').value; };
     dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+    dlg.querySelector('#eq-trocar-email')?.addEventListener('click', () => abrirTrocarEmail(m, (novoEmail) => { m.email = novoEmail; f.email = novoEmail; ler(); f.email = novoEmail; desenhar(); telaEquipe(); }));
     dlg.querySelectorAll('[data-papel]').forEach((b) => b.addEventListener('click', () => { ler(); f.papel = b.dataset.papel; f.telas = [...TELAS_PADRAO[f.papel]]; desenhar(); }));
     dlg.querySelector('[data-todos]')?.addEventListener('change', (ev) => { ler(); f.numeros = ev.target.checked ? [] : nums.map((n) => n.id); desenhar(); });
     dlg.querySelectorAll('[data-num]').forEach((i) => i.addEventListener('change', () => { ler(); f.numeros = [...dlg.querySelectorAll('[data-num]:checked')].map((x) => x.dataset.num); desenhar(); }));
@@ -7008,8 +7221,8 @@ function scanBasico(pergunta) {
     const mes = cs.filter((c) => { const d = new Date(c.criado_em); const h = new Date(); return d.getMonth() === h.getMonth() && d.getFullYear() === h.getFullYear(); });
     const g = {}; mes.forEach((c) => { const n = (ORIGEM[c.origem] || ORIGEM.outro || { nome: 'Outro' }).nome; g[n] = (g[n] || 0) + 1; });
     const linhas = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, v]) => `• ${n}: **${v}** de ${mes.length} (${pctTxt(v, mes.length)})`).join('\n');
-    return { rosto: 'feliz', texto: mes.length ? `Este mês chegaram **${mes.length}** conversas novas:\n${linhas}\n\nPra ver quem virou cliente de cada origem, abra a aba Clientes.` : 'Ainda não chegou conversa nova este mês.',
-      acoes: mes.length ? [{ rot: 'Abrir Clientes', fazer: () => { fecharScan(); irPara('clientes'); } }] : null };
+    return { rosto: 'feliz', texto: mes.length ? `Este mês chegaram **${mes.length}** conversas novas:\n${linhas}\n\nPra ver quem virou cliente de cada origem, abra a aba Retenção.` : 'Ainda não chegou conversa nova este mês.',
+      acoes: mes.length ? [{ rot: 'Abrir Retenção', fazer: () => { fecharScan(); irPara('clientes'); } }] : null };
   }
   if (/hoje|como est|resumo|conversas/.test(q)) {
     const hoje = desde(0).length; const sete = desde(6).length;
