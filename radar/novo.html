@@ -2588,17 +2588,25 @@ function comMarcadores(msgs, c) {
 }
 function bolhaHTML(m) {
   const quando = new Date(m.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const rotulo = m.historico ? 'Histórico (antes do Radar)' : m.direcao === 'entrada' ? 'Recebido · grátis'
-    : m.historico ? 'Histórico (antes do Radar)'
-    : m.automatico ? `<b>Automático</b> · ${m.tipo === 'template' ? 'modelo' : 'grátis'}`
-    : m.tipo === 'template' ? '<b>Modelo enviado pelo Radar</b>'
-    : m.tipo === 'celular' ? 'Respondido pelo celular · grátis'
-    : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar${custoTxt(1, ' · ')}`
-    : `<b>Enviado pelo Radar</b>${custoTxt(1, ' · ')}`;
+  // edição de mensagem e reação vazia não viram bolha (a mensagem original já está na conversa)
+  if (['edit', 'reaction', 'revoke'].includes(m.tipo) && !m.texto && !m.midia_path) return '';
+  // enviado pelo celular: eco do app (via = celular). Envio pelo Radar sempre guarda quem mandou (autor_id).
+  const peloCelular = m.direcao === 'saida' && !m.automatico && !m.ia && (m.via === 'celular' || m.tipo === 'celular' || (!m.autor_id && ['audio', 'image', 'video', 'document', 'sticker'].includes(m.tipo)));
+  const rotulo = m.historico ? 'Histórico (antes do Radar)' : m.direcao === 'entrada' ? 'Recebido'
+    : m.automatico ? `<b>Automático</b>${m.tipo === 'template' ? ' · modelo' + (estado.creditos?.creditos_ilimitados ? '' : ' · usa crédito') : ''}`
+    : peloCelular ? 'Enviado pelo celular'
+    : m.tipo === 'template' ? `<b>Modelo enviado pelo Radar</b>${estado.creditos?.creditos_ilimitados ? '' : ' · usa crédito'}`
+    : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar`
+    : '<b>Enviado pelo Radar</b>';
   const midia = m.midia_path ? `<div class="midia" data-path="${esc(m.midia_path)}" data-mime="${esc(m.midia_mime || '')}" data-nome="${esc(m.midia_nome || '')}"><span style="font-size:12px; color:var(--tx3)">Carregando ${rotuloMidia(m)}…</span></div>` : '';
   // histórico: o que a Meta não entrega pela API vira um aviso claro (o conteúdo continua no celular)
   const avisoHist = m.historico && !m.midia_path && m.tipo === 'media_placeholder' ? 'Foto, vídeo ou áudio antigo. Está só no celular.'
     : m.tipo === 'errors' ? 'Figurinha, enquete ou mensagem de visualização única. Só aparece no celular.'
+    : !m.texto && !m.midia_path && m.tipo === 'contacts' ? 'Contato compartilhado. Abra no celular pra ver.'
+    : !m.texto && !m.midia_path && m.tipo === 'location' ? 'Localização enviada. Abra no celular pra ver.'
+    : !m.texto && !m.midia_path && ['unsupported', 'unknown'].includes(m.tipo) ? 'Mensagem que só aparece no celular (enquete, figurinha ou visualização única).'
+    : !m.texto && !m.midia_path && m.tipo === 'celular' ? 'Figurinha, reação ou localização enviada pelo celular.'
+    : !m.texto && !m.midia_path && m.tipo === 'interactive' ? 'Resposta de botão ou lista.'
     : '';
   const txt = avisoHist ? `<span class="aviso-hist">${avisoHist}</span>`
     : m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
@@ -3389,9 +3397,9 @@ async function abrirEnvio(contatoId, tarefa) {
   const nome = c.nome || telefoneBonito(c.telefone);
   const primeiroNome = (c.nome || '').trim().split(/\s+/)[0] || '';
   corpo.innerHTML = `<h2 style="margin:0" id="me-titulo">Enviar pra ${esc(nome)}</h2>
-    <div style="font-size:13px; color:var(--tx2)">${dentro24h ? 'Falou nas últimas 24h: pode mandar mensagem livre' + custoTxt(1, ' (', ')') + ' ou um modelo.' : 'Está há mais de 24h sem mandar mensagem: pela regra do WhatsApp, só dá pra enviar um <b>modelo aprovado</b>.'}</div>
+    <div style="font-size:13px; color:var(--tx2)">${dentro24h ? 'Falou nas últimas 24h: pode mandar mensagem livre (grátis) ou um modelo.' : 'Está há mais de 24h sem mandar mensagem: pela regra do WhatsApp, só dá pra enviar um <b>modelo aprovado</b>.'}</div>
     ${dentro24h ? `<div><label for="me-texto">Mensagem livre</label><textarea id="me-texto" rows="3" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:10px 12px; font:inherit"></textarea>
-      <div style="margin-top:8px"><button class="btn" id="me-enviar-texto">Enviar mensagem${custoTxt(1, ' (', ')')}</button></div></div>
+      <div style="margin-top:8px"><button class="btn" id="me-enviar-texto">Enviar mensagem</button></div></div>
       <div style="border-top:1px solid var(--line2); padding-top:10px; font-weight:700">Ou use um modelo</div>` : ''}
     <div id="me-modelos" style="font-size:13px">Carregando modelos aprovados…</div>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><span id="me-status" style="font-size:13px; color:var(--tx2)"></span></div>
@@ -4407,7 +4415,7 @@ async function telaConfig() {
 
     <section class="card" data-aba="rotina" style="display:flex; flex-direction:column; gap:12px">
       <h2 style="margin:0">Créditos</h2>
-      <p style="margin:0; color:var(--tx2)">Resposta e lembrete pelo Radar = 1 crédito. Follow-up, reativação e promoção (modelo de marketing) = 10 créditos. Receber e responder pelo celular = grátis. O crédito do mês volta todo dia 1º; os extras não vencem.</p>
+      <p style="margin:0; color:var(--tx2)">Responder em até 24h (pelo Radar ou pelo celular) = grátis. Lembrete (modelo de utilidade) = 1 crédito. Follow-up, reativação e promoção (modelo de marketing) = 10 créditos. O crédito do mês volta todo dia 1º; os extras não vencem.</p>
       <div id="cr-saldo" style="font-size:14px"></div>
       <div class="linha">
         <div style="flex:1 1 160px"><label for="cr-mensal">Crédito padrão por mês</label><input id="cr-mensal" type="number" min="0" step="100" value="${esc(site.creditos_mensal ?? 1000)}"></div>
