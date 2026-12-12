@@ -363,6 +363,21 @@
   .gs-tot { font-size: 13px; color: var(--tx2); font-variant-numeric: tabular-nums; }
   .gs-rot { font-size: 12px; color: var(--tx3); white-space: nowrap; }
   .gs-dia.hoje .gs-tot { color: var(--tx); font-weight: 600; } .gs-dia.hoje .gs-rot { color: var(--verde-claro); font-weight: 600; }
+  .gs { position: relative; }
+  .gs-dia { cursor: default; transition: opacity .15s; outline: none; }
+  .gs.foco .gs-dia { opacity: .45; } .gs.foco .gs-dia.ativo { opacity: 1; }
+  .gs-dia.ativo::before { content: ''; position: absolute; inset: -4px -2px 22px; border-radius: 10px; background: rgba(255,255,255,.05); pointer-events: none; }
+  .gs-dica { position: absolute; z-index: 5; pointer-events: none; min-width: 150px; padding: 9px 11px; border-radius: 11px; background: rgba(14,18,21,.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.4); font-size: 12.5px; color: var(--tx2); display: flex; flex-direction: column; gap: 3px; white-space: nowrap; }
+  .gs-dica b { color: var(--tx); } .gs-dica > div { color: var(--tx); font-weight: 600; margin-bottom: 2px; }
+  .gs-dica span { display: flex; align-items: center; gap: 6px; } .gs-dica i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  html[data-tema="claro"] .gs-dica { background: rgba(255,255,255,.92); }
+  .gs-modo-box { position: relative; display: inline-block; }
+  .gs-modo { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: var(--tx); font: inherit; cursor: pointer; }
+  .gs-modo > svg { color: var(--tx3); transition: transform .2s; } .gs-modo[aria-expanded="true"] > svg { transform: rotate(180deg); color: var(--verde-claro); } .gs-modo:hover > svg { color: var(--verde-claro); }
+  .gs-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 170px; padding: 5px; border-radius: 12px; background: var(--card-solido); border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+  .gs-menu.oculto { display: none; }
+  .gs-menu button { text-align: left; background: none; border: 0; color: var(--tx); font: inherit; font-size: 14px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .gs-menu button:hover { background: var(--solido-2); } .gs-menu button[aria-checked="true"] { color: var(--verde-claro); font-weight: 700; }
   .gs-leg { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line2); gap: 18px; font-size: 13px; }
   .gs-leg b { font-weight: 600; color: var(--tx); font-variant-numeric: tabular-nums; }
   .creditos .val { color: var(--tx3); }
@@ -1822,43 +1837,91 @@ function deltaHTML(agora, antes) {
   return `<span class="delta ${d < 0 ? 'cai' : ''}">${seta} ${Math.abs(d)}%</span> vs ${antes} no período anterior`;
 }
 const COR_GRAF = { anuncio_meta: '#0866FF', google: 'var(--cg-google)', link: '#10B981', site: '#34D399', outras: '#6EE7B7', organico: 'var(--cg-direto)' };
+// gráfico da semana: Conversas (quem conversou em cada dia) ou Conversões (vendas do dia, com valor), por origem
 function graficoSemana(base) {
+  graficoSemana._base = base;
+  const modo = graficoSemana._modo === 'conversoes' ? 'conversoes' : 'conversas';
   const dias = [];
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   for (let i = 6; i >= 0; i--) { const d = new Date(hoje); d.setDate(d.getDate() - i); dias.push(d); }
   const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const porId = new Map(base.map((c) => [c.id, c]));
+  const vendas = (estado.visitas || []).filter((v) => v.status === 'veio' && porId.has(v.contato_id));
+  const dosDias = (de, ate) => vendas.filter((v) => v.data >= de && v.data <= ate);
   const porDia = dias.map((d) => {
-    const fim = new Date(d); fim.setDate(fim.getDate() + 1);
     const dia = isoDia(d);
+    if (modo === 'conversoes') {
+      const vs = vendas.filter((v) => v.data === dia);
+      const grupos = GRUPOS.map((g) => { const x = vs.filter((v) => grupoDe(porId.get(v.contato_id)) === g); return { g, n: x.length, valor: x.reduce((a, v) => a + (Number(v.valor) || 0), 0) }; });
+      return { d, total: vs.length, valor: vs.reduce((a, v) => a + (Number(v.valor) || 0), 0), grupos };
+    }
     const doDia = base.filter((c) => diasAtivos(c).has(dia));
-    const grupos = GRUPOS.map((g) => ({ g, n: doDia.filter((c) => grupoDe(c) === g).length }));
-    return { d, total: doDia.length, grupos };
+    return { d, total: doDia.length, grupos: GRUPOS.map((g) => ({ g, n: doDia.filter((c) => grupoDe(c) === g).length })) };
   });
   const total = porDia.reduce((a, x) => a + x.total, 0);
+  const valorTot = porDia.reduce((a, x) => a + (x.valor || 0), 0);
   const iniAnt = new Date(dias[0]); iniAnt.setDate(iniAnt.getDate() - 7);
   const fimAnt = new Date(dias[0]); fimAnt.setDate(fimAnt.getDate() - 1);
-  const antes = base.filter((c) => ativoEntre(c, iniAnt, fimAnt)).length;
+  const antes = modo === 'conversoes' ? dosDias(isoDia(iniAnt), isoDia(fimAnt)).length : base.filter((c) => ativoEntre(c, iniAnt, fimAnt)).length;
   const max = Math.max(1, ...porDia.map((x) => x.total));
   const ALT = 170;
+  const curto = (v) => 'R$ ' + (v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : Math.round(v).toLocaleString('pt-BR'));
+  const um = modo === 'conversoes' ? ['venda', 'vendas'] : ['conversa', 'conversas'];
   const barras = porDia.map((x, i) => {
     const eHoje = i === 6;
     const rot = `${nomes[x.d.getDay()]} ${String(x.d.getDate()).padStart(2, '0')}`;
-    const titulo = `${rot}: ${x.total} ${x.total === 1 ? 'conversa' : 'conversas'}` + x.grupos.filter((y) => y.n).map((y) => ` · ${y.g.nome} ${y.n}`).join('');
+    const dataTxt = `${nomes[x.d.getDay()]} ${String(x.d.getDate()).padStart(2, '0')}/${String(x.d.getMonth() + 1).padStart(2, '0')}`;
+    const linhasDica = x.grupos.filter((y) => y.n).map((y) => `<span><i style="background:${COR_GRAF[y.g.k] || y.g.barra}"></i>${esc(y.g.nome)} <b>${y.n}</b>${modo === 'conversoes' && y.valor ? ' · ' + brl(y.valor).replace(',00', '') : ''}</span>`).join('');
+    const dica = `<b>${dataTxt}</b><div>${x.total} ${x.total === 1 ? um[0] : um[1]}${modo === 'conversoes' ? ' · ' + brl(x.valor).replace(',00', '') : ''}</div>${linhasDica}`;
     const pilha = x.grupos.filter((y) => y.n).reverse().map((y, j) => `<div style="height:${Math.max(3, Math.round((y.n / max) * ALT))}px; background:${COR_GRAF[y.g.k] || y.g.barra}; ${j === 0 ? 'border-radius:7px 7px 0 0;' : ''}"></div>`).join('');
-    return `<div class="gs-dia${eHoje ? ' hoje' : ''}" title="${esc(titulo)}"><span class="gs-tot">${x.total}</span><div class="gs-pilha">${pilha || '<div class="gs-zero"></div>'}</div><span class="gs-rot">${eHoje ? 'Hoje' : rot}</span></div>`;
+    const topo = modo === 'conversoes' ? (x.total ? curto(x.valor) : '0') : x.total;
+    return `<div class="gs-dia${eHoje ? ' hoje' : ''}" data-dica="${esc(dica)}" tabindex="0" aria-label="${esc(dataTxt + ': ' + x.total + ' ' + (x.total === 1 ? um[0] : um[1]))}"><span class="gs-tot">${topo}</span><div class="gs-pilha">${pilha || '<div class="gs-zero"></div>'}</div><span class="gs-rot">${eHoje ? 'Hoje' : rot}</span></div>`;
   }).join('');
   const grade = [0.33, 0.66, 1].map((f) => `<div class="gs-linha" style="bottom:${28 + Math.round(f * ALT)}px"></div>`).join('');
   const usados = GRUPOS.map((g) => ({ g, n: porDia.reduce((a, x) => a + x.grupos.find((y) => y.g === g).n, 0) })).filter(({ g, n }) => n > 0 || grupoVisivel(g));
   const legenda = usados.map(({ g, n }) => `<span><i style="background:${COR_GRAF[g.k] || g.barra}"></i>${esc(g.nome)} <b>${n}</b></span>`).join('');
   const d = antes ? Math.round(((total - antes) / antes) * 100) : null;
-  return `<div class="card" style="flex:2 1 560px; min-width:0">
+  const titulo = modo === 'conversoes' ? 'Conversões da semana' : 'Conversas da semana';
+  const sub = modo === 'conversoes' ? 'Vendas registradas em cada dia, com o valor, separadas pela origem de quem comprou' : 'Quem conversou com você em cada dia (novos e antigos), separado por origem';
+  return `<div class="card" id="card-gs" style="flex:2 1 560px; min-width:0">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px">
-      <div><h2 style="margin:0">Conversas da semana</h2><div style="font-size:13px; color:var(--tx3); margin-top:4px">Quem conversou com você em cada dia (novos e antigos), separado por origem</div></div>
-      <div style="text-align:right"><div class="num" style="font-size:26px; font-weight:600">${total}</div><div style="font-size:12px; color:${d != null && d < 0 ? 'var(--tx2)' : 'var(--verde-claro)'}">${d == null ? (antes === 0 && total ? 'sem conversas na semana anterior' : '') : `${d >= 0 ? '+' : ''}${d}% vs semana anterior (${antes})`}</div></div>
+      <div><div class="gs-modo-box"><button type="button" class="gs-modo" id="gs-modo" aria-haspopup="menu" aria-expanded="false"><h2 style="margin:0">${titulo}</h2>${icone('seta_baixo', 16)}</button>
+        <div class="gs-menu oculto" id="gs-menu" role="menu">${[['conversas', 'Conversas'], ['conversoes', 'Conversões']].map(([k, n]) => `<button type="button" role="menuitemradio" aria-checked="${modo === k}" data-gs-modo="${k}">${n}</button>`).join('')}</div></div>
+        <div style="font-size:13px; color:var(--tx3); margin-top:4px">${sub}</div></div>
+      <div style="text-align:right"><div class="num" style="font-size:26px; font-weight:600">${total}${modo === 'conversoes' ? ` <span style="font-size:15px; color:var(--tx2); font-weight:500">${total === 1 ? 'venda' : 'vendas'} · ${brl(valorTot).replace(',00', '')}</span>` : ''}</div><div style="font-size:12px; color:${d != null && d < 0 ? 'var(--tx2)' : 'var(--verde-claro)'}">${d == null ? (antes === 0 && total ? `sem ${um[1]} na semana anterior` : '') : `${d >= 0 ? '+' : ''}${d}% vs semana anterior (${antes})`}</div></div>
     </div>
-    <div class="gs" style="height:${ALT + 60}px">${grade}${barras}</div>
+    <div class="gs" style="height:${ALT + 60}px">${grade}${barras}<div class="gs-dica oculto" id="gs-dica" role="status"></div></div>
     <div class="legenda gs-leg">${legenda}</div>
   </div>`;
+}
+// troca Conversas/Conversões e a etiqueta que segue o mouse
+function ligarGraficoSemana() {
+  const card = $('card-gs'); if (!card) return;
+  const bt = $('gs-modo'), menu = $('gs-menu');
+  bt.addEventListener('click', (ev) => { ev.stopPropagation(); const abrir = menu.classList.contains('oculto'); menu.classList.toggle('oculto', !abrir); bt.setAttribute('aria-expanded', String(abrir)); });
+  document.addEventListener('click', function fecha(ev) { if (!document.body.contains(menu)) return document.removeEventListener('click', fecha); if (!menu.contains(ev.target)) { menu.classList.add('oculto'); bt.setAttribute('aria-expanded', 'false'); } });
+  menu.querySelectorAll('[data-gs-modo]').forEach((b) => b.addEventListener('click', () => {
+    graficoSemana._modo = b.dataset.gsModo;
+    card.outerHTML = graficoSemana(graficoSemana._base); ligarGraficoSemana();
+  }));
+  const gs = card.querySelector('.gs'), dica = $('gs-dica');
+  let atual = null;
+  const mostrar = (dia, x, y) => {
+    if (atual !== dia) { atual?.classList.remove('ativo'); dia.classList.add('ativo'); atual = dia; dica.innerHTML = dia.dataset.dica; }
+    gs.classList.add('foco'); dica.classList.remove('oculto');
+    const r = gs.getBoundingClientRect(); const w = dica.offsetWidth, h = dica.offsetHeight;
+    let left = x - r.left + 14; if (left + w > r.width) left = x - r.left - w - 14; left = Math.max(0, left);
+    let top = y - r.top - h - 10; if (top < 0) top = y - r.top + 16;
+    dica.style.left = left + 'px'; dica.style.top = top + 'px';
+  };
+  const esconder = () => { gs.classList.remove('foco'); atual?.classList.remove('ativo'); atual = null; dica.classList.add('oculto'); };
+  gs.querySelectorAll('.gs-dia').forEach((dia) => {
+    dia.addEventListener('mousemove', (ev) => mostrar(dia, ev.clientX, ev.clientY));
+    dia.addEventListener('click', (ev) => mostrar(dia, ev.clientX, ev.clientY));
+    dia.addEventListener('focus', () => { const r = dia.getBoundingClientRect(); mostrar(dia, r.left + r.width / 2, r.top + 30); });
+    dia.addEventListener('blur', esconder);
+  });
+  gs.addEventListener('mouseleave', esconder);
 }
 function kpiCard(rot, num, obs, delta) {
   return `<div class="card kpi-card"><span class="kpi-rot">${esc(rot)}</span><span class="kpi-num num">${typeof num === 'number' ? num.toLocaleString('pt-BR') : esc(String(num))}</span><span class="kpi-obs">${delta ? `<span class="kpi-delta">${delta}</span>` : ''}<span>${esc(obs)}</span></span></div>`;
@@ -2379,7 +2442,7 @@ function telaDashboard() {
       ${kpiCard('Conversas novas', total, `${total === 1 ? 'conversa' : 'conversas'} no WhatsApp`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
       ${iMeio >= 0 && iMeio !== iVenda ? kpiCard(etapas[iMeio].nome, chegaram[iMeio], `${pct(chegaram[iMeio], total)}% das conversas (${chegaram[iMeio]} de ${total})`, chegaramAnt ? deltaHTML(chegaram[iMeio], chegaramAnt[iMeio]) : '') : ''}
       ${iVenda > 0 ? kpiCard(ev.nome, chegaram[iVenda], iMeio >= 0 && iMeio !== iVenda ? `${pct(chegaram[iVenda], chegaram[iMeio])}% de quem ${etapas[iMeio].nome.toLowerCase()} (${chegaram[iVenda]} de ${chegaram[iMeio]})` : `${pct(chegaram[iVenda], total)}% das conversas`, chegaramAnt ? deltaHTML(chegaram[iVenda], chegaramAnt[iVenda]) : '') : ''}
-      ${kpiCard('Faturamento', brl(fat.soma).replace(',00', ''), `${fat.n} ${fat.n === 1 ? 'ida registrada' : 'idas registradas'}`, fatAnt ? deltaHTML(Math.round(fat.soma), Math.round(fatAnt.soma)) : '')}
+      ${kpiCard('Faturamento', brl(fat.soma).replace(',00', ''), `${fat.n} ${fat.n === 1 ? 'compra registrada' : 'compras registradas'}`, fatAnt ? deltaHTML(Math.round(fat.soma), Math.round(fatAnt.soma)) : '')}
     </div>
     <div class="linha">
       ${graficoSemana(comFiltro(estado.contatos))}
@@ -2408,6 +2471,7 @@ function telaDashboard() {
   if ($('le-so')) $('le-so').addEventListener('change', (ev) => { telaDashboard._soAqui = ev.target.checked; telaDashboard(); $('lista-etapa')?.scrollIntoView({ block: 'nearest' }); });
   document.querySelectorAll('[data-abrir-lead]').forEach((tr) => { const ir = () => { estado.aberto = Number(tr.dataset.abrirLead); estado.tela = 'conversas'; marcarMenu(); desenhar(); }; tr.addEventListener('click', ir); tr.addEventListener('keydown', (k) => { if (k.key === 'Enter') ir(); }); });
   $('tm-segunda').addEventListener('change', (ev2) => { telaDashboard._segunda = ev2.target.checked; tempoResposta(lista); });
+  ligarGraficoSemana();
   tempoResposta(lista);
 }
 
@@ -2797,7 +2861,7 @@ async function abrirConversa(id, semMarcar) {
     <div>${linha('Campanha', c.campanha ? esc(c.campanha) : '')}${linha('Anúncio', c.anuncio_titulo ? esc(c.anuncio_titulo) : '')}${linha('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${linha('Chegou em', `<span class="mono">${fmtD(c.criado_em)}</span>`)}</div>
     ${c.ia_resumo ? `<div class="resumo-ia"><b>${icone('m_ia', 12)} Resumo da IA</b><p>${esc(c.ia_resumo)}</p></div>` : ''}
     ${c.auto_pausado ? `<div class="pausado-box">${icone('ajuda', 14)}<span>Pediu pra não receber mensagens automáticas.</span><button class="link-bt" type="button" id="ld-retomar">Retomar</button></div>` : ''}
-    <div class="fat-box"><small>Total faturado</small><b>${brl(totalL).replace(',00', '')}</b><small>${veioL.length} ${veioL.length === 1 ? 'ida' : 'idas'}${ultimaIda ? ' · última em ' + ultimaIda : ''}${depoisToque != null ? ` · <span style="color:var(--verde-claro); font-weight:600">${brl(depoisToque).replace(',00', '')} depois do retorno</span>` : ''}</small></div>
+    <div class="fat-box"><small>Total faturado</small><b>${brl(totalL).replace(',00', '')}</b><small>${veioL.length} ${veioL.length === 1 ? 'compra' : 'compras'}${ultimaIda ? ' · última em ' + ultimaIda : ''}${depoisToque != null ? ` · <span style="color:var(--verde-claro); font-weight:600">${brl(depoisToque).replace(',00', '')} depois do retorno</span>` : ''}</small></div>
     <div><label for="ld-etapa">Etapa</label><select id="ld-etapa">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
     ${c.agendado_em ? `<div class="dl"><span>Próximo horário</span><span class="mono">${fmtD(c.agendado_em)}</span></div>` : ''}
     <button class="btn-sec" id="ld-ida" type="button">+ Registrar compra</button>
@@ -2967,7 +3031,7 @@ async function desenharVisitas(contatoId) {
       <div><b>${brl(total)}</b><span>gastou no total</span></div>
       <div><b>${faltou}</b><span>${faltou === 1 ? 'falta' : 'faltas'}</span></div>
     </div>
-    ${antes ? `<div style="font-size:12px; color:var(--tx3); margin:6px 0">Já era cliente antes de chamar no WhatsApp (${antes} ${antes === 1 ? 'ida' : 'idas'} antes).</div>` : ''}
+    ${antes ? `<div style="font-size:12px; color:var(--tx3); margin:6px 0">Já era cliente antes de chamar no WhatsApp (${antes} ${antes === 1 ? 'compra' : 'compras'} antes).</div>` : ''}
     <div class="vis-lista">${vs.length ? vs.map((v) => { const [t, cor] = ST[v.status]; const pendente = v.status === 'agendado' && v.data <= hoje;
       return `<div class="vis-item"><span class="vis-data">${v.data.split('-').reverse().join('/')}</span>
         <span style="color:${cor}; font-weight:600">${t}${pendente ? ' · confirmar' : ''}</span>
