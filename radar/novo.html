@@ -1313,7 +1313,7 @@
       <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Eco, sua IA assistente"><span class="mi scan-nav-av"></span><span class="mt"><b>Eco</b><small>sua IA assistente</small></span></button>
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
-      <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Clientes</span></button>
+      <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Retenção</span></button>
       <button data-tela="rotina"><span class="mi" data-ic="m_tarefas"></span><span class="mt">Tarefas</span><span class="badge oculto" id="badge-hoje"></span></button>
       <div class="grupo">Atendimento</div>
       <button data-tela="conversas"><span class="mi" data-ic="m_conversas"></span><span class="mt">Conversas</span><span class="badge oculto" id="badge-conv" title="Esperando resposta"></span></button>
@@ -2023,7 +2023,7 @@ function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[camp
 function desenhar() {
   if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); }
   ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe', 'ajustes'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Clientes', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
+  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
   aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard' || estado.tela === 'clientes';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
@@ -2371,9 +2371,8 @@ function telaDashboard() {
       ${ultimasConversas(lista)}
     </div>
     ${listaEtapa(lista)}
-    <a class="ir-clientes card" href="#" id="ir-clientes"><span>${icone('m_clientes', 20)}</span><span><b>Quem virou cliente?</b><small>Qualidade por fonte, clientes novos e fidelizados, ${esc(etapaVenda()?.nome || 'vendas')} e por campanha agora ficam em Clientes.</small></span><span class="ir-seta">›</span></a>`;
+`;
   ligarFiltros(telaDashboard);
-  $('ir-clientes').addEventListener('click', (ev2) => { ev2.preventDefault(); estado.tela = 'clientes'; marcarMenu(); desenhar(); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-etapa-res]').forEach((b) => b.addEventListener('click', () => {
     const id = Number(b.dataset.etapaRes); telaDashboard._etapa = telaDashboard._etapa === id ? null : id;
     telaDashboard._soAqui = false; telaDashboard();
@@ -6706,7 +6705,7 @@ const TELAS_EQUIPE = [
   ['crm', 'Funil', 'Mudar a etapa de cada cliente'],
   ['rotina', 'Tarefas', 'Lembretes do dia e quem chamar'],
   ['dashboard', 'Resultados', 'Conversas, funil e de onde vem cada cliente'],
-  ['clientes', 'Clientes', 'Quem virou cliente, voltou e quanto gastou'],
+  ['clientes', 'Retenção', 'Quem virou cliente, voltou e quanto gastou'],
   ['links', 'Links rastreáveis', 'Criar e ver os links'],
   ['modelos', 'Mensagens', 'Modelos e mensagens automáticas'],
   ['ia', 'Atendente IA 24h', 'Montar e mudar as trilhas da IA'],
@@ -7222,8 +7221,8 @@ function scanBasico(pergunta) {
     const mes = cs.filter((c) => { const d = new Date(c.criado_em); const h = new Date(); return d.getMonth() === h.getMonth() && d.getFullYear() === h.getFullYear(); });
     const g = {}; mes.forEach((c) => { const n = (ORIGEM[c.origem] || ORIGEM.outro || { nome: 'Outro' }).nome; g[n] = (g[n] || 0) + 1; });
     const linhas = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, v]) => `• ${n}: **${v}** de ${mes.length} (${pctTxt(v, mes.length)})`).join('\n');
-    return { rosto: 'feliz', texto: mes.length ? `Este mês chegaram **${mes.length}** conversas novas:\n${linhas}\n\nPra ver quem virou cliente de cada origem, abra a aba Clientes.` : 'Ainda não chegou conversa nova este mês.',
-      acoes: mes.length ? [{ rot: 'Abrir Clientes', fazer: () => { fecharScan(); irPara('clientes'); } }] : null };
+    return { rosto: 'feliz', texto: mes.length ? `Este mês chegaram **${mes.length}** conversas novas:\n${linhas}\n\nPra ver quem virou cliente de cada origem, abra a aba Retenção.` : 'Ainda não chegou conversa nova este mês.',
+      acoes: mes.length ? [{ rot: 'Abrir Retenção', fazer: () => { fecharScan(); irPara('clientes'); } }] : null };
   }
   if (/hoje|como est|resumo|conversas/.test(q)) {
     const hoje = desde(0).length; const sete = desde(6).length;
