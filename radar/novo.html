@@ -669,6 +669,13 @@
   .seq-modelo { display:flex; gap:8px; align-items:flex-start; font-size:13px; cursor:pointer; }
   .seq-modelo small { display:block; color:var(--tx3); margin-top:2px; }
   .seq-resumo { font-size:12px; color:var(--tx3); }
+  .lk-ics { display:inline-flex; gap:6px; vertical-align:middle; }
+  .ic-bt { width:36px; height:36px; padding:0 !important; display:inline-flex !important; align-items:center; justify-content:center; }
+  .ic-bt.ativo { color:var(--verde); border-color:var(--verde-bd); }
+  .lk-utm { display:flex; flex-direction:column; gap:10px; padding:14px; border:1px solid var(--line2); border-radius:12px; }
+  .lk-utm-campos { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+  .lk-utm-acoes { display:flex; gap:8px; flex-wrap:wrap; }
+  .lk-utm small { color:var(--tx3); font-size:12px; }
   #per-aplicar.pulsar { box-shadow:0 0 0 3px rgba(16,185,129,.35); }
   .seq-dias { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; }
   .seq-antigos { display:flex; gap:12px; align-items:center; justify-content:space-between; font-size:13px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; }
@@ -1287,6 +1294,9 @@ const COR = {
 };
 // ícones genéricos (desenhos próprios, não são os logotipos oficiais)
 const IC = {
+  codigo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>',
+  tesoura: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>',
+  etiqueta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>',
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>',
   m_resultados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-6"/></svg>',
@@ -3841,6 +3851,21 @@ function codigoBotaoSite(l) {
 <a href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>`;
 }
 
+// UTMs: parâmetros dinâmicos da Meta (colar em "Parâmetros de URL" do anúncio)
+const UTMS_META = 'utm_source={{site_source_name}}&utm_medium={{placement}}&utm_campaign={{campaign.name}}&utm_term={{adset.name}}&utm_content={{ad.name}}&campaign_id={{campaign.id}}&adset_id={{adset.id}}&ad_id={{ad.id}}';
+const CAMPOS_UTM = [['utm_source', 'Origem', 'instagram'], ['utm_medium', 'Meio', 'bio'], ['utm_campaign', 'Campanha', 'lead-dezembro'], ['utm_content', 'Conteúdo', 'botao-topo']];
+function utmsDe(l) { const p = new URLSearchParams(l.utms || ''); return Object.fromEntries(CAMPOS_UTM.map(([k]) => [k, p.get(k) || ''])); }
+function linkCurtoComUtm(l) { return urlDoLink(l) + (l.utms ? '&' + l.utms : ''); }
+function painelUtm(l) {
+  const u = utmsDe(l);
+  return `<div class="lk-utm">
+    <div class="lk-utm-campos">${CAMPOS_UTM.map(([k, n, ex]) => `<div><label for="utm-${l.id}-${k}">${n}</label><input id="utm-${l.id}-${k}" data-utm="${k}" type="text" value="${esc(u[k])}" placeholder="${ex}"></div>`).join('')}</div>
+    <div class="lk-utm-acoes"><button class="btn mini" type="button" data-utm-salvar="${l.id}">Salvar UTMs</button>
+      <button class="btn-sec mini" type="button" data-copiar-meta title="Parâmetros pra colar no anúncio da Meta (Parâmetros de URL)">${icone('copiar', 14)} UTMs para o Meta</button></div>
+    <small>As UTMs fixas marcam a campanha de quem chegar por esse link. As “UTMs para o Meta” vão no anúncio, em Parâmetros de URL: a Meta preenche campanha, conjunto e anúncio sozinha.</small>
+  </div>`;
+}
+
 async function telaLinks() {
   const admin = estado.perfil?.papel === 'admin';
   // mensagens que chegaram por link (inclui quem já era contato)
@@ -3869,9 +3894,14 @@ async function telaLinks() {
       <td style="padding:12px 6px">${avancou}</td>
       <td style="padding:12px 6px; white-space:nowrap">
         <button class="btn-sec" data-ver="${l.id}">Ver mensagens</button>
-        <button class="btn-sec" data-copiar="${l.id}">${ehSite ? 'Copiar código do botão' : 'Copiar'}</button>
+        <span class="lk-ics">
+          ${ehSite ? `<button class="btn-sec ic-bt" data-copiar="${l.id}" title="Copiar código do botão (script + botão)" aria-label="Copiar código do botão">${icone('codigo', 16)}</button>
+          <button class="btn-sec ic-bt" data-curto="${l.id}" title="Copiar link curto (pra página sem script)" aria-label="Copiar link curto">${icone('tesoura', 16)}</button>`
+          : `<button class="btn-sec ic-bt" data-curto="${l.id}" title="Copiar link" aria-label="Copiar link">${icone('copiar', 16)}</button>`}
+          <button class="btn-sec ic-bt${l.utms ? ' ativo' : ''}" data-utm="${l.id}" title="UTMs" aria-label="UTMs" aria-expanded="${telaLinks._utm === l.id}">${icone('etiqueta', 16)}</button>
+        </span>
         ${admin ? `<button class="btn-sec" data-ativar="${l.id}" data-estado="${l.ativo ? '0' : '1'}">${l.ativo ? 'Desativar' : 'Ativar'}</button>` : ''}
-      </td></tr>`;
+      </td></tr>${telaLinks._utm === l.id ? `<tr><td colspan="5" style="padding:0 6px 14px">${painelUtm(l)}</td></tr>` : ''}`;
   }).join('');
 
   $('tela-links').innerHTML = `<div style="display:flex; flex-direction:column; gap:18px">
@@ -3902,8 +3932,29 @@ async function telaLinks() {
   document.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => verMensagensDoLink(Number(b.dataset.ver))));
   document.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', async () => {
     const l = estado.links.find((x) => x.id === Number(b.dataset.copiar));
-    try { await navigator.clipboard.writeText(l.tipo === 'site' ? codigoBotaoSite(l) : urlDoLink(l)); b.textContent = 'Copiado ✓'; if (l.tipo === 'site') toast('Código copiado. Cole no site: o script antes de </head> e o botão onde quiser.'); }
+    try { await navigator.clipboard.writeText(l.tipo === 'site' ? codigoBotaoSite(l) : linkCurtoComUtm(l)); if (l.tipo === 'site') toast('Código copiado. Cole no site: o script antes de </head> e o botão onde quiser.'); }
     catch (_) { toast('Selecione o endereço e copie com Ctrl + C.'); }
+  }));
+  document.querySelectorAll('[data-curto]').forEach((b) => b.addEventListener('click', async () => {
+    const l = estado.links.find((x) => x.id === Number(b.dataset.curto));
+    try { await navigator.clipboard.writeText(linkCurtoComUtm(l)); toast('Link copiado.'); } catch (_) { toast('Não consegui copiar.', true); }
+  }));
+  document.querySelectorAll('button[data-utm]').forEach((b) => b.addEventListener('click', () => {
+    const id = Number(b.dataset.utm); telaLinks._utm = telaLinks._utm === id ? null : id; telaLinks();
+  }));
+  document.querySelectorAll('[data-copiar-meta]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(UTMS_META); toast('UTMs copiadas. Cole em Parâmetros de URL do anúncio.'); } catch (_) { toast('Não consegui copiar.', true); }
+  }));
+  document.querySelectorAll('[data-utm-salvar]').forEach((b) => b.addEventListener('click', async () => {
+    const id = Number(b.dataset.utmSalvar); const box = b.closest('.lk-utm');
+    const p = new URLSearchParams();
+    box.querySelectorAll('input[data-utm]').forEach((i) => { const v = i.value.trim(); if (v) p.set(i.dataset.utm, v); });
+    b.disabled = true;
+    const r = await chamarAdmin({ acao: 'salvar_utms', id, utms: p.toString() });
+    b.disabled = false;
+    if (!r.ok) { toast(r.erro || 'Não consegui salvar.', true); return; }
+    const l = estado.links.find((x) => x.id === id); if (l) l.utms = p.toString() || null;
+    toast('UTMs salvas.'); telaLinks();
   }));
   document.querySelectorAll('[data-ativar]').forEach((b) => b.addEventListener('click', async () => {
     const r = await chamarAdmin({ acao: 'ativar_link', id: Number(b.dataset.ativar), ativo: b.dataset.estado === '1' });
@@ -3921,7 +3972,7 @@ async function telaLinks() {
     const tipo = document.querySelector('[name="lk-tipo"]:checked')?.value || 'padrao';
     const r = await chamarAdmin({ acao: 'criar_link', site_id: estado.site, nome: $('lk-nome').value, numero: $('lk-num').value, mensagem: $('lk-msg').value, tipo });
     if (!r.ok) { $('lk-status').textContent = r.erro || 'Erro.'; $('lk-status').style.color = 'var(--alerta)'; return; }
-    toast(tipo === 'site' ? 'Botão criado. Clique em “Copiar código do botão” e cole no site.' : 'Link criado. Clique em Copiar pra usar.');
+    toast(tipo === 'site' ? 'Botão criado. Clique no ícone </> pra copiar o código e cole no site.' : 'Link criado. Clique no ícone de copiar pra usar.');
     await carregar();
   });
 }
