@@ -926,7 +926,8 @@
   .menu-eu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--tx); font: inherit; font-size: 14px; padding: 10px; border-radius: 9px; cursor: pointer; text-align: left; }
   .menu-eu button:hover, .menu-eu button:focus-visible { background: var(--solido-2); outline: none; }
   .menu-eu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
-  .menu-eu .eu-cab small { color: var(--verde-claro); }
+  .menu-eu .eu-lapis { margin-left: auto; display: inline-flex; color: var(--tx3); }
+  .menu-eu .eu-cab:hover .eu-lapis { color: var(--verde-claro); }
   .eu-seta { margin-left: auto; display: inline-flex; color: var(--tx3); transform: rotate(-90deg); transition: transform .2s; }
   .menu-eu [aria-expanded="true"] .eu-seta { transform: none; color: var(--verde-claro); }
   .eu-clientes { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; margin: 0 0 4px 14px; padding-left: 8px; border-left: 1px solid var(--line); animation: nc-entra-dir .18s ease-out; }
@@ -6366,7 +6367,7 @@ $('bt-eu').addEventListener('click', (ev) => {
   const m = $('menu-eu');
   if (!m.classList.contains('oculto')) return fecharMenuEu();
   const pe = estado.perfil;
-  m.innerHTML = `<button role="menuitem" type="button" data-eu="perfil" class="eu-cab"><span class="eu-topo-av">${fotoHTML(pe.foto_path, pe.nome, 32)}</span><span class="eu-topo-txt"><b>${esc(pe.nome || 'Você')}</b><small>Editar perfil e senha</small></span></button><hr>
+  m.innerHTML = `<button role="menuitem" type="button" data-eu="perfil" class="eu-cab"><span class="eu-topo-av">${fotoHTML(pe.foto_path, pe.nome, 32)}</span><span class="eu-topo-txt"><b>${esc(pe.nome || 'Você')}</b></span><span class="eu-lapis" aria-hidden="true">${icone('lapis', 15)}</span><span class="oculto">Editar perfil</span></button><hr>
     ${ehEquipe() || ehAdmin() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
     ${cuidaDaEquipe() ? `<button role="menuitem" type="button" data-eu="equipe">${icone('equipe', 16)} Equipe</button>` : ''}
     ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="clientes" aria-expanded="false">${icone('m_clientes', 16)} Meus clientes<span class="eu-seta" aria-hidden="true">${icone('seta_baixo', 15)}</span></button>
@@ -6459,21 +6460,43 @@ function abrirPerfil() {
       <form id="pf-form" style="display:flex; flex-direction:column; gap:10px">
         <div><label for="pf-senha">Nova senha</label><input id="pf-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8, com Aa, número e símbolo"><p class="ajuda" style="margin:4px 0 0">${SENHA_REGRA}.</p></div>
         <div><label for="pf-senha2">Repita a nova senha</label><input id="pf-senha2" type="password" autocomplete="new-password" minlength="8"></div>
+        <div><label for="pf-codigo">Código enviado pro seu e-mail</label>
+          <div style="display:flex; gap:8px"><input id="pf-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6 dígitos" style="flex:1; min-width:0"><button class="btn-sec" type="button" id="pf-enviar-cod">Enviar código</button></div>
+          <p class="ajuda" style="margin:4px 0 0">Por segurança, a senha só muda com o código que chega no seu e-mail.</p></div>
         <p class="ajuda" id="pf-status" role="status" style="margin:0"></p>
         <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button><button class="btn" type="submit">Trocar senha</button></div>
       </form></div>`;
   document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
   dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
   dlg.querySelector('#pf-foto').addEventListener('click', () => { dlg.close(); $('quem-arq').click(); });
+  const st = dlg.querySelector('#pf-status');
+  const aviso = (t, tipo) => { st.textContent = t; st.style.color = tipo === 'erro' ? '#F87171' : tipo === 'ok' ? 'var(--verde)' : 'var(--tx2)'; };
+  // 1) manda o código (reautenticação do Supabase) pro e-mail de quem está logado
+  const btCod = dlg.querySelector('#pf-enviar-cod'); let espera = null;
+  btCod.addEventListener('click', async () => {
+    btCod.disabled = true; aviso('Enviando código…');
+    const { data: { user } } = await sb.auth.getUser();
+    const { error } = await sb.auth.reauthenticate();
+    if (error) { btCod.disabled = false; aviso('Não enviou o código: ' + (/rate|seconds|many/i.test(error.message) ? 'espere um minuto e tente de novo.' : error.message), 'erro'); return; }
+    const em = String(user?.email || ''); const [u, d] = em.split('@');
+    aviso(`Código enviado pra ${u ? u.slice(0, 2) + '•••@' + d : 'seu e-mail'}. Olhe também o spam.`, 'ok');
+    let t = 60; btCod.textContent = `Reenviar (${t}s)`;
+    clearInterval(espera); espera = setInterval(() => { t--; if (t <= 0) { clearInterval(espera); btCod.disabled = false; btCod.textContent = 'Reenviar código'; } else btCod.textContent = `Reenviar (${t}s)`; }, 1000);
+    dlg.querySelector('#pf-codigo').focus();
+  });
+  dlg.addEventListener('close', () => clearInterval(espera));
+  // 2) troca a senha só com o código
   dlg.querySelector('#pf-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const s1 = dlg.querySelector('#pf-senha').value, s2 = dlg.querySelector('#pf-senha2').value; const st = dlg.querySelector('#pf-status');
-    { const f = senhaFraca(s1); if (f) { st.textContent = f; st.style.color = 'var(--alerta)'; return; } }
-    if (s1 !== s2) { st.textContent = 'As duas senhas estão diferentes.'; st.style.color = 'var(--alerta)'; return; }
-    st.textContent = 'Salvando…'; st.style.color = 'var(--tx2)';
-    const { error } = await sb.auth.updateUser({ password: s1 });
-    st.textContent = error ? 'Não trocou: ' + error.message : 'Senha trocada.'; st.style.color = error ? 'var(--alerta)' : 'var(--verde)';
-    if (!error) { dlg.querySelector('#pf-senha').value = ''; dlg.querySelector('#pf-senha2').value = ''; }
+    const s1 = dlg.querySelector('#pf-senha').value, s2 = dlg.querySelector('#pf-senha2').value; const cod = dlg.querySelector('#pf-codigo').value.replace(/\s/g, '');
+    { const f = senhaFraca(s1); if (f) { aviso(f, 'erro'); return; } }
+    if (s1 !== s2) { aviso('As duas senhas estão diferentes.', 'erro'); return; }
+    if (!/^\d{6,10}$/.test(cod)) { aviso('Clique em "Enviar código" e digite o código que chegou no seu e-mail.', 'erro'); return; }
+    aviso('Salvando…');
+    const { error } = await sb.auth.updateUser({ password: s1, nonce: cod });
+    if (error) { aviso(/nonce|reauth|otp|expired|invalid/i.test(error.message) ? 'Código errado ou vencido. Peça outro e tente de novo.' : 'Não trocou: ' + error.message, 'erro'); return; }
+    aviso('Senha trocada.', 'ok');
+    ['#pf-senha', '#pf-senha2', '#pf-codigo'].forEach((x) => { dlg.querySelector(x).value = ''; });
   });
   dlg.showModal();
 }
