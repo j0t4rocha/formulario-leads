@@ -958,6 +958,27 @@
   .ac-num { font-variant-numeric: tabular-nums; }
   nav .menu button.trancado-menu .badge { display: none; }
   dialog.modal.nc-modal { margin: 9vh auto auto; width: min(560px, 94vw); max-height: 92vh; overflow: auto; background: rgba(22, 27, 31, .58); backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 30px 90px rgba(0,0,0,.55); }
+  .cl-modal { width: min(620px, 94vw) !important; }
+  .cl-topo { display: flex; gap: 10px; padding: 10px 22px 6px; } .cl-topo input { flex: 1; min-width: 0; background: var(--campo); border: 1px solid var(--campo-bd); border-radius: 10px; padding: 11px 13px; color: var(--tx); font: inherit; outline: none; } .cl-topo input:focus { border-color: var(--verde); }
+  .cl-lista { display: flex; flex-direction: column; gap: 8px; padding: 8px 22px 22px; }
+  .cl-item { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.03); overflow: hidden; }
+  .cl-item.aberto { border-color: var(--verde-bd); }
+  .cl-linha { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+  .cl-linha:hover { background: rgba(255,255,255,.03); }
+  .cl-seta { display: inline-flex; color: var(--tx3); transform: rotate(-90deg); transition: transform .2s; }
+  .cl-item.aberto .cl-seta { transform: none; color: var(--verde-claro); }
+  .cl-av { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--verde-bg); color: var(--verde-claro); font-weight: 800; flex: none; overflow: hidden; }
+  .cl-av.mini { width: 26px; height: 26px; border-radius: 50%; }
+  .cl-nome { flex: 1; min-width: 0; } .cl-nome b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cl-nome small { color: var(--tx3); font-size: 12px; }
+  .cl-linha .btn-sec { padding: 7px 11px; font-size: 13px; }
+  .cl-contas { display: flex; flex-direction: column; gap: 4px; padding: 4px 12px 12px 44px; animation: nc-entra-dir .2s ease-out; }
+  .cl-conta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 10px; padding: 8px 10px; color: var(--tx); font: inherit; cursor: pointer; }
+  .cl-conta:hover { border-color: var(--line); background: rgba(255,255,255,.04); }
+  .cl-ver { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--verde-claro); font-weight: 700; }
+  .faixa-vc { position: fixed; z-index: 95; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 14px; background: rgba(10,20,15,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(52,211,153,.45); box-shadow: 0 12px 40px rgba(0,0,0,.45); color: var(--tx); font-size: 13.5px; }
+  .faixa-vc > svg { color: var(--verde-claro); flex: none; }
+  .faixa-vc small { display: block; color: var(--tx3); font-size: 12px; }
+  .faixa-vc .btn { padding: 7px 14px; min-height: 0; }
   dialog.modal.nc-modal::backdrop { background: rgba(0,0,0,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   html[data-tema="claro"] dialog.modal.nc-modal { background: rgba(255,255,255,.72); border-color: rgba(15,26,19,.10); }
   .nc-cab { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 6px; }
@@ -4893,6 +4914,79 @@ function marcarMenu() {
 }
 $('bt-novo-cliente').addEventListener('click', () => abrirNovoCliente());
 
+// ---------- Meus clientes (admin): lista com setinha, logins de cada um e "ver como" ----------
+async function abrirMeusClientes() {
+  const dlg = document.createElement('dialog'); dlg.className = 'modal nc-modal cl-modal';
+  dlg.innerHTML = `<div class="nc-cab"><h2>Meus clientes</h2><button type="button" class="nc-x" data-fechar aria-label="Fechar">×</button></div>
+    <div class="cl-topo"><label for="cl-busca" class="oculto">Buscar cliente</label><input id="cl-busca" type="search" placeholder="Buscar cliente" autocomplete="off">
+      <button type="button" class="btn" data-criar>+ Criar cliente</button></div>
+    <div class="cl-lista" id="cl-lista"><p class="ajuda" style="margin:0">Carregando…</p></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  const q = (x) => dlg.querySelector(x);
+  q('[data-fechar]').addEventListener('click', () => dlg.close());
+  q('[data-criar]').addEventListener('click', () => { dlg.close(); abrirNovoCliente(); });
+  dlg.showModal();
+  const { data: perfis } = await sb.from('perfis').select('user_id, nome, papel, telas, numeros, site_id, foto_path').not('site_id', 'is', null);
+  const abertos = new Set();
+  const pintar = () => {
+    const termo = semAc(q('#cl-busca').value.trim());
+    const sites = (estado.sites || []).filter((s) => !termo || semAc(s.nome).includes(termo));
+    q('#cl-lista').innerHTML = sites.map((s) => {
+      const ps = (perfis || []).filter((p) => p.site_id === s.id).sort((a, b) => (papelDe(a) === 'cliente' ? -1 : 0) - (papelDe(b) === 'cliente' ? -1 : 0));
+      const ab = abertos.has(s.id);
+      return `<div class="cl-item${ab ? ' aberto' : ''}">
+        <div class="cl-linha" data-alternar="${esc(s.id)}" role="button" tabindex="0" aria-expanded="${ab}">
+          <span class="cl-seta" aria-hidden="true">${icone('seta_baixo', 16)}</span>
+          <span class="cl-av">${fotoHTML(s.logo_path, s.nome, 34)}</span>
+          <span class="cl-nome"><b>${esc(s.nome)}</b><small>${ps.length ? ps.length + (ps.length === 1 ? ' acesso' : ' acessos') : 'Sem login ainda'} · ${esc(nomePlano(acessosDe(s)))}</small></span>
+          <button type="button" class="btn-sec" data-abrir="${esc(s.id)}">Abrir painel</button>
+        </div>
+        ${ab ? `<div class="cl-contas">${ps.length ? ps.map((p) => `<button type="button" class="cl-conta" data-ver="${esc(p.user_id)}" data-site="${esc(s.id)}">
+            <span class="cl-av mini">${fotoHTML(p.foto_path, p.nome, 26)}</span><span class="cl-nome"><b>${esc(p.nome || 'Sem nome')}</b><small>${esc(PAPEIS[papelDe(p)]?.nome || 'Dono')}</small></span><span class="cl-ver">${icone('olho', 14)} Ver como</span></button>`).join('')
+          : `<p class="ajuda" style="margin:0">Nenhum login criado. <button type="button" class="link-bt" data-criar-acesso="${esc(s.id)}">Criar acesso</button></p>`}</div>` : ''}
+      </div>`;
+    }).join('') || '<p class="ajuda" style="margin:0">Nenhum cliente encontrado.</p>';
+    dlg.querySelectorAll('[data-alternar]').forEach((l) => {
+      const alt = () => { const id = l.dataset.alternar; abertos.has(id) ? abertos.delete(id) : abertos.add(id); pintar(); };
+      l.addEventListener('click', (ev) => { if (!ev.target.closest('[data-abrir]')) alt(); });
+      l.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === l) { ev.preventDefault(); alt(); } });
+    });
+    dlg.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', () => { dlg.close(); trocarCliente(b.dataset.abrir, 'dashboard'); }));
+    dlg.querySelectorAll('[data-criar-acesso]').forEach((b) => b.addEventListener('click', () => { dlg.close(); telaConfig._aba = 'acessos'; trocarCliente(b.dataset.criarAcesso, 'config'); }));
+    dlg.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => {
+      const p = (perfis || []).find((x) => x.user_id === b.dataset.ver); const s = (estado.sites || []).find((x) => x.id === b.dataset.site);
+      if (p && s) { dlg.close(); verComo(s, p); }
+    }));
+  };
+  q('#cl-busca').addEventListener('input', pintar);
+  pintar(); q('#cl-busca').focus();
+}
+function trocarCliente(siteId, tela) {
+  if (estado.perfilReal) sairVerComo(true);
+  estado.site = siteId; $('sel-site').value = siteId; estado.novoCliente = false;
+  estado.tela = tela; marcarMenu(); carregar();
+}
+// "Ver como": o admin vê o painel do cliente como aquela pessoa vê (só na tela; o login continua sendo o do admin)
+function verComo(site, p) {
+  if (!estado.perfilReal) estado.perfilReal = estado.perfil;
+  estado.perfil = { ...p, site_id: site.id, user_id: estado.perfilReal.user_id };
+  estado.site = site.id; $('sel-site').value = site.id; estado.novoCliente = false;
+  $('bloco-cliente').classList.add('oculto'); $('menu-config').classList.add('oculto');
+  estado.tela = ehEquipe() ? (telasDe(estado.perfil)[0] || 'conversas') : 'dashboard'; marcarMenu();
+  $('faixa-vercomo')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="faixa-vercomo" class="faixa-vc" role="status">${icone('olho', 16)}<span>Vendo como <b>${esc(p.nome || 'Sem nome')}</b> · ${esc(PAPEIS[papelDe(p)]?.nome || 'Dono')} · ${esc(site.nome)}<small>O que você fizer aqui sai como admin.</small></span><button type="button" class="btn" id="bt-sair-vc">Sair</button></div>`);
+  $('bt-sair-vc').addEventListener('click', () => sairVerComo());
+  desenharEu(); carregar();
+}
+function sairVerComo(semRecarregar) {
+  if (!estado.perfilReal) return;
+  estado.perfil = estado.perfilReal; estado.perfilReal = null;
+  $('bloco-cliente').classList.remove('oculto'); $('menu-config').classList.remove('oculto'); $('menu-ia').classList.remove('oculto');
+  $('faixa-vercomo')?.remove(); desenharEu();
+  if (semRecarregar === true) return;
+  estado.tela = 'dashboard'; marcarMenu(); carregar();
+}
+
 // ---------- Novo cliente: pop-up de vidro em 3 etapas (Dados › Liberar › Login) ----------
 function abrirNovoCliente() {
   const lib = liberarPadraoNovo();
@@ -6294,9 +6388,9 @@ $('bt-eu').addEventListener('click', (ev) => {
   ev.stopPropagation();
   const m = $('menu-eu');
   if (!m.classList.contains('oculto')) return fecharMenuEu();
-  m.innerHTML = `${ehEquipe() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
+  m.innerHTML = `${ehEquipe() || ehAdmin() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
     ${cuidaDaEquipe() ? `<button role="menuitem" type="button" data-eu="equipe">${icone('equipe', 16)} Equipe</button>` : ''}
-    ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="acessos">${icone('chaves', 16)} Acessos dos clientes</button>` : ''}
+    ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="clientes">${icone('m_clientes', 16)} Meus clientes</button>` : ''}
     <button role="menuitem" type="button" data-eu="perfil">${icone('perfil', 16)} Perfil</button>
     <hr><button role="menuitem" type="button" data-eu="sair">${icone('sair', 16)} Sair</button>`;
   m.style.top = ($('bt-eu').offsetTop + $('bt-eu').offsetHeight + 6) + 'px';
@@ -6308,6 +6402,7 @@ $('bt-eu').addEventListener('click', (ev) => {
     if (k === 'sair') return $('bt-sair').click();
     if (k === 'perfil') return abrirPerfil();
     if (k === 'plano') return abrirSeuPlano();
+    if (k === 'clientes') return abrirMeusClientes();
     if (k === 'acessos' || k === 'equipe') { estado.tela = k; marcarMenu(); desenhar(); }
   }));
 });
