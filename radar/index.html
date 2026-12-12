@@ -669,7 +669,17 @@
   .seq-modelo { display:flex; gap:8px; align-items:flex-start; font-size:13px; cursor:pointer; }
   .seq-modelo small { display:block; color:var(--tx3); margin-top:2px; }
   .seq-resumo { font-size:12px; color:var(--tx3); }
+  .lk-ics { display:inline-flex; gap:6px; vertical-align:middle; }
+  .ic-bt { width:36px; height:36px; padding:0 !important; display:inline-flex !important; align-items:center; justify-content:center; }
+  .ic-bt.ativo { color:var(--verde); border-color:var(--verde-bd); }
+  .lk-utm { display:flex; flex-direction:column; gap:10px; padding:14px; border:1px solid var(--line2); border-radius:12px; }
+  .lk-utm-campos { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+  .lk-utm-acoes { display:flex; gap:8px; flex-wrap:wrap; }
+  .lk-utm small { color:var(--tx3); font-size:12px; }
+  #per-aplicar.pulsar { box-shadow:0 0 0 3px rgba(16,185,129,.35); }
   .seq-dias { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; }
+  .seq-antigos { display:flex; gap:12px; align-items:center; justify-content:space-between; font-size:13px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; }
+  .seq-antigos > span > b { display:block; } .seq-antigos > span > small { display:block; color:var(--tx3); font-size:12px; margin-top:2px; }
   .pausado-box { display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:12px; border:1px dashed var(--line2); font-size:13px; color:var(--tx2); }
   .wa-hist { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--solido); }
   .wa-hist-ic { width:28px; height:28px; flex:0 0 28px; border-radius:8px; display:grid; place-items:center; background:rgba(16,185,129,.12); color:var(--verde-claro); }
@@ -1239,6 +1249,7 @@
           <label for="per-de" class="oculto">De</label><input type="date" id="per-de">
           <span style="color:var(--tx3)">até</span>
           <label for="per-ate" class="oculto">Até</label><input type="date" id="per-ate">
+          <button class="btn mini" type="button" id="per-aplicar">Aplicar</button>
         </span>
         <button class="btn-sec bt-ic" id="bt-atualizar" type="button" title="Atualizar" aria-label="Atualizar"></button>
       </div>
@@ -1283,6 +1294,9 @@ const COR = {
 };
 // ícones genéricos (desenhos próprios, não são os logotipos oficiais)
 const IC = {
+  codigo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>',
+  tesoura: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>',
+  etiqueta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>',
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>',
   m_resultados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-6"/></svg>',
@@ -1655,13 +1669,15 @@ async function atualizarCreditos() {
 
 function etapaDe(c) { return estado.etapas.find((e) => e.id === c.etapa_id) || null; }
 function hojeISODe(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+// datas do período personalizado que valem (só mudam no botão Aplicar)
+const perAplicado = { de: '', ate: '' };
 function intervaloPeriodo() {
   const v = $('sel-periodo').value; const agora = new Date();
   const ini = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   if (v === 'hoje') return [ini(agora), null];
   if (v === 'mes') return [new Date(agora.getFullYear(), agora.getMonth(), 1), null];
   if (v === 'custom') {
-    const de = $('per-de').value, ate = $('per-ate').value;
+    const de = perAplicado.de, ate = perAplicado.ate;
     return [de ? new Date(de + 'T00:00:00') : null, ate ? new Date(ate + 'T23:59:59.999') : null];
   }
   return [new Date(Date.now() - Number(v) * 864e5), null];
@@ -1670,7 +1686,7 @@ function textoPeriodo() {
   const v = $('sel-periodo').value;
   if (v !== 'custom') return $('sel-periodo').selectedOptions[0]?.textContent.toLowerCase() || '';
   const f = (d) => d ? d.split('-').reverse().join('/') : '…';
-  return `de ${f($('per-de').value)} até ${f($('per-ate').value)}`;
+  return `de ${f(perAplicado.de)} até ${f(perAplicado.ate)}`;
 }
 function periodoAnterior() {
   const [de, ate] = intervaloPeriodo();
@@ -1717,7 +1733,7 @@ function graficoSemana(base) {
     return `<div class="gs-dia${eHoje ? ' hoje' : ''}" title="${esc(titulo)}"><span class="gs-tot">${x.total}</span><div class="gs-pilha">${pilha || '<div class="gs-zero"></div>'}</div><span class="gs-rot">${eHoje ? 'Hoje' : rot}</span></div>`;
   }).join('');
   const grade = [0.33, 0.66, 1].map((f) => `<div class="gs-linha" style="bottom:${28 + Math.round(f * ALT)}px"></div>`).join('');
-  const usados = GRUPOS.map((g) => ({ g, n: porDia.reduce((a, x) => a + x.grupos.find((y) => y.g === g).n, 0) })).filter(({ g, n }) => n > 0 || g.sempre);
+  const usados = GRUPOS.map((g) => ({ g, n: porDia.reduce((a, x) => a + x.grupos.find((y) => y.g === g).n, 0) })).filter(({ g, n }) => n > 0 || grupoVisivel(g));
   const legenda = usados.map(({ g, n }) => `<span><i style="background:${COR_GRAF[g.k] || g.barra}"></i>${esc(g.nome)} <b>${n}</b></span>`).join('');
   const d = antes ? Math.round(((total - antes) / antes) * 100) : null;
   return `<div class="card" style="flex:2 1 560px; min-width:0">
@@ -1807,6 +1823,13 @@ const GRUPOS = [
   { k: 'outras', nome: 'Indicação e outras', ic: 'indicacao', fundo: '#6EE7B7', cor: '#04130C', barra: '#6EE7B7', origens: ['indicacao', 'outro'] },
   { k: 'organico', nome: 'Não rastreada', ic: 'whatsapp', fundo: 'rgba(37,211,102,.12)', cor: '#25D366', barra: 'var(--cg-direto)', borda: false, origens: ['organico'], sempre: true },
 ];
+// origens que o cliente tem de verdade (filtros e listas não mostram o que ele não usa)
+// padrão: Meta Ads, Google Ads, Link rastreável e Não rastreada; o resto (site, indicação, outro) só com contato
+function origemDisponivel(k) {
+  if (['anuncio_meta', 'google', 'link', 'organico'].includes(k)) return true;
+  return (estado.contatos || []).some((c) => c.origem === k);
+}
+const grupoVisivel = (g) => g.origens.some(origemDisponivel);
 // sem código de site/link e sem anúncio: "Não rastreada" (chamou direto, ou já conversava antes do Radar)
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
 // dias (AAAA-MM-DD) em que o contato teve conversa; sem dado, vale o dia em que chegou
@@ -1879,7 +1902,7 @@ function cardQualidade(lista) {
   };
   const linhas = GRUPOS.map((g) => {
     const doGrupo = lista.filter((c) => grupoDe(c) === g); const r = conta(doGrupo);
-    if (!doGrupo.length && !g.sempre && !voltasBase[g.k] && !reativados[g.k]) return '';
+    if (!doGrupo.length && !grupoVisivel(g) && !voltasBase[g.k] && !reativados[g.k]) return '';
     let html = linha(logoGrupo(g, 28), g.nome, r, voltasBase[g.k] || 0, false, reativados[g.k] || 0);
     if (g.k === 'link') {
       const porLink = {}; doGrupo.forEach((c) => { const k = c.link_id || 0; (porLink[k] = porLink[k] || []).push(c); });
@@ -2071,7 +2094,7 @@ function telaDashboard() {
   const ativas = comFiltro(estado.contatos.filter((c) => ativoEntre(c, pDe, pAte)));
   const totAtivas = ativas.length;
   const linhasOrigem = GRUPOS.map((g) => ({ g, n: ativas.filter((c) => grupoDe(c) === g).length }))
-    .filter(({ g, n }) => n > 0 || g.sempre)
+    .filter(({ g, n }) => n > 0 || grupoVisivel(g))
     .map(({ g, n }) => `<div style="display:flex; align-items:center; gap:12px; padding:8px 0">
       ${logoGrupo(g)}
       <div style="flex:1; min-width:0">
@@ -2133,7 +2156,7 @@ function filtrosResultados(total, totalPeriodo) {
   const f = estado.filtro; const temFiltro = f.origem || f.campanha || f.lugar;
   const opc = (vals, atual, todos) => `<option value="">${todos}</option>` + vals.map((v) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(v)}</option>`).join('');
   return `<div class="card filtros" style="margin-bottom:12px">
-      <div><label for="fl-origem">De onde veio</label><select id="fl-origem">${`<option value="">Todas as origens</option>` + Object.entries(ORIGEM).map(([k, o]) => `<option value="${k}" ${k === f.origem ? 'selected' : ''}>${o.nome}</option>`).join('')}</select></div>
+      <div><label for="fl-origem">De onde veio</label><select id="fl-origem">${`<option value="">Todas as origens</option>` + Object.entries(ORIGEM).filter(([k]) => origemDisponivel(k) || k === f.origem).map(([k, o]) => `<option value="${k}" ${k === f.origem ? 'selected' : ''}>${o.nome}</option>`).join('')}</select></div>
       <div><label for="fl-campanha">Campanha</label><select id="fl-campanha">${opc(valoresDe('campanha'), f.campanha, 'Todas as campanhas')}</select></div>
       <div><label for="fl-lugar">Lugar</label><select id="fl-lugar">${opc(valoresDe('lugar'), f.lugar, 'Todos os lugares')}</select></div>
       ${temFiltro ? '<div style="flex:0 0 auto"><button class="btn-sec" id="fl-limpar">Limpar filtros</button></div>' : ''}
@@ -2329,9 +2352,9 @@ function telaConversas() {
       </div>
       ${aberto ? `<div class="cv-painel">
         <div class="cv-per"><span class="cv-rot">Período</span><div class="pilulas">${pers.map(([k, t]) => `<button type="button" data-cv-per="${k}" aria-pressed="${f.per === k}">${t}</button>`).join('')}</div>
-          ${f.per === 'custom' ? `<span class="periodo-datas"><label for="cv-de" class="oculto">De</label><input type="date" id="cv-de" value="${esc(f.de)}"><span style="color:var(--tx3)">até</span><label for="cv-ate" class="oculto">Até</label><input type="date" id="cv-ate" value="${esc(f.ate)}"></span>` : ''}</div>
+          ${f.per === 'custom' ? `<span class="periodo-datas"><label for="cv-de" class="oculto">De</label><input type="date" id="cv-de" value="${esc(f.de)}"><span style="color:var(--tx3)">até</span><label for="cv-ate" class="oculto">Até</label><input type="date" id="cv-ate" value="${esc(f.ate)}"><button class="btn mini" type="button" id="cv-aplicar">Aplicar</button></span>` : ''}</div>
         <div class="cv-sels">
-          <div><label for="cv-origem">Origem</label><select id="cv-origem">${opc(GRUPOS.map((g) => [g.k, g.nome]), f.origem, 'Todas as origens')}</select></div>
+          <div><label for="cv-origem">Origem</label><select id="cv-origem">${opc(GRUPOS.filter((g) => grupoVisivel(g) || g.k === f.origem).map((g) => [g.k, g.nome]), f.origem, 'Todas as origens')}</select></div>
           <div><label for="cv-link">Link rastreável</label><select id="cv-link">${opc((estado.links || []).map((l) => [l.id, l.nome]), f.link, 'Todos os links')}</select></div>
           <div><label for="cv-camp">Campanha</label><select id="cv-camp">${opc(valoresDe('campanha').map((v) => [v, v]), f.camp, 'Todas as campanhas')}</select></div>
           <div><label for="cv-criativo">Criativo</label><select id="cv-criativo">${opc(criativos.map((v) => [v, v]), f.criativo, 'Todos os criativos')}</select></div>
@@ -2358,7 +2381,13 @@ function telaConversas() {
   });
   $('cv-bt-filtros').addEventListener('click', () => { telaConversas._filtros = !telaConversas._filtros; telaConversas(); });
   document.querySelectorAll('[data-cv-per]').forEach((b) => b.addEventListener('click', () => { f.per = b.dataset.cvPer; telaConversas(); }));
-  [['cv-origem', 'origem'], ['cv-link', 'link'], ['cv-camp', 'camp'], ['cv-criativo', 'criativo'], ['cv-etapa', 'etapa'], ['cv-de', 'de'], ['cv-ate', 'ate']].forEach(([id, k]) => { if ($(id)) $(id).addEventListener('change', (e) => { f[k] = e.target.value; telaConversas(); }); });
+  if ($('cv-aplicar')) $('cv-aplicar').addEventListener('click', () => {
+    const de = $('cv-de').value, ate = $('cv-ate').value;
+    if (!de || !ate) { toast('Escolha as duas datas.', true); return; }
+    if (de > ate) { toast('A data inicial tem que vir antes da final.', true); return; }
+    f.de = de; f.ate = ate; telaConversas();
+  });
+  [['cv-origem', 'origem'], ['cv-link', 'link'], ['cv-camp', 'camp'], ['cv-criativo', 'criativo'], ['cv-etapa', 'etapa']].forEach(([id, k]) => { if ($(id)) $(id).addEventListener('change', (e) => { f[k] = e.target.value; telaConversas(); }); });
   if ($('cv-limpar')) $('cv-limpar').addEventListener('click', () => { telaConversas._f = null; telaConversas(); });
   document.querySelectorAll('[data-aba-conv]').forEach((b) => b.addEventListener('click', () => { telaConversas._aba = b.dataset.abaConv; telaConversas(); }));
   document.querySelectorAll('[data-contato]').forEach((b) => b.addEventListener('click', () => abrirConversa(Number(b.dataset.contato))));
@@ -3561,7 +3590,9 @@ function desenharSequencias() {
     return `<div class="seq-fluxo ${fl.ligado ? 'ligado' : ''} ${aberto ? 'aberto' : ''}" data-fluxo="${f}">
       <div class="seq-topo"><span class="seq-ic">${icone(F.ic, 16)}</span><div class="seq-tit"><h3>${F.t}</h3><small>${F.d}</small></div>
         <label class="chavinha" title="Liga ou desliga"><input type="checkbox" data-seq-liga="${f}" ${fl.ligado ? 'checked' : ''}><span></span><b>${fl.ligado ? 'Ligado' : 'Desligado'}</b></label></div>
-      ${f === 'reativacao' ? `<div class="seq-dias"><label for="seq-dias">Começa com</label><span class="auto-num"><input type="number" id="seq-dias" min="7" max="365" value="${esc(fl.dias)}"><span>dias sem vir</span></span></div>` : ''}
+      ${f === 'reativacao' ? `<div class="seq-dias"><label for="seq-dias">Começa com</label><span class="auto-num"><input type="number" id="seq-dias" min="7" max="365" value="${esc(fl.dias)}"><span>dias sem vir</span></span></div>
+        <div class="seq-antigos"><span><b>Incluir conversas antigas</b><small>Também quem não tem ida registrada e está esse tempo sem agendar pelo WhatsApp.</small></span>
+          <label class="chavinha" title="Liga ou desliga"><input type="checkbox" id="seq-antigos" ${fl.incluir_antigos ? 'checked' : ''}><span></span><b>${fl.incluir_antigos ? 'Ligado' : 'Desligado'}</b></label></div>` : ''}
       <div class="seq-linha">${linha || '<span class="seq-resumo">Sem passos</span>'}</div>
       <div class="seq-rodape"><span class="seq-resumo">${resumoFluxo(f, fl)}</span><button class="btn-sec mini" type="button" data-seq-abrir="${f}" aria-expanded="${aberto}">${aberto ? 'Fechar' : 'Editar passos'}</button></div>
       ${aberto ? `<ol class="seq-passos">${fl.passos.map((p, i) => passoHTML(f, p, i, fl.passos.length, aprovados, info, F.ancora)).join('')}</ol>
@@ -3610,6 +3641,7 @@ function ligarEventosSeq() {
   const box = $('seq-fluxos');
   box.querySelectorAll('[data-seq-liga]').forEach((ch) => ch.addEventListener('change', () => { estado.seq[ch.dataset.seqLiga].ligado = ch.checked; desenharSequencias(); seqSujo(); }));
   if ($('seq-dias')) $('seq-dias').addEventListener('input', (e) => { estado.seq.reativacao.dias = Number(e.target.value) || 30; seqSujo(); });
+  if ($('seq-antigos')) $('seq-antigos').addEventListener('change', (e) => { estado.seq.reativacao.incluir_antigos = e.target.checked; const r = e.target.closest('.chavinha')?.querySelector('b'); if (r) r.textContent = e.target.checked ? 'Ligado' : 'Desligado'; seqSujo(); });
   box.querySelectorAll('[data-seq-abrir]').forEach((b) => b.addEventListener('click', () => { const f = b.dataset.seqAbrir; estado.seqAberto[f] = !estado.seqAberto[f]; estado.seqPasso = null; desenharSequencias(); }));
   box.querySelectorAll('[data-p-abrir]').forEach((b) => b.addEventListener('click', () => { estado.seqPasso = b.dataset.pAbrir || null; desenharSequencias(); }));
   box.querySelectorAll('[data-seq-add]').forEach((b) => b.addEventListener('click', () => {
@@ -3819,6 +3851,21 @@ function codigoBotaoSite(l) {
 <a href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>`;
 }
 
+// UTMs: parâmetros dinâmicos da Meta (colar em "Parâmetros de URL" do anúncio)
+const UTMS_META = 'utm_source={{site_source_name}}&utm_medium={{placement}}&utm_campaign={{campaign.name}}&utm_term={{adset.name}}&utm_content={{ad.name}}&campaign_id={{campaign.id}}&adset_id={{adset.id}}&ad_id={{ad.id}}';
+const CAMPOS_UTM = [['utm_source', 'Origem', 'instagram'], ['utm_medium', 'Meio', 'bio'], ['utm_campaign', 'Campanha', 'lead-dezembro'], ['utm_content', 'Conteúdo', 'botao-topo']];
+function utmsDe(l) { const p = new URLSearchParams(l.utms || ''); return Object.fromEntries(CAMPOS_UTM.map(([k]) => [k, p.get(k) || ''])); }
+function linkCurtoComUtm(l) { return urlDoLink(l) + (l.utms ? '&' + l.utms : ''); }
+function painelUtm(l) {
+  const u = utmsDe(l);
+  return `<div class="lk-utm">
+    <div class="lk-utm-campos">${CAMPOS_UTM.map(([k, n, ex]) => `<div><label for="utm-${l.id}-${k}">${n}</label><input id="utm-${l.id}-${k}" data-utm="${k}" type="text" value="${esc(u[k])}" placeholder="${ex}"></div>`).join('')}</div>
+    <div class="lk-utm-acoes"><button class="btn mini" type="button" data-utm-salvar="${l.id}">Salvar UTMs</button>
+      <button class="btn-sec mini" type="button" data-copiar-meta title="Parâmetros pra colar no anúncio da Meta (Parâmetros de URL)">${icone('copiar', 14)} UTMs para o Meta</button></div>
+    <small>As UTMs fixas marcam a campanha de quem chegar por esse link. As “UTMs para o Meta” vão no anúncio, em Parâmetros de URL: a Meta preenche campanha, conjunto e anúncio sozinha.</small>
+  </div>`;
+}
+
 async function telaLinks() {
   const admin = estado.perfil?.papel === 'admin';
   // mensagens que chegaram por link (inclui quem já era contato)
@@ -3847,9 +3894,14 @@ async function telaLinks() {
       <td style="padding:12px 6px">${avancou}</td>
       <td style="padding:12px 6px; white-space:nowrap">
         <button class="btn-sec" data-ver="${l.id}">Ver mensagens</button>
-        <button class="btn-sec" data-copiar="${l.id}">${ehSite ? 'Copiar código do botão' : 'Copiar'}</button>
+        <span class="lk-ics">
+          ${ehSite ? `<button class="btn-sec ic-bt" data-copiar="${l.id}" title="Copiar código do botão (script + botão)" aria-label="Copiar código do botão">${icone('codigo', 16)}</button>
+          <button class="btn-sec ic-bt" data-curto="${l.id}" title="Copiar link curto (pra página sem script)" aria-label="Copiar link curto">${icone('tesoura', 16)}</button>`
+          : `<button class="btn-sec ic-bt" data-curto="${l.id}" title="Copiar link" aria-label="Copiar link">${icone('copiar', 16)}</button>`}
+          <button class="btn-sec ic-bt${l.utms ? ' ativo' : ''}" data-utm="${l.id}" title="UTMs" aria-label="UTMs" aria-expanded="${telaLinks._utm === l.id}">${icone('etiqueta', 16)}</button>
+        </span>
         ${admin ? `<button class="btn-sec" data-ativar="${l.id}" data-estado="${l.ativo ? '0' : '1'}">${l.ativo ? 'Desativar' : 'Ativar'}</button>` : ''}
-      </td></tr>`;
+      </td></tr>${telaLinks._utm === l.id ? `<tr><td colspan="5" style="padding:0 6px 14px">${painelUtm(l)}</td></tr>` : ''}`;
   }).join('');
 
   $('tela-links').innerHTML = `<div style="display:flex; flex-direction:column; gap:18px">
@@ -3880,8 +3932,29 @@ async function telaLinks() {
   document.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => verMensagensDoLink(Number(b.dataset.ver))));
   document.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', async () => {
     const l = estado.links.find((x) => x.id === Number(b.dataset.copiar));
-    try { await navigator.clipboard.writeText(l.tipo === 'site' ? codigoBotaoSite(l) : urlDoLink(l)); b.textContent = 'Copiado ✓'; if (l.tipo === 'site') toast('Código copiado. Cole no site: o script antes de </head> e o botão onde quiser.'); }
+    try { await navigator.clipboard.writeText(l.tipo === 'site' ? codigoBotaoSite(l) : linkCurtoComUtm(l)); if (l.tipo === 'site') toast('Código copiado. Cole no site: o script antes de </head> e o botão onde quiser.'); }
     catch (_) { toast('Selecione o endereço e copie com Ctrl + C.'); }
+  }));
+  document.querySelectorAll('[data-curto]').forEach((b) => b.addEventListener('click', async () => {
+    const l = estado.links.find((x) => x.id === Number(b.dataset.curto));
+    try { await navigator.clipboard.writeText(linkCurtoComUtm(l)); toast('Link copiado.'); } catch (_) { toast('Não consegui copiar.', true); }
+  }));
+  document.querySelectorAll('button[data-utm]').forEach((b) => b.addEventListener('click', () => {
+    const id = Number(b.dataset.utm); telaLinks._utm = telaLinks._utm === id ? null : id; telaLinks();
+  }));
+  document.querySelectorAll('[data-copiar-meta]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(UTMS_META); toast('UTMs copiadas. Cole em Parâmetros de URL do anúncio.'); } catch (_) { toast('Não consegui copiar.', true); }
+  }));
+  document.querySelectorAll('[data-utm-salvar]').forEach((b) => b.addEventListener('click', async () => {
+    const id = Number(b.dataset.utmSalvar); const box = b.closest('.lk-utm');
+    const p = new URLSearchParams();
+    box.querySelectorAll('input[data-utm]').forEach((i) => { const v = i.value.trim(); if (v) p.set(i.dataset.utm, v); });
+    b.disabled = true;
+    const r = await chamarAdmin({ acao: 'salvar_utms', id, utms: p.toString() });
+    b.disabled = false;
+    if (!r.ok) { toast(r.erro || 'Não consegui salvar.', true); return; }
+    const l = estado.links.find((x) => x.id === id); if (l) l.utms = p.toString() || null;
+    toast('UTMs salvas.'); telaLinks();
   }));
   document.querySelectorAll('[data-ativar]').forEach((b) => b.addEventListener('click', async () => {
     const r = await chamarAdmin({ acao: 'ativar_link', id: Number(b.dataset.ativar), ativo: b.dataset.estado === '1' });
@@ -3899,7 +3972,7 @@ async function telaLinks() {
     const tipo = document.querySelector('[name="lk-tipo"]:checked')?.value || 'padrao';
     const r = await chamarAdmin({ acao: 'criar_link', site_id: estado.site, nome: $('lk-nome').value, numero: $('lk-num').value, mensagem: $('lk-msg').value, tipo });
     if (!r.ok) { $('lk-status').textContent = r.erro || 'Erro.'; $('lk-status').style.color = 'var(--alerta)'; return; }
-    toast(tipo === 'site' ? 'Botão criado. Clique em “Copiar código do botão” e cole no site.' : 'Link criado. Clique em Copiar pra usar.');
+    toast(tipo === 'site' ? 'Botão criado. Clique no ícone </> pra copiar o código e cole no site.' : 'Link criado. Clique no ícone de copiar pra usar.');
     await carregar();
   });
 }
@@ -4250,7 +4323,7 @@ async function telaConfig() {
   if ($('sv-lista')) iniciarServicos(site.id);
   desenharFunil();
   $('cf-add-etapa').addEventListener('click', () => {
-    estado.funilEdit.push({ id: null, nome: '', temperatura: 'morno', evento_meta: null, valor_padrao: null, palavras_txt: '' });
+    estado.funilEdit.push({ id: null, nome: '', temperatura: 'morno', evento_meta: null, valor_padrao: null, palavras_txt: '', _aberto: true });
     desenharFunil();
   });
   $('cf-salvar-funil').addEventListener('click', salvarFunil);
@@ -6659,14 +6732,25 @@ document.querySelectorAll('[data-tela]').forEach((b) => b.addEventListener('clic
 }));
 $('sel-site').addEventListener('change', (e) => { estado.site = e.target.value; estado.aberto = null; estado.novoCliente = false; carregar(); });
 $('sel-periodo').addEventListener('change', () => {
-  if ($('sel-periodo').value === 'custom' && !$('per-de').value) {
+  if ($('sel-periodo').value === 'custom' && !perAplicado.de) {
     const hoje = new Date(); const ini = new Date(Date.now() - 29 * 864e5);
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    $('per-de').value = iso(ini); $('per-ate').value = iso(hoje);
+    if (!$('per-de').value || !$('per-ate').value || $('per-de').value > $('per-ate').value) { $('per-de').value = iso(ini); $('per-ate').value = iso(hoje); }
+    perAplicado.de = $('per-de').value; perAplicado.ate = $('per-ate').value;
   }
   desenhar();
 });
-['per-de', 'per-ate'].forEach((id) => $(id).addEventListener('change', desenhar));
+['per-de', 'per-ate'].forEach((id) => $(id).addEventListener('change', () => {
+  const muda = $('per-de').value !== perAplicado.de || $('per-ate').value !== perAplicado.ate;
+  $('per-aplicar').classList.toggle('pulsar', muda);
+}));
+$('per-aplicar').addEventListener('click', () => {
+  const de = $('per-de').value, ate = $('per-ate').value;
+  if (!de || !ate) { toast('Escolha as duas datas.', true); return; }
+  if (de > ate) { toast('A data inicial tem que vir antes da final.', true); return; }
+  perAplicado.de = de; perAplicado.ate = ate; $('per-aplicar').classList.remove('pulsar');
+  desenhar();
+});
 document.querySelectorAll('[data-per]').forEach((b) => b.addEventListener('click', () => { $('sel-periodo').value = b.dataset.per; $('sel-periodo').dispatchEvent(new Event('change')); }));
 document.querySelectorAll('[data-ic]').forEach((el) => { el.innerHTML = icone(el.dataset.ic, 18); });
 $('bt-menu').addEventListener('click', alternarMenu);
