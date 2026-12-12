@@ -367,14 +367,6 @@
   .conv-item.nao-lida .ci-tel { font-weight: 800; color: var(--tx); }
   .conv-item.nao-lida .ci-logo::after { content: ''; position: absolute; top: -2px; left: -2px; width: 11px; height: 11px; border-radius: 50%; background: #10B981; box-shadow: 0 0 0 2px var(--card-solido); }
   .conv-item .ci-logo { position: relative; }
-  .conv-mais-box { position: relative; display: inline-flex; }
-  .bt-olho[aria-expanded="true"]::after { display: none; }
-  .conv-mais { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: 270px; padding: 5px; border-radius: 12px; background: var(--card-solido); border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
-  .conv-mais.oculto { display: none; }
-  .conv-mais button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; color: var(--tx); font: inherit; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
-  .conv-mais button:hover { background: var(--solido-2); } .conv-mais button > svg { margin-top: 2px; color: var(--tx3); flex: none; }
-  .conv-mais b { display: block; font-size: 14px; } .conv-mais small { display: block; font-size: 12px; color: var(--tx3); }
-  .cv-nao { display: block; margin: 8px auto 4px; font-size: 13px; }
   .gs-dia { cursor: default; transition: opacity .15s; outline: none; }
   .gs.foco .gs-dia { opacity: .45; } .gs.foco .gs-dia.ativo { opacity: 1; }
   .gs-dia.ativo::before { content: ''; position: absolute; inset: -4px -2px 22px; border-radius: 10px; background: rgba(255,255,255,.05); pointer-events: none; }
@@ -2656,7 +2648,6 @@ function noPeriodoConv(c, f) {
 function listaConversas(base) {
   const busca = (telaConversas._busca || '').toLowerCase();
   const aba = telaConversas._aba || 'todas';
-  if (aba === 'nao') base = estado.naoClientes || [];
   const f = filtroConv();
   return base.filter((c) => {
     if (aba === 'sem' && !esperando(c)) return false;
@@ -2708,8 +2699,7 @@ function telaConversas() {
         <button role="tab" data-aba-conv="sem" aria-pressed="${aba === 'sem'}" aria-selected="${aba === 'sem'}"><span class="ab-l">Sem resposta</span><span class="ab-c">Sem resp.</span> · ${nSem}</button>
         ${iaVisivel() ? `<button role="tab" data-aba-conv="ia" aria-pressed="${aba === 'ia'}" aria-selected="${aba === 'ia'}" title="Conversas que a Atendente IA passou pra equipe">✦ <span class="ab-l">Passadas pela IA</span><span class="ab-c">IA</span> · ${estado.contatos.filter((c) => c.ia_passou_em && !c.ia_visto).length || estado.contatos.filter((c) => c.ia_passou_em).length}</button>` : ''}
       </div>
-      <div class="itens">${lista.length ? lista.map(itemConversa).join('') : `<div class="vazio" style="padding:16px">${aba === 'sem' ? 'Ninguém esperando resposta.' : aba === 'ia' ? 'A IA ainda não passou nenhuma conversa.' : aba === 'nao' ? 'Nenhuma conversa marcada como “Não é cliente”.' : 'Nenhuma conversa com esses filtros.'}</div>`}</div>
-      ${(estado.naoClientes || []).length || aba === 'nao' ? `<button type="button" class="link-bt cv-nao" data-aba-conv="${aba === 'nao' ? 'todas' : 'nao'}">${aba === 'nao' ? '← Voltar pras conversas' : `Não são clientes (${estado.naoClientes.length})`}</button>` : ''}
+      <div class="itens">${lista.length ? lista.map(itemConversa).join('') : `<div class="vazio" style="padding:16px">${aba === 'sem' ? 'Ninguém esperando resposta.' : aba === 'ia' ? 'A IA ainda não passou nenhuma conversa.' : 'Nenhuma conversa com esses filtros.'}</div>`}</div>
     </div>
     <div class="card chat" id="chat"><div class="vazio" style="padding:24px">Escolha uma conversa à esquerda.</div></div>
     <aside class="card detalhe oculto" id="detalhe" aria-label="Detalhes do lead"></aside>
@@ -2836,10 +2826,6 @@ async function abrirConversa(id, semMarcar) {
       <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
       <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
-      <span class="conv-mais-box"><button class="btn-sec bt-olho" type="button" id="bt-conv-mais" aria-haspopup="menu" aria-expanded="false" aria-label="Mais opções" data-dica="Mais opções">${icone('pontos', 18)}</button>
-        <span class="conv-mais oculto" id="conv-mais" role="menu">${c.nao_cliente
-          ? `<button type="button" role="menuitem" data-nao-cliente="0">${icone('ok_circ', 15)}<span><b>É cliente</b><small>Volta pra lista e pros números</small></span></button>`
-          : `<button type="button" role="menuitem" data-nao-cliente="1">${icone('fechar_c', 15)}<span><b>Não é cliente</b><small>Banco, operadora, fornecedor. Sai da lista e dos números.</small></span></button>`}</span></span>
       <span class="espaco"></span>
       ${iaTopo}
     </div>
@@ -2863,9 +2849,6 @@ async function abrirConversa(id, semMarcar) {
   $('resp-modelo').addEventListener('click', () => abrirEnvio(id, null));
   $('bt-recolher-conv').addEventListener('click', fecharConversa);
   $('bt-olho').addEventListener('click', alternarDetalhes);
-  $('bt-conv-mais').addEventListener('click', (ev) => { ev.stopPropagation(); const m = $('conv-mais'); const abrir = m.classList.contains('oculto'); m.classList.toggle('oculto', !abrir); ev.currentTarget.setAttribute('aria-expanded', String(abrir)); });
-  document.addEventListener('click', function fechaMais(ev) { const m = $('conv-mais'); if (!m) return document.removeEventListener('click', fechaMais); if (!m.contains(ev.target)) { m.classList.add('oculto'); $('bt-conv-mais')?.setAttribute('aria-expanded', 'false'); } });
-  document.querySelector('[data-nao-cliente]')?.addEventListener('click', (ev) => marcarNaoCliente(c, ev.currentTarget.dataset.naoCliente === '1'));
   if ($('bt-assumir')) $('bt-assumir').addEventListener('click', () => assumirConversa(id));
   if (c.ia_estado === 'passou' && !c.ia_visto) { c.ia_visto = true; sb.rpc('ia_assumir', { p_contato: id }).then(() => {}); }
   estado.anexo = null;
@@ -6375,16 +6358,6 @@ function alternarMenu() {
   estado.menuManual = !mini;
   try { localStorage.setItem('radar-menu', estado.menuManual ? 'mini' : ''); } catch (_) {}
   aplicarMenu();
-}
-async function marcarNaoCliente(c, valor) {
-  const { error } = await sb.rpc('marcar_nao_cliente', { p_contato: c.id, p_valor: valor });
-  if (error) return toast('Não salvou: ' + error.message);
-  c.nao_cliente = valor;
-  definirContatos([...(estado.contatos || []), ...(estado.naoClientes || [])]);
-  atualizarBadges();
-  if (valor) { estado.aberto = null; toast('Marcado como “Não é cliente”. Saiu da lista e dos números.'); }
-  else { telaConversas._aba = 'todas'; toast('Voltou pra lista de conversas.'); }
-  telaConversas(); if (!valor) abrirConversa(c.id);
 }
 function fecharConversa() {
   estado.aberto = null; estado.det = false; estado.chat = null;
