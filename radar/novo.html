@@ -926,6 +926,7 @@
   .menu-eu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--tx); font: inherit; font-size: 14px; padding: 10px; border-radius: 9px; cursor: pointer; text-align: left; }
   .menu-eu button:hover, .menu-eu button:focus-visible { background: var(--solido-2); outline: none; }
   .menu-eu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+  .menu-eu .eu-cab small { color: var(--verde-claro); }
   .eu-seta { margin-left: auto; display: inline-flex; color: var(--tx3); transform: rotate(-90deg); transition: transform .2s; }
   .menu-eu [aria-expanded="true"] .eu-seta { transform: none; color: var(--verde-claro); }
   .eu-clientes { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; margin: 0 0 4px 14px; padding-left: 8px; border-left: 1px solid var(--line); animation: nc-entra-dir .18s ease-out; }
@@ -6364,11 +6365,12 @@ $('bt-eu').addEventListener('click', (ev) => {
   ev.stopPropagation();
   const m = $('menu-eu');
   if (!m.classList.contains('oculto')) return fecharMenuEu();
-  m.innerHTML = `${ehEquipe() || ehAdmin() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
+  const pe = estado.perfil;
+  m.innerHTML = `<button role="menuitem" type="button" data-eu="perfil" class="eu-cab"><span class="eu-topo-av">${fotoHTML(pe.foto_path, pe.nome, 32)}</span><span class="eu-topo-txt"><b>${esc(pe.nome || 'Você')}</b><small>Editar perfil e senha</small></span></button><hr>
+    ${ehEquipe() || ehAdmin() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
     ${cuidaDaEquipe() ? `<button role="menuitem" type="button" data-eu="equipe">${icone('equipe', 16)} Equipe</button>` : ''}
     ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="clientes" aria-expanded="false">${icone('m_clientes', 16)} Meus clientes<span class="eu-seta" aria-hidden="true">${icone('seta_baixo', 15)}</span></button>
       <div class="eu-clientes oculto" id="eu-clientes"></div>` : ''}
-    <button role="menuitem" type="button" data-eu="perfil">${icone('perfil', 16)} Perfil</button>
     <hr><button role="menuitem" type="button" data-eu="sair">${icone('sair', 16)} Sair</button>`;
   m.style.top = ($('bt-eu').offsetTop + $('bt-eu').offsetHeight + 6) + 'px';
   m.classList.remove('oculto'); $('bt-eu').setAttribute('aria-expanded', 'true');
