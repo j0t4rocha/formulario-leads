@@ -956,6 +956,39 @@
   .ac-linha b { font-size: 14.5px; display: block; } .ac-linha small { color: var(--tx3); font-size: 12px; }
   .ac-mods { display: flex; gap: 8px; flex-wrap: wrap; } .ac-mi { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tx2); } .ac-mi.off { color: var(--tx3); opacity: .7; }
   .ac-num { font-variant-numeric: tabular-nums; }
+  nav .menu button.trancado-menu .badge { display: none; }
+  dialog.modal.nc-modal { margin: 9vh auto auto; width: min(560px, 94vw); max-height: 92vh; overflow: auto; background: rgba(22, 27, 31, .58); backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 30px 90px rgba(0,0,0,.55); }
+  dialog.modal.nc-modal::backdrop { background: rgba(0,0,0,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  html[data-tema="claro"] dialog.modal.nc-modal { background: rgba(255,255,255,.72); border-color: rgba(15,26,19,.10); }
+  .nc-cab { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 6px; }
+  .nc-cab h2 { margin: 0; font-size: 19px; }
+  .nc-x { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--tx2); font-size: 20px; line-height: 1; cursor: pointer; }
+  .nc-passos { display: flex; align-items: center; gap: 8px; padding: 8px 22px 4px; font-size: 13px; color: var(--tx3); }
+  .nc-p { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .nc-p i { font-style: normal; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); font-size: 12px; font-weight: 800; transition: background .2s, color .2s, border-color .2s; }
+  .nc-p.atual { color: var(--tx); font-weight: 700; } .nc-p.atual i { border-color: var(--verde); background: var(--verde-bg); color: var(--verde-claro); }
+  .nc-p.feito i { background: var(--verde); border-color: var(--verde); color: #04130C; }
+  .nc-traco { flex: 1; height: 1px; background: var(--line); min-width: 14px; }
+  .nc-palco { padding: 14px 22px 4px; overflow: hidden; }
+  .nc-sec { display: flex; flex-direction: column; gap: 12px; }
+  .nc-sec h3 { margin: 0; font-size: 16px; }
+  .nc-status { margin: 0; padding: 0 22px; min-height: 18px; font-size: 13px; }
+  .nc-bts { display: flex; gap: 10px; align-items: center; padding: 10px 22px 20px; }
+  .nc-bts .invisivel { visibility: hidden; }
+  .nc-sai-esq { animation: nc-sai-esq .15s ease-in forwards; } .nc-sai-dir { animation: nc-sai-dir .15s ease-in forwards; }
+  .nc-entra-dir { animation: nc-entra-dir .22s ease-out; } .nc-entra-esq { animation: nc-entra-esq .22s ease-out; }
+  @keyframes nc-sai-esq { to { opacity: 0; transform: translateX(-28px); } }
+  @keyframes nc-sai-dir { to { opacity: 0; transform: translateX(28px); } }
+  @keyframes nc-entra-dir { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes nc-entra-esq { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+  .lb-painel .ac-tog, .lb-painel .ac-step { padding: 12px 0; }
+  .lb-painel .ac-tog + .ac-step, .lb-painel .ac-step + .ac-tog { border-top: 1px solid var(--line); }
+  .lb-painel .ac-seg button { padding: 7px 11px; }
+  .lb-acoes { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .lb-acoes #cf-status { margin-right: auto; }
+  .lb-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--verde-bg); color: var(--verde-claro); font-size: 13px; font-weight: 800; margin-right: 8px; vertical-align: 1px; }
+  .chat-auditoria { margin: 0 14px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--tx2); }
+  .chat-auditoria b { color: var(--tx); }
   .ac-seg { display: flex; flex-wrap: wrap; gap: 6px; }
   .ac-seg button { border: 1px solid var(--line); background: none; color: var(--tx2); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
   .ac-seg button[aria-pressed="true"] { border-color: var(--verde); background: var(--verde-bg); color: var(--verde-claro); font-weight: 700; }
@@ -2588,17 +2621,25 @@ function comMarcadores(msgs, c) {
 }
 function bolhaHTML(m) {
   const quando = new Date(m.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const rotulo = m.historico ? 'Histórico (antes do Radar)' : m.direcao === 'entrada' ? 'Recebido · grátis'
-    : m.historico ? 'Histórico (antes do Radar)'
-    : m.automatico ? `<b>Automático</b> · ${m.tipo === 'template' ? 'modelo' : 'grátis'}`
-    : m.tipo === 'template' ? '<b>Modelo enviado pelo Radar</b>'
-    : m.tipo === 'celular' ? 'Respondido pelo celular · grátis'
-    : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar${custoTxt(1, ' · ')}`
-    : `<b>Enviado pelo Radar</b>${custoTxt(1, ' · ')}`;
+  // edição de mensagem e reação vazia não viram bolha (a mensagem original já está na conversa)
+  if (['edit', 'reaction', 'revoke'].includes(m.tipo) && !m.texto && !m.midia_path) return '';
+  // enviado pelo celular: eco do app (via = celular). Envio pelo Radar sempre guarda quem mandou (autor_id).
+  const peloCelular = m.direcao === 'saida' && !m.automatico && !m.ia && (m.via === 'celular' || m.tipo === 'celular' || (!m.autor_id && ['audio', 'image', 'video', 'document', 'sticker'].includes(m.tipo)));
+  const rotulo = m.historico ? 'Histórico (antes do Radar)' : m.direcao === 'entrada' ? 'Recebido'
+    : m.automatico ? `<b>Automático</b>${m.tipo === 'template' ? ' · modelo' + (estado.creditos?.creditos_ilimitados ? '' : ' · usa crédito') : ''}`
+    : peloCelular ? 'Enviado pelo celular'
+    : m.tipo === 'template' ? `<b>Modelo enviado pelo Radar</b>${estado.creditos?.creditos_ilimitados ? '' : ' · usa crédito'}`
+    : nomeAutor(m) ? `<span class="autor">${esc(nomeAutor(m))}</span> · pelo Radar`
+    : '<b>Enviado pelo Radar</b>';
   const midia = m.midia_path ? `<div class="midia" data-path="${esc(m.midia_path)}" data-mime="${esc(m.midia_mime || '')}" data-nome="${esc(m.midia_nome || '')}"><span style="font-size:12px; color:var(--tx3)">Carregando ${rotuloMidia(m)}…</span></div>` : '';
   // histórico: o que a Meta não entrega pela API vira um aviso claro (o conteúdo continua no celular)
   const avisoHist = m.historico && !m.midia_path && m.tipo === 'media_placeholder' ? 'Foto, vídeo ou áudio antigo. Está só no celular.'
     : m.tipo === 'errors' ? 'Figurinha, enquete ou mensagem de visualização única. Só aparece no celular.'
+    : !m.texto && !m.midia_path && m.tipo === 'contacts' ? 'Contato compartilhado. Abra no celular pra ver.'
+    : !m.texto && !m.midia_path && m.tipo === 'location' ? 'Localização enviada. Abra no celular pra ver.'
+    : !m.texto && !m.midia_path && ['unsupported', 'unknown'].includes(m.tipo) ? 'Mensagem que só aparece no celular (enquete, figurinha ou visualização única).'
+    : !m.texto && !m.midia_path && m.tipo === 'celular' ? 'Figurinha, reação ou localização enviada pelo celular.'
+    : !m.texto && !m.midia_path && m.tipo === 'interactive' ? 'Resposta de botão ou lista.'
     : '';
   const txt = avisoHist ? `<span class="aviso-hist">${avisoHist}</span>`
     : m.texto ? esc(m.texto) : (m.midia_path ? '' : esc('[' + rotuloMidia(m) + ']'));
@@ -2669,17 +2710,18 @@ async function abrirConversa(id, semMarcar) {
       <div id="msgs-lista" style="display:flex; flex-direction:column; gap:10px">${comMarcadores(msgs, c) || '<div class="vazio" id="msgs-vazio">Sem mensagens.</div>'}</div>
     </div>
     <div id="anexo-box"></div>
-    <form class="responder" id="form-responder">
+    <form class="responder${modoConversas() === 'ver' ? ' oculto' : ''}" id="form-responder">
       <input type="file" id="resp-arquivo" class="oculto" accept="image/*,video/mp4,video/3gpp,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt">
       <button class="btn-sec bt-ic" id="resp-anexar" type="button" title="Mandar foto, vídeo, áudio ou arquivo" aria-label="Anexar arquivo">${icone('clipe', 20)}</button>
       <button class="btn-sec bt-ic" id="resp-mic" type="button" title="Gravar áudio" aria-label="Gravar áudio">${icone('mic', 20)}</button>
       <button class="btn-sec bt-ic" id="resp-biblioteca" type="button" title="Mandar áudio, vídeo ou foto pronto da biblioteca" aria-label="Mandar da biblioteca">${icone('biblioteca', 20)}</button>
       <label for="resp-texto" class="oculto">Mensagem</label>
       <textarea id="resp-texto" rows="1" placeholder="Escreva uma mensagem…" title="Enter envia · Shift+Enter pula linha"></textarea>
-      <button class="btn-sec" id="resp-modelo" type="button" title="Mandar um modelo aprovado (pra quem está há mais de 24h sem falar)">Modelo</button>
+      <button class="btn-sec${podeModelo() ? '' : ' oculto'}" id="resp-modelo" type="button" title="Mandar um modelo aprovado (pra quem está há mais de 24h sem falar)">Modelo</button>
       <button class="btn" id="resp-enviar" type="submit">Enviar</button>
     </form>
-    <div style="padding:0 14px 10px; font-size:11px; color:var(--tx3)">Responder em até 24h não gasta crédito, aqui ou no celular. Só modelos (lembrete, follow-up, reativação) gastam.</div>`;
+    ${modoConversas() === 'ver' ? `<div class="chat-auditoria">${icone('olho', 18)}<span><b>Modo só ver.</b> Aqui você acompanha a conversa. Pra responder, use o WhatsApp do celular.</span></div>`
+      : `<div style="padding:0 14px 10px; font-size:11px; color:var(--tx3)">Pelo celular, responder é sempre grátis. Pelo Radar, a Meta libera 1.000 respostas grátis por mês. Modelos são cobrados.</div>`}`;
   $('resp-modelo').addEventListener('click', () => abrirEnvio(id, null));
   $('bt-recolher-conv').addEventListener('click', fecharConversa);
   $('bt-olho').addEventListener('click', alternarDetalhes);
@@ -3379,6 +3421,7 @@ async function telaRotina() {
 async function abrirEnvio(contatoId, tarefa) {
   const c = estado.contatos.find((x) => x.id === contatoId);
   if (!c) return;
+  if (modoConversas() !== 'responder') { toast('Seu acesso é só pra ver as conversas. Responda pelo WhatsApp do celular.'); return; }
   const dlg = $('modal-envio'); const corpo = $('me-corpo');
   let ultima = estado.ultimaEntrada && estado.ultimaEntrada[contatoId];
   if (ultima === undefined) {
@@ -3389,10 +3432,10 @@ async function abrirEnvio(contatoId, tarefa) {
   const nome = c.nome || telefoneBonito(c.telefone);
   const primeiroNome = (c.nome || '').trim().split(/\s+/)[0] || '';
   corpo.innerHTML = `<h2 style="margin:0" id="me-titulo">Enviar pra ${esc(nome)}</h2>
-    <div style="font-size:13px; color:var(--tx2)">${dentro24h ? 'Falou nas últimas 24h: pode mandar mensagem livre' + custoTxt(1, ' (', ')') + ' ou um modelo.' : 'Está há mais de 24h sem mandar mensagem: pela regra do WhatsApp, só dá pra enviar um <b>modelo aprovado</b>.'}</div>
+    <div style="font-size:13px; color:var(--tx2)">${dentro24h ? 'Falou nas últimas 24h: pode mandar mensagem livre (grátis) ou um modelo.' : 'Está há mais de 24h sem mandar mensagem: pela regra do WhatsApp, só dá pra enviar um <b>modelo aprovado</b>.'}</div>
     ${dentro24h ? `<div><label for="me-texto">Mensagem livre</label><textarea id="me-texto" rows="3" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:10px 12px; font:inherit"></textarea>
-      <div style="margin-top:8px"><button class="btn" id="me-enviar-texto">Enviar mensagem${custoTxt(1, ' (', ')')}</button></div></div>
-      <div style="border-top:1px solid var(--line2); padding-top:10px; font-weight:700">Ou use um modelo</div>` : ''}
+      <div style="margin-top:8px"><button class="btn" id="me-enviar-texto">Enviar mensagem</button></div></div>
+      ${podeModelo() ? '<div style="border-top:1px solid var(--line2); padding-top:10px; font-weight:700">Ou use um modelo</div>' : ''}` : ''}
     <div id="me-modelos" style="font-size:13px">Carregando modelos aprovados…</div>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><span id="me-status" style="font-size:13px; color:var(--tx2)"></span></div>
     <div style="display:flex; justify-content:flex-end"><button class="btn-sec" id="me-fechar">Fechar</button></div>`;
@@ -3415,6 +3458,7 @@ async function abrirEnvio(contatoId, tarefa) {
     status('Enviando…'); depois(await chamarWhats({ acao: 'enviar', contato_id: contatoId, texto, tarefa_id: tarefa?.id }));
   });
 
+  if (!podeModelo()) { const al = $('me-modelos'); if (al) al.innerHTML = dentro24h ? '' : 'Modelos fazem parte das mensagens automáticas, que não estão no seu plano. Chame pelo WhatsApp do celular.'; return; }
   if (!estado.modelosCache || estado.modelosCache.site !== estado.site) {
     const r = await chamarWhats({ acao: 'listar_modelos', site_id: estado.site });
     estado.modelosCache = { site: estado.site, lista: r.ok ? r.modelos : [], erro: r.ok ? null : r.erro };
@@ -4328,8 +4372,9 @@ async function telaConfig() {
     ${novo ? '' : `<div class="abas" role="tablist" aria-label="Seções das configurações">
       ${[['cliente', 'Cliente'], ['whatsapp', 'WhatsApp'], ['funil', 'Funil'], ['rotina', 'Créditos'], ['acessos', 'Acessos']].map(([k, n]) => `<button role="tab" data-aba-cfg="${k}" aria-selected="${(telaConfig._aba || 'cliente') === k}">${n}</button>`).join('')}
     </div>`}
-    <section class="card" data-aba="cliente" style="display:flex; flex-direction:column; gap:14px">
-      <h2 style="margin:0">${novo ? 'Novo cliente' : 'Dados do cliente'}</h2>
+    ${novo ? '<h2 style="margin:0">Novo cliente</h2>' : ''}
+    <section class="card${novo ? ' vidro' : ''}" data-aba="cliente" style="display:flex; flex-direction:column; gap:14px">
+      <h2 style="margin:0">${novo ? '<span class="lb-num">1</span>Dados do cliente' : 'Dados do cliente'}</h2>
       ${novo ? '' : `<div class="logo-up"><span class="logo-av" id="cf-logo-prev">${fotoHTML(site.logo_path, site.nome, 72)}</span>
         <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px"><b>Logo ou foto do cliente</b><span style="font-size:12px; color:var(--tx3)">Aparece no topo do painel, na escolha de cliente e no login do dono. JPG, PNG ou WEBP, até 2 MB.</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center"><input type="file" id="cf-logo-arq" class="oculto" accept="image/jpeg,image/png,image/webp"><button class="btn-sec" id="cf-logo-bt" type="button">Trocar imagem</button>${site.logo_path ? '<button class="link-bt" id="cf-logo-tirar" type="button">Tirar</button>' : ''}</div></div></div>`}
@@ -4344,12 +4389,26 @@ async function telaConfig() {
       <div class="linha">
         <div style="flex:1 1 260px"><label for="cf-dom">Site(s) do cliente, um por linha · opcional</label><textarea id="cf-dom" rows="2" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:11px 13px; font:inherit; color:var(--tx)" placeholder="barbeariaavante.com.br">${esc(dominios)}</textarea></div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
-        <button class="btn" id="cf-salvar">${novo ? 'Cadastrar cliente' : 'Salvar dados'}</button>
-        ${novo ? '<button class="btn-sec" id="cf-cancelar">Cancelar</button>' : ''}
+      ${novo ? '' : `<div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
+        <button class="btn" id="cf-salvar">Salvar dados</button>
         <span id="cf-status" style="font-size:13px; color:var(--tx2)"></span>
+      </div>`}
+    </section>
+    ${novo ? `<section class="card vidro" style="display:flex; flex-direction:column; gap:4px">
+      <h2 style="margin:0"><span class="lb-num">2</span>O que liberar</h2>
+      <p class="ajuda" style="margin:0 0 4px">Dá pra mudar quando quiser em Configurações › Acessos.</p>
+      <div class="lb-painel" id="lb-novo"></div>
+    </section>
+    <section class="card vidro" style="display:flex; flex-direction:column; gap:12px">
+      <h2 style="margin:0"><span class="lb-num">3</span>Login do dono</h2>
+      <p class="ajuda" style="margin:0">Opcional. Deixe em branco pra criar depois.</p>
+      <div class="linha">
+        <div style="flex:1 1 200px"><label for="nv-nome">Nome</label><input id="nv-nome" type="text" placeholder="Ex.: Victor"></div>
+        <div style="flex:1 1 220px"><label for="nv-email">E-mail</label><input id="nv-email" type="email" autocomplete="off"></div>
+        <div style="flex:1 1 180px"><label for="nv-senha">Senha (mín. 8)</label><input id="nv-senha" type="text" autocomplete="off"></div>
       </div>
     </section>
+    <div class="lb-acoes"><span id="cf-status" style="font-size:13px; color:var(--tx2)"></span><button class="btn-sec" id="cf-cancelar" type="button">Cancelar</button><button class="btn" id="cf-salvar" type="button">Criar cliente e acesso</button></div>` : ''}
     ${novo ? '' : `
     <section class="card" data-aba="cliente" style="display:flex; flex-direction:column; gap:12px">
       <div><h2 style="margin:0">Serviços e valores</h2>
@@ -4407,7 +4466,7 @@ async function telaConfig() {
 
     <section class="card" data-aba="rotina" style="display:flex; flex-direction:column; gap:12px">
       <h2 style="margin:0">Créditos</h2>
-      <p style="margin:0; color:var(--tx2)">Resposta e lembrete pelo Radar = 1 crédito. Follow-up, reativação e promoção (modelo de marketing) = 10 créditos. Receber e responder pelo celular = grátis. O crédito do mês volta todo dia 1º; os extras não vencem.</p>
+      <p style="margin:0; color:var(--tx2)">Responder em até 24h (pelo Radar ou pelo celular) = grátis. Lembrete (modelo de utilidade) = 1 crédito. Follow-up, reativação e promoção (modelo de marketing) = 10 créditos. O crédito do mês volta todo dia 1º; os extras não vencem.</p>
       <div id="cr-saldo" style="font-size:14px"></div>
       <div class="linha">
         <div style="flex:1 1 160px"><label for="cr-mensal">Crédito padrão por mês</label><input id="cr-mensal" type="number" min="0" step="100" value="${esc(site.creditos_mensal ?? 1000)}"></div>
@@ -4437,6 +4496,12 @@ async function telaConfig() {
       </div>
     </section>
 
+    ${ehAdmin() ? `<section class="card vidro" data-aba="acessos" style="display:flex; flex-direction:column; gap:4px">
+      <h2 style="margin:0">O que liberar</h2>
+      <p class="ajuda" style="margin:0 0 4px">O que está desligado aparece pro cliente com cadeado e “Pedir pra liberar”.</p>
+      <div class="lb-painel" id="lb-site"></div>
+      <div class="lb-acoes" style="margin-top:8px"><span id="lb-status" role="status" style="font-size:13px; color:var(--tx2); margin-right:auto"></span><button class="btn" id="lb-salvar" type="button">Salvar liberação</button></div>
+    </section>` : ''}
     <section class="card" data-aba="acessos" style="display:flex; flex-direction:column; gap:12px">
       <h2 style="margin:0">Acesso do cliente ao painel</h2>
       <div id="cf-usuarios" style="font-size:13px; color:var(--tx2)">Carregando…</div>
@@ -4450,7 +4515,18 @@ async function telaConfig() {
   </div>`;
 
   if (novo) $('cf-nome').addEventListener('input', () => { $('cf-id').value = slug($('cf-nome').value); });
-  $('cf-salvar').addEventListener('click', salvarCliente);
+  $('cf-salvar').addEventListener('click', novo ? criarClienteCompleto : () => salvarCliente());
+  if (novo) { estado.libNovo = liberarPadraoNovo(); pintarLiberar($('lb-novo'), estado.libNovo); }
+  if (!novo && $('lb-site')) {
+    const aLib = JSON.parse(JSON.stringify(acessosDe(site)));
+    pintarLiberar($('lb-site'), aLib);
+    $('lb-salvar').addEventListener('click', async () => {
+      const st = $('lb-status'); st.style.color = 'var(--tx2)'; st.textContent = 'Salvando…';
+      const { error } = await salvarLiberar(site.id, aLib);
+      if (error) { st.textContent = 'Não salvou: ' + error.message; st.style.color = 'var(--alerta)'; return; }
+      st.textContent = ''; aplicarAcessos(); toast('Liberação salva');
+    });
+  }
   if ($('bt-salvar-tudo')) $('bt-salvar-tudo').addEventListener('click', salvarTudo);
   const mostrarAba = (k) => {
     telaConfig._aba = k;
@@ -4729,10 +4805,11 @@ async function salvarFunil(op = {}) {
   return true;
 }
 
-async function salvarCliente() {
-  const novo = !!estado.novoCliente;
-  $('cf-status').textContent = 'Salvando…'; $('cf-status').style.color = 'var(--tx2)';
-  const r = await chamarAdmin({
+async function salvarCliente(silencioso, dados) {
+  const novo = dados ? true : !!estado.novoCliente;
+  const stEl = dados ? dados.statusEl : $('cf-status');
+  stEl.textContent = 'Salvando…'; stEl.style.color = 'var(--tx2)';
+  const r = dados ? await chamarAdmin({ acao: 'salvar_cliente', novo: true, id: dados.id, nome: dados.nome, pixel_id: dados.pixel_id, token: dados.token, origens: dados.origens, whatsapp_phone_number_id: '', wa_token: '' }) : await chamarAdmin({
     acao: 'salvar_cliente', novo,
     id: $('cf-id').value.trim(), nome: $('cf-nome').value.trim(),
     pixel_id: $('cf-pixel').value.trim(), token: $('cf-token').value.trim(),
@@ -4740,14 +4817,36 @@ async function salvarCliente() {
     whatsapp_waba_id: $('cf-waba') ? $('cf-waba').value.trim() : undefined,
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
-  if (!r.ok) { $('cf-status').textContent = r.erro || 'Erro ao salvar.'; $('cf-status').style.color = 'var(--alerta)'; return false; }
+  if (!r.ok) { stEl.textContent = r.erro || 'Erro ao salvar.'; stEl.style.color = 'var(--alerta)'; return false; }
   const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   estado.site = r.id; $('sel-site').value = r.id; estado.novoCliente = false;
-  toast(novo ? 'Cliente cadastrado. Agora teste a conexão e copie o código do site.' : 'Dados salvos.');
+  if (silencioso !== true) toast(novo ? 'Cliente cadastrado. Agora teste a conexão e copie o código do site.' : 'Dados salvos.');
   await carregar();
   return true;
+}
+
+// Novo cliente: cadastra, salva o que liberar e cria o login do dono (se preenchido), tudo num clique
+async function criarClienteCompleto() {
+  const bt = $('cf-salvar'); const st = $('cf-status');
+  const lib = estado.libNovo || liberarPadraoNovo();
+  const login = { nome: $('nv-nome').value.trim(), email: $('nv-email').value.trim(), senha: $('nv-senha').value };
+  const querLogin = !!(login.nome || login.email || login.senha);
+  if (querLogin && (!login.email || login.senha.length < 8)) { st.textContent = 'Pra criar o login, preencha e-mail e senha (mín. 8).'; st.style.color = 'var(--alerta)'; return; }
+  bt.disabled = true;
+  telaConfig._aba = 'acessos';
+  const ok = await salvarCliente(true);
+  if (!ok) { telaConfig._aba = 'cliente'; const b = $('cf-salvar'); if (b) b.disabled = false; return; }
+  const avisos = [];
+  const { error } = await salvarLiberar(estado.site, lib);
+  if (error) avisos.push('liberação não salvou (' + error.message + ')');
+  if (querLogin) {
+    const r = await chamarAdmin({ acao: 'criar_usuario', site_id: estado.site, nome: login.nome, email: login.email, senha: login.senha });
+    if (!r.ok) avisos.push('login não criado (' + (r.erro || 'erro') + ')');
+  }
+  aplicarAcessos(); desenhar();
+  toast(avisos.length ? 'Cliente cadastrado, mas: ' + avisos.join(' · ') : querLogin ? 'Cliente e acesso criados. Mande o e-mail e a senha pro cliente.' : 'Cliente cadastrado.');
 }
 
 // Salva cliente + WhatsApp, rotina, créditos e funil de uma vez
@@ -4792,9 +4891,97 @@ async function criarUsuario() {
 function marcarMenu() {
   document.querySelectorAll('[data-tela]').forEach((x) => x.classList.toggle('ativo', x.dataset.tela === estado.tela));
 }
-$('bt-novo-cliente').addEventListener('click', () => {
-  estado.novoCliente = true; estado.tela = 'config'; marcarMenu(); desenhar();
-});
+$('bt-novo-cliente').addEventListener('click', () => abrirNovoCliente());
+
+// ---------- Novo cliente: pop-up de vidro em 3 etapas (Dados › Liberar › Login) ----------
+function abrirNovoCliente() {
+  const lib = liberarPadraoNovo();
+  const dlg = document.createElement('dialog'); dlg.className = 'modal nc-modal';
+  const passos = ['Dados', 'Liberar', 'Login'];
+  dlg.innerHTML = `<div class="nc-cab"><h2>Novo cliente</h2><button type="button" class="nc-x" data-fechar aria-label="Fechar">×</button></div>
+    <div class="nc-passos">${passos.map((n, i) => `<span class="nc-p" data-p="${i}"><i>${i + 1}</i>${n}</span>`).join('<span class="nc-traco" aria-hidden="true"></span>')}</div>
+    <div class="nc-palco">
+      <section class="nc-sec" data-s="0">
+        <h3>Dados do cliente</h3>
+        <div><label for="nc-nome">Nome do cliente</label><input id="nc-nome" type="text" placeholder="Ex.: Barbearia Avante" autocomplete="off"></div>
+        <div><label for="nc-id">ID (aparece no código do site)</label><input id="nc-id" type="text" placeholder="barbearia-avante" autocomplete="off"></div>
+        <div class="linha"><div style="flex:1 1 200px"><label for="nc-pixel">ID do pixel</label><input id="nc-pixel" type="text" inputmode="numeric" placeholder="Gerenciador de Eventos › pixel"></div>
+          <div style="flex:1 1 200px"><label for="nc-token">Token da API de Conversões</label><input id="nc-token" type="password" autocomplete="off" placeholder="Cole o token aqui"></div></div>
+        <div><label for="nc-dom">Site do cliente · opcional</label><input id="nc-dom" type="text" placeholder="barbeariaavante.com.br" autocomplete="off"></div>
+      </section>
+      <section class="nc-sec oculto" data-s="1">
+        <h3>O que liberar</h3><p class="ajuda" style="margin:0">Dá pra mudar depois em Configurações › Acessos.</p>
+        <div class="lb-painel" id="nc-lib"></div>
+      </section>
+      <section class="nc-sec oculto" data-s="2">
+        <h3>Login do dono</h3><p class="ajuda" style="margin:0">Opcional. Deixe em branco pra criar depois.</p>
+        <div><label for="nc-lnome">Nome</label><input id="nc-lnome" type="text" placeholder="Ex.: Victor" autocomplete="off"></div>
+        <div><label for="nc-lemail">E-mail</label><input id="nc-lemail" type="email" autocomplete="off"></div>
+        <div><label for="nc-lsenha">Senha (mín. 8)</label><input id="nc-lsenha" type="text" autocomplete="off"></div>
+      </section>
+    </div>
+    <p class="nc-status" id="nc-status" role="status"></p>
+    <div class="nc-bts"><button type="button" class="btn-sec" data-voltar>Voltar</button><span style="flex:1"></span><button type="button" class="btn" data-seguir>Prosseguir</button></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  const q = (x) => dlg.querySelector(x);
+  pintarLiberar(q('#nc-lib'), lib);
+  let passo = 0; let idMexido = false; let ocupado = false;
+  q('#nc-nome').addEventListener('input', () => { if (!idMexido) q('#nc-id').value = slug(q('#nc-nome').value); });
+  q('#nc-id').addEventListener('input', () => { idMexido = true; });
+  dlg.addEventListener('input', () => { if (q('#nc-status').style.color === 'rgb(248, 113, 113)') st(''); });
+  const st = (t, erro) => { const e = q('#nc-status'); e.textContent = t || ''; e.style.color = erro ? '#F87171' : 'var(--tx2)'; };
+  const pintarTopo = () => {
+    dlg.querySelectorAll('.nc-p').forEach((p) => { const i = Number(p.dataset.p); p.classList.toggle('feito', i < passo); p.classList.toggle('atual', i === passo); });
+    q('[data-voltar]').classList.toggle('invisivel', passo === 0);
+    q('[data-seguir]').textContent = passo === 2 ? 'Criar cliente e acesso' : 'Prosseguir';
+  };
+  const irPara = (novo) => {
+    if (novo === passo || ocupado) return;
+    const dir = novo > passo ? 1 : -1;
+    const sai = q(`[data-s="${passo}"]`); const entra = q(`[data-s="${novo}"]`);
+    const rapido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    passo = novo; pintarTopo(); st('');
+    if (rapido) { sai.classList.add('oculto'); entra.classList.remove('oculto'); entra.querySelector('input')?.focus(); return; }
+    ocupado = true;
+    sai.classList.add(dir > 0 ? 'nc-sai-esq' : 'nc-sai-dir');
+    setTimeout(() => {
+      sai.classList.add('oculto'); sai.classList.remove('nc-sai-esq', 'nc-sai-dir');
+      entra.classList.remove('oculto'); entra.classList.add(dir > 0 ? 'nc-entra-dir' : 'nc-entra-esq');
+      setTimeout(() => { entra.classList.remove('nc-entra-dir', 'nc-entra-esq'); ocupado = false; entra.querySelector('input')?.focus(); }, 220);
+    }, 150);
+  };
+  const criar = async () => {
+    const login = { nome: q('#nc-lnome').value.trim(), email: q('#nc-lemail').value.trim(), senha: q('#nc-lsenha').value };
+    const querLogin = !!(login.nome || login.email || login.senha);
+    if (querLogin && (!login.email || login.senha.length < 8)) { st('Pra criar o login, preencha e-mail e senha (mín. 8).', true); return; }
+    const bt = q('[data-seguir]'); bt.disabled = true; q('[data-voltar]').disabled = true;
+    telaConfig._aba = 'acessos';
+    const ok = await salvarCliente(true, { id: q('#nc-id').value.trim(), nome: q('#nc-nome').value.trim(), pixel_id: q('#nc-pixel').value.trim(),
+      token: q('#nc-token').value.trim(), origens: [q('#nc-dom').value.trim()].filter(Boolean), statusEl: q('#nc-status') });
+    if (!ok) { telaConfig._aba = 'cliente'; bt.disabled = false; q('[data-voltar]').disabled = false; return; }
+    const avisos = [];
+    const { error } = await salvarLiberar(estado.site, lib);
+    if (error) avisos.push('liberação não salvou (' + error.message + ')');
+    if (querLogin) {
+      const r = await chamarAdmin({ acao: 'criar_usuario', site_id: estado.site, nome: login.nome, email: login.email, senha: login.senha });
+      if (!r.ok) avisos.push('login não criado (' + (r.erro || 'erro') + ')');
+    }
+    dlg.close();
+    aplicarAcessos(); estado.tela = 'config'; marcarMenu(); desenhar();
+    toast(avisos.length ? 'Cliente cadastrado, mas: ' + avisos.join(' · ') : querLogin ? 'Cliente e acesso criados. Mande o e-mail e a senha pro cliente.' : 'Cliente cadastrado.');
+  };
+  q('[data-fechar]').addEventListener('click', () => dlg.close());
+  q('[data-voltar]').addEventListener('click', () => irPara(passo - 1));
+  q('[data-seguir]').addEventListener('click', () => {
+    if (passo === 0) {
+      if (!q('#nc-nome').value.trim()) { st('Preencha o nome do cliente.', true); q('#nc-nome').focus(); return; }
+      if (!q('#nc-id').value.trim()) q('#nc-id').value = slug(q('#nc-nome').value);
+    }
+    if (passo < 2) irPara(passo + 1); else criar();
+  });
+  dlg.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); q('[data-seguir]').click(); } });
+  pintarTopo(); dlg.showModal(); q('#nc-nome').focus();
+}
 
 
 // ================= SELECT PRÓPRIO (troca o menu nativo, sem azul) =================
@@ -6026,23 +6213,57 @@ function acessosDe(site) {
   const a = site?.acessos || {};
   const m = a.modulos || {}; const l = a.limites || {};
   return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal', ia_chave_propria: !!a.ia_chave_propria,
+    conversas: ['off', 'ver', 'responder'].includes(a.conversas) ? a.conversas : 'responder',
     modulos: { rastreio: m.rastreio !== false, automacao: m.automacao !== false, ia: m.ia !== false },
     limites: { numeros: Number(l.numeros ?? 1), atendentes: Number(l.atendentes ?? 3), ia_conversas: Number(l.ia_conversas ?? 300), scan_perguntas: Number(l.scan_perguntas ?? 200) } };
 }
 const nomePlano = (a) => ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[1] || 'Personalizado';
 const ehAdmin = () => estado.perfil?.papel === 'admin';
 const siteAtual = () => (estado.sites || []).find((s) => s.id === estado.site);
+// Conversas: 'off' (trancada), 'ver' (só auditar) ou 'responder'. Admin sempre responde.
+const modoConversas = () => ehAdmin() ? 'responder' : acessosDe(siteAtual()).conversas;
+// modelos (e envio de modelo no chat) fazem parte da Automação
+const podeModelo = () => ehAdmin() || acessosDe(siteAtual()).modulos.automacao;
+const MODULOS_INFO = [...MODULOS, ['conversas', 'Conversas', 'Ver e responder as conversas do WhatsApp no Radar']];
+const CONV_DESC = { off: 'Não aparece pro cliente', ver: 'Vê tudo, sem responder (auditoria)', responder: 'Vê e responde pelo Radar' };
+// ---------- painel "O que liberar" (novo cliente e Configurações › Acessos) ----------
+const liberarPadraoNovo = () => ({ plano: 'personalizado', ciclo: 'mensal', ia_chave_propria: false, conversas: 'ver',
+  modulos: { rastreio: true, automacao: false, ia: false }, limites: { numeros: 1, atendentes: 3, ia_conversas: 0, scan_perguntas: 200 } });
+function htmlLiberar(a) {
+  const tog = (k, n, d) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-lb-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`;
+  return `${tog('rastreio', 'Rastreio', 'Links rastreáveis e origem de cada cliente')}
+    <div class="ac-tog"><span><b>Conversas</b><small>${CONV_DESC[a.conversas]}</small></span><div class="ac-seg" role="group" aria-label="Conversas">${[['off', 'Desligado'], ['ver', 'Só ver'], ['responder', 'Responder']].map(([k, n]) => `<button type="button" data-lb-conv="${k}" aria-pressed="${a.conversas === k}">${n}</button>`).join('')}</div></div>
+    ${tog('automacao', 'Automação', 'Follow-up, lembrete, reativação e modelos')}
+    ${tog('ia', 'IA', 'Atendente 24h e Eco')}
+    ${[['atendentes', 'Atendentes'], ['numeros', 'Números de WhatsApp']].map(([k, n]) => `<div class="ac-step"><span><b>${n}</b></span><span class="ac-ctl"><button type="button" data-lb-menos="${k}" aria-label="Menos ${n}">−</button><input type="number" data-lb-lim="${k}" min="1" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-lb-mais="${k}" aria-label="Mais ${n}">+</button></span></div>`).join('')}`;
+}
+function pintarLiberar(box, a) {
+  box.innerHTML = htmlLiberar(a);
+  const de = () => pintarLiberar(box, a);
+  box.querySelectorAll('[data-lb-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.lbMod] = i.checked; if (i.dataset.lbMod === 'ia' && i.checked && !a.limites.ia_conversas) a.limites.ia_conversas = 300; de(); }));
+  box.querySelectorAll('[data-lb-conv]').forEach((b) => b.addEventListener('click', () => { a.conversas = b.dataset.lbConv; de(); }));
+  box.querySelectorAll('[data-lb-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lbLim] = Math.max(1, Math.round(Number(i.value) || 1)); de(); }));
+  box.querySelectorAll('[data-lb-menos]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.lbMenos; a.limites[k] = Math.max(1, a.limites[k] - 1); de(); }));
+  box.querySelectorAll('[data-lb-mais]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.lbMais; a.limites[k] = a.limites[k] + 1; de(); }));
+}
+async function salvarLiberar(siteId, a) {
+  const at = ATALHOS_PLANO.find(([, , m]) => MODULOS.every(([x]) => !!m[x] === !!a.modulos[x]))?.[0];
+  const r = await sb.rpc('salvar_acessos', { p_site: siteId, p_acessos: { ...a, plano: at || 'personalizado' } });
+  if (!r.error) { const st = (estado.sites || []).find((x) => x.id === siteId); if (st) st.acessos = r.data; }
+  return r;
+}
 // telas que dependem de um módulo (só trava pra cliente; o admin vê tudo)
-const TELA_MODULO = { links: 'rastreio', ia: 'ia' };
+const TELA_MODULO = { links: 'rastreio', ia: 'ia', modelos: 'automacao' };
 function telaTrancada(tela) {
   if (ehAdmin()) return null;
+  if (tela === 'conversas' && acessosDe(siteAtual()).conversas === 'off') return 'conversas';
   const k = TELA_MODULO[tela]; if (!k) return null;
   return acessosDe(siteAtual()).modulos[k] ? null : k;
 }
 const linkLiberar = (nome) => `https://wa.me/${WHATS_JOTA}?text=${encodeURIComponent(`Oi, Jota! Quero liberar ${nome} no Radar${siteAtual()?.nome ? ' (' + siteAtual().nome + ')' : ''}.`)}`;
 const seloLiberar = `<span class="selo-liberar">${icone('subir', 13)}Liberar</span>`;
 function blocoTrancado(k) {
-  const m = MODULOS.find(([x]) => x === k) || ['', 'Esse recurso', ''];
+  const m = MODULOS_INFO.find(([x]) => x === k) || ['', 'Esse recurso', ''];
   return `<div class="card trancado"><div class="trancado-ic">${icone('cadeado', 26)}</div>
     <h2>${esc(m[1])} não está no seu plano</h2><p>${esc(m[2])}.</p>
     <button class="btn" type="button" data-liberar="${k}">${icone('subir', 16)} Pedir pra liberar</button>
@@ -6052,7 +6273,7 @@ function ligarTrancados(el) {
   el.querySelectorAll('[data-liberar]').forEach((b) => b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); avisoTrancado(b.dataset.liberar); }));
 }
 function avisoTrancado(k) {
-  const m = MODULOS.find(([x]) => x === k) || ['', 'Esse recurso', ''];
+  const m = MODULOS_INFO.find(([x]) => x === k) || ['', 'Esse recurso', ''];
   const dlg = document.createElement('dialog'); dlg.className = 'modal';
   dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('subir', 22)}</div><div><h2>${esc(m[1])} não está no seu plano</h2><p>${esc(m[2])}.</p></div></div>
     <div class="pl-corpo"><div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Agora não</button><a class="btn" href="${esc(linkLiberar(m[1]))}" target="_blank" rel="noopener">${icone('subir', 16)} Pedir pra liberar</a></div>
@@ -6108,6 +6329,10 @@ function aplicarAcessos() {
     b.classList.add('trancado-menu');
     b.insertAdjacentHTML('beforeend', `<span class="tranca" aria-label="Bloqueado no seu plano">${icone('cadeado', 13)}${seloLiberar}</span>`);
   });
+  if (a.conversas === 'off') {
+    const b = document.querySelector('nav .menu button[data-tela="conversas"]');
+    if (b) { b.classList.add('trancado-menu'); b.insertAdjacentHTML('beforeend', `<span class="tranca" aria-label="Bloqueado no seu plano">${icone('cadeado', 13)}${seloLiberar}</span>`); }
+  }
 }
 // a seção de mensagens automáticas fica travada sem o módulo
 function travarAutomacoes() {
@@ -6141,7 +6366,7 @@ async function abrirSeuPlano() {
           ${ehAdmin() ? `<button class="btn" type="button" data-editar>${icone('chaves', 16)} Editar acessos</button>` : `<a class="btn" href="${esc(linkLiberar('mais recursos'))}" target="_blank" rel="noopener">${icone('subir', 16)} Quero mais recursos</a>`}</div>
       </div>`;
     dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
-    dlg.querySelector('[data-editar]')?.addEventListener('click', () => { dlg.close(); editarAcessos(site); });
+    dlg.querySelector('[data-editar]')?.addEventListener('click', () => { dlg.close(); telaConfig._aba = 'acessos'; estado.novoCliente = false; estado.tela = 'config'; marcarMenu(); desenhar(); });
     ligarTrancados(dlg);
   };
   document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
@@ -6210,7 +6435,8 @@ function editarAcessos(site) {
         <div><label>Cobrança</label><div class="ac-seg">${[['mensal', 'Mensal'], ['anual', 'Anual']].map(([k, n]) => `<button type="button" data-ciclo="${k}" aria-pressed="${a.ciclo === k}">${n}</button>`).join('')}</div></div>
         <div class="ac-grade">
           <div class="ac-card"><h3>Módulos</h3><p>Desligado: o cliente vê com cadeado e “Liberar”.</p>
-            <div class="ac-tog"><span><b>Plataforma</b><small>Sempre inclusa: conversas, funil, tarefas, resultados</small></span><label class="chave"><input type="checkbox" checked disabled><span class="trilho" aria-hidden="true"></span><span class="oculto">Plataforma</span></label></div>
+            <div class="ac-tog"><span><b>Plataforma</b><small>Sempre inclusa: funil, tarefas, resultados</small></span><label class="chave"><input type="checkbox" checked disabled><span class="trilho" aria-hidden="true"></span><span class="oculto">Plataforma</span></label></div>
+            <div class="ac-tog"><span><b>Conversas</b><small>${CONV_DESC[a.conversas]}</small></span><div class="ac-seg" role="group" aria-label="Conversas">${[['off', 'Desligado'], ['ver', 'Só ver'], ['responder', 'Responder']].map(([k, n]) => `<button type="button" data-conv="${k}" aria-pressed="${a.conversas === k}">${n}</button>`).join('')}</div></div>
             ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}
             <div class="ac-tog"><span><b>IA com chave própria</b><small>Pra gestor: ele cola a chave da Anthropic dele em Configurações. Atendente IA e Eco sem limite e sem custo de IA pra você.</small></span><label class="chave"><input type="checkbox" data-propria ${a.ia_chave_propria ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">IA com chave própria</span></label></div></div>
           <div class="ac-card"><h3>Limites</h3><p>O cliente não passa disso. Pedido a mais chega pra você.</p>
@@ -6224,6 +6450,7 @@ function editarAcessos(site) {
     dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
     dlg.querySelectorAll('[data-atalho]').forEach((b) => b.addEventListener('click', () => { const at = ATALHOS_PLANO.find(([k]) => k === b.dataset.atalho); a.plano = at[0]; a.modulos = { ...at[2] }; desenhar(); }));
     dlg.querySelectorAll('[data-ciclo]').forEach((b) => b.addEventListener('click', () => { a.ciclo = b.dataset.ciclo; desenhar(); }));
+    dlg.querySelectorAll('[data-conv]').forEach((b) => b.addEventListener('click', () => { a.conversas = b.dataset.conv; desenhar(); }));
     dlg.querySelector('[data-propria]')?.addEventListener('change', (ev) => { a.ia_chave_propria = ev.target.checked; desenhar(); });
     dlg.querySelectorAll('[data-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.mod] = i.checked; a.plano = 'personalizado'; desenhar(); }));
     dlg.querySelectorAll('[data-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lim] = Math.max(Number(i.min) || 0, Math.round(Number(i.value) || 0)); desenhar(); }));
