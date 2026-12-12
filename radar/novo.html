@@ -670,6 +670,9 @@
   .seq-modelo small { display:block; color:var(--tx3); margin-top:2px; }
   .seq-resumo { font-size:12px; color:var(--tx3); }
   .seq-dias { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; }
+  .seq-antigos { display:flex; gap:10px; align-items:flex-start; font-size:13px; cursor:pointer; }
+  .seq-antigos input { margin-top:3px; width:16px; height:16px; accent-color:var(--verde); flex-shrink:0; }
+  .seq-antigos b { display:block; } .seq-antigos small { display:block; color:var(--tx3); font-size:12px; margin-top:2px; }
   .pausado-box { display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:12px; border:1px dashed var(--line2); font-size:13px; color:var(--tx2); }
   .wa-hist { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--solido); }
   .wa-hist-ic { width:28px; height:28px; flex:0 0 28px; border-radius:8px; display:grid; place-items:center; background:rgba(16,185,129,.12); color:var(--verde-claro); }
@@ -3561,7 +3564,8 @@ function desenharSequencias() {
     return `<div class="seq-fluxo ${fl.ligado ? 'ligado' : ''} ${aberto ? 'aberto' : ''}" data-fluxo="${f}">
       <div class="seq-topo"><span class="seq-ic">${icone(F.ic, 16)}</span><div class="seq-tit"><h3>${F.t}</h3><small>${F.d}</small></div>
         <label class="chavinha" title="Liga ou desliga"><input type="checkbox" data-seq-liga="${f}" ${fl.ligado ? 'checked' : ''}><span></span><b>${fl.ligado ? 'Ligado' : 'Desligado'}</b></label></div>
-      ${f === 'reativacao' ? `<div class="seq-dias"><label for="seq-dias">Começa com</label><span class="auto-num"><input type="number" id="seq-dias" min="7" max="365" value="${esc(fl.dias)}"><span>dias sem vir</span></span></div>` : ''}
+      ${f === 'reativacao' ? `<div class="seq-dias"><label for="seq-dias">Começa com</label><span class="auto-num"><input type="number" id="seq-dias" min="7" max="365" value="${esc(fl.dias)}"><span>dias sem vir</span></span></div>
+        <label class="seq-antigos"><input type="checkbox" id="seq-antigos" ${fl.incluir_antigos ? 'checked' : ''}><span><b>Incluir conversas antigas</b><small>Quem não fala com você há mais dias que isso, mesmo sem ida registrada. Não manda pra quem agendou ou recebeu aviso de horário nesse período.</small></span></label>` : ''}
       <div class="seq-linha">${linha || '<span class="seq-resumo">Sem passos</span>'}</div>
       <div class="seq-rodape"><span class="seq-resumo">${resumoFluxo(f, fl)}</span><button class="btn-sec mini" type="button" data-seq-abrir="${f}" aria-expanded="${aberto}">${aberto ? 'Fechar' : 'Editar passos'}</button></div>
       ${aberto ? `<ol class="seq-passos">${fl.passos.map((p, i) => passoHTML(f, p, i, fl.passos.length, aprovados, info, F.ancora)).join('')}</ol>
@@ -3610,6 +3614,7 @@ function ligarEventosSeq() {
   const box = $('seq-fluxos');
   box.querySelectorAll('[data-seq-liga]').forEach((ch) => ch.addEventListener('change', () => { estado.seq[ch.dataset.seqLiga].ligado = ch.checked; desenharSequencias(); seqSujo(); }));
   if ($('seq-dias')) $('seq-dias').addEventListener('input', (e) => { estado.seq.reativacao.dias = Number(e.target.value) || 30; seqSujo(); });
+  if ($('seq-antigos')) $('seq-antigos').addEventListener('change', (e) => { estado.seq.reativacao.incluir_antigos = e.target.checked; seqSujo(); });
   box.querySelectorAll('[data-seq-abrir]').forEach((b) => b.addEventListener('click', () => { const f = b.dataset.seqAbrir; estado.seqAberto[f] = !estado.seqAberto[f]; estado.seqPasso = null; desenharSequencias(); }));
   box.querySelectorAll('[data-p-abrir]').forEach((b) => b.addEventListener('click', () => { estado.seqPasso = b.dataset.pAbrir || null; desenharSequencias(); }));
   box.querySelectorAll('[data-seq-add]').forEach((b) => b.addEventListener('click', () => {
