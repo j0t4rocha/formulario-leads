@@ -678,6 +678,8 @@
   .aviso-cartao b { display:block; font-size:14px; } .aviso-cartao small { display:block; font-size:12.5px; color:var(--tx2); margin-top:3px; }
   .aviso-cartao .ac-ic { color:#F59E0B; display:flex; }
   .toast-ic.erro { background:#DC2626 !important; }
+  .pg-botoes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .pg-botoes > * { display:flex !important; align-items:center; justify-content:center; height:36px !important; min-height:0 !important; padding:0 10px !important; font-size:13px !important; border-radius:10px !important; white-space:nowrap; box-shadow:none !important; text-decoration:none; margin:0 !important; width:100%; box-sizing:border-box; }
   .lk-tipos { display:flex; gap:10px; flex-wrap:wrap; }
   .lk-tipo { flex:1 1 260px; display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; margin:0; }
   .lk-tipo:has(input:checked) { border-color: var(--verde); background: var(--verde-bg); }
@@ -3375,8 +3377,8 @@ function cartaoMetaCard(site) {
   if (!site?.whatsapp_waba_id) return '';
   const ok = site.wa_pagamento_ok === true, aguardando = !ok && site.wa_pagamento_ok !== false && site.wa_pagamento_informado_em;
   return `<div><small>Pagamento na Meta</small><b>${cartaoMetaStatus(site)}</b>
-    ${ok ? '' : `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px"><a class="btn mini" style="text-decoration:none" href="${linkPagamentoMeta(site)}" target="_blank" rel="noopener">Cadastrar cartão</a>${aguardando ? '' : `<button class="btn-sec mini" type="button" data-cartao-liberar="${esc(site.id)}">Já cadastrei</button>`}</div>`}
-    ${aguardando ? '<span style="display:block; font-size:12px; color:var(--tx3); margin-top:6px">Confirma na 1ª mensagem automática cobrada.</span>' : ''}</div>`;
+    ${ok ? '' : `<div class="pg-botoes"><a class="btn mini" href="${linkPagamentoMeta(site)}" target="_blank" rel="noopener">Cadastrar cartão</a>${aguardando ? '' : `<button class="btn-sec mini" type="button" data-cartao-liberar="${esc(site.id)}">Já cadastrei</button>`}</div>`}
+    ${aguardando ? '<span style="display:block; font-size:12px; color:var(--tx3); margin-top:8px">Confirma na 1ª mensagem automática cobrada.</span>' : ''}</div>`;
 }
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-cartao-liberar]'); if (!b) return;

@@ -678,6 +678,8 @@
   .aviso-cartao b { display:block; font-size:14px; } .aviso-cartao small { display:block; font-size:12.5px; color:var(--tx2); margin-top:3px; }
   .aviso-cartao .ac-ic { color:#F59E0B; display:flex; }
   .toast-ic.erro { background:#DC2626 !important; }
+  .pg-botoes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .pg-botoes > * { display:flex !important; align-items:center; justify-content:center; height:36px !important; min-height:0 !important; padding:0 10px !important; font-size:13px !important; border-radius:10px !important; white-space:nowrap; box-shadow:none !important; text-decoration:none; margin:0 !important; width:100%; box-sizing:border-box; }
   .lk-tipos { display:flex; gap:10px; flex-wrap:wrap; }
   .lk-tipo { flex:1 1 260px; display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; margin:0; }
   .lk-tipo:has(input:checked) { border-color: var(--verde); background: var(--verde-bg); }
@@ -1539,7 +1541,7 @@ async function iniciar() {
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
 
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   const sel = $('sel-site');
   sel.innerHTML = (sites || []).map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
@@ -3367,7 +3369,16 @@ function cartaoMetaAviso(site) {
 }
 function cartaoMetaStatus(site) {
   if (site?.wa_pagamento_ok === false) return 'Recusado' + (site.wa_pagamento_erro_em ? ' em ' + new Date(site.wa_pagamento_erro_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '');
-  return 'Sem recusas';
+  if (site?.wa_pagamento_ok === true) return 'Cartão confirmado';
+  if (site?.wa_pagamento_informado_em) return 'Aguardando confirmação';
+  return 'Não confirmado';
+}
+function cartaoMetaCard(site) {
+  if (!site?.whatsapp_waba_id) return '';
+  const ok = site.wa_pagamento_ok === true, aguardando = !ok && site.wa_pagamento_ok !== false && site.wa_pagamento_informado_em;
+  return `<div><small>Pagamento na Meta</small><b>${cartaoMetaStatus(site)}</b>
+    ${ok ? '' : `<div class="pg-botoes"><a class="btn mini" href="${linkPagamentoMeta(site)}" target="_blank" rel="noopener">Cadastrar cartão</a>${aguardando ? '' : `<button class="btn-sec mini" type="button" data-cartao-liberar="${esc(site.id)}">Já cadastrei</button>`}</div>`}
+    ${aguardando ? '<span style="display:block; font-size:12px; color:var(--tx3); margin-top:8px">Confirma na 1ª mensagem automática cobrada.</span>' : ''}</div>`;
 }
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-cartao-liberar]'); if (!b) return;
@@ -3377,8 +3388,8 @@ document.addEventListener('click', async (ev) => {
   b.disabled = false;
   if (!r.ok) { toast(r.erro || 'Não consegui liberar agora.', true); return; }
   const s = (estado.sites || []).find((x) => x.id === siteId);
-  if (s) { s.wa_pagamento_ok = null; s.wa_pagamento_erro_em = null; }
-  toast('Pronto. As mensagens automáticas voltam a sair.');
+  if (s) { s.wa_pagamento_ok = null; s.wa_pagamento_erro_em = null; s.wa_pagamento_informado_em = new Date().toISOString(); }
+  toast('Anotado. Confirma quando a 1ª mensagem automática for cobrada.');
   desenhar();
 });
 
@@ -3747,7 +3758,7 @@ async function conectarWhatsapp(siteId) {
     if (!r.ok) { st.textContent = r.erro || 'Erro ao conectar.'; st.style.color = 'var(--alerta)'; return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   })(); }, {
@@ -3789,7 +3800,7 @@ async function abrirPortfolio(siteId) {
     if (!c.ok) { bt.disabled = false; bt.textContent = 'Conectar este número'; toast(c.erro || 'Erro ao conectar.'); return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   }));
@@ -4121,7 +4132,7 @@ async function telaConfig() {
         <div><small>Conectado em</small><b class="mono">${site.whatsapp_conectado_em ? new Date(site.whatsapp_conectado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</b></div>
         <div><small>Última mensagem recebida</small><b class="mono">${(() => { const u = (estado.contatos || []).map((c) => c.ultima_direcao === 'entrada' ? c.ultima_msg_em : null).filter(Boolean).sort().pop(); return u ? quando(u) : '—'; })()}</b></div>
         <div><small>Celular da barbearia</small><b>Continua funcionando</b></div>
-        ${site.whatsapp_waba_id ? `<div><small>Pagamento na Meta</small><b>${cartaoMetaStatus(site)}</b></div>` : ''}
+        ${cartaoMetaCard(site)}
       </div>
       ${cartaoMetaAviso(site)}
       <p style="margin:0; font-size:13px; color:var(--tx2)">As conversas chegam no Radar e no celular ao mesmo tempo. Responder pelo celular não gasta crédito.</p>
@@ -4480,7 +4491,7 @@ async function salvarCliente() {
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
   if (!r.ok) { $('cf-status').textContent = r.erro || 'Erro ao salvar.'; $('cf-status').style.color = 'var(--alerta)'; return false; }
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   estado.site = r.id; $('sel-site').value = r.id; estado.novoCliente = false;
