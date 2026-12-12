@@ -208,6 +208,11 @@
   .chave { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
   .chave button { background: transparent; border: 0; color: var(--tx2); font: inherit; font-size: 12px; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
   .chave button[aria-pressed="true"] { background: var(--verde-bg); color: var(--verde-claro); font-weight: 700; }
+  .ltv-tab { display: flex; flex-direction: column; }
+  .ltv-cab, .ltv-lin { display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 9px 0; }
+  .ltv-cab { font-size: 12px; color: var(--tx3); padding-top: 0; } .ltv-lin { border-top: 1px solid var(--line2); font-size: 13.5px; }
+  .ltv-lin small { color: var(--tx3); } .ltv-nome { display: flex; align-items: center; gap: 8px; min-width: 0; } .ltv-nome > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 620px) { .ltv-cab, .ltv-lin { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); font-size: 12px; } }
   .fid-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
   .fid-grade > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
   .fid-grade b { font-size: 24px; line-height: 1.2; } .fid-grade span { font-size: 13px; color: var(--tx2); } .fid-grade small { font-size: 12px; color: var(--tx3); }
@@ -1664,7 +1669,7 @@ async function iniciar() {
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
 
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   const sel = $('sel-site');
   sel.innerHTML = (sites || []).map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
@@ -2153,36 +2158,57 @@ function cardQualidade(lista) {
       <span style="font-size:13px; color:var(--tx2)">No geral: <b>${deDez(tot.clientes, tot.novos)} de 10</b> viraram clientes (${tot.clientes} de ${tot.novos})${tot.comTempo ? ` · <b>${deDez(tot.voltaram, tot.comTempo)} de 10</b> voltaram (${tot.voltaram} de ${tot.comTempo})` : ''}${totReat ? ` · <b class="q-reat">${totReat} ${totReat === 1 ? 'cliente reativado' : 'clientes reativados'}</b>` : ''}</span></div>
     <div class="q-cab"><span>Fonte</span><span>Conversas novas</span><span>Viraram clientes</span><span>Voltaram</span></div>
     ${linhas}
-    <div style="font-size:12px; color:var(--tx3); margin-top:10px">Conta só quem chamou pela 1ª vez no período e não era cliente antes. "Viraram clientes": tiveram pelo menos 1 ida registrada depois de chamar. "Voltaram": tiveram 2 idas ou mais; só entra na conta quem fez a 1ª ida há ${DIAS_RETENCAO} dias ou mais. Depende das idas registradas (funil, "Registrar ida" ou lista do mês). "Reativado": já era cliente (tinha conversa ou ida antes), estava sumido há ${DIAS_REATIVADO} dias ou mais e voltou a chamar pelo anúncio, link ou site.</div>
+    <div style="font-size:12px; color:var(--tx3); margin-top:10px">Conta só quem chamou pela 1ª vez no período e não era cliente antes. "Viraram clientes": tiveram pelo menos 1 compra registrada depois de chamar. "Voltaram": compraram 2 vezes ou mais; só entra na conta quem fez a 1ª compra há ${DIAS_RETENCAO} dias ou mais. Depende das compras registradas (funil, "Registrar compra" ou vendas do mês). "Reativado": já era cliente (tinha conversa ou compra antes), estava sumido há ${DIAS_REATIVADO} dias ou mais e voltou a chamar pelo anúncio, link ou site.</div>
   </div>`;
 }
-function cardFidelizados(lista) {
+// compras de cada conversa (só a partir do dia em que a pessoa chamou)
+function comprasPorContato() {
   const porC = {};
-  (estado.visitas || []).forEach((v) => { (porC[v.contato_id] = porC[v.contato_id] || []).push(v); });
-  let vieram = 0, voltaram = 0, jaEram = 0, faltas = 0, receita = 0, idas = 0;
+  (estado.visitas || []).forEach((v) => { if (v.status === 'veio' && v.contato_id) (porC[v.contato_id] = porC[v.contato_id] || []).push(v); });
+  return (c) => (porC[c.id] || []).filter((v) => v.data >= String(c.criado_em).slice(0, 10)).sort((a, b) => (a.data < b.data ? -1 : 1));
+}
+function resumoLTV(lista, comprasDe) {
+  let compraram = 0, recompraram = 0, receita = 0, compras = 0, diasSoma = 0, diasN = 0;
   lista.forEach((c) => {
-    const vs = porC[c.id] || []; const desde = String(c.criado_em).slice(0, 10);
-    const antes = vs.filter((v) => v.status === 'veio' && v.data < desde).length;
-    const depois = vs.filter((v) => v.status === 'veio' && v.data >= desde);
-    if (antes) jaEram++;
-    if (depois.length >= 1) vieram++;
-    if (depois.length >= 2) voltaram++;
-    faltas += vs.filter((v) => v.status === 'faltou').length;
-    idas += depois.length; receita += depois.reduce((a, v) => a + (Number(v.valor) || 0), 0);
+    const cs = comprasDe(c); if (!cs.length) return;
+    compraram++; compras += cs.length; receita += cs.reduce((a, v) => a + (Number(v.valor) || 0), 0);
+    if (cs.length >= 2) { recompraram++; diasSoma += (new Date(cs[1].data) - new Date(cs[0].data)) / 864e5; diasN++; }
   });
-  const total = lista.length;
+  return { conversas: lista.length, compraram, recompraram, receita, compras, ltv: compraram ? receita / compraram : 0, ticket: compras ? receita / compras : 0, dias: diasN ? Math.round(diasSoma / diasN) : null, diasN };
+}
+function cardFidelizados(lista) {
+  const r = resumoLTV(lista, comprasPorContato());
   return `<div class="card" style="margin-bottom:16px">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px">
-      <h2 style="margin:0">Clientes novos e fidelizados</h2>
-      <button class="btn-sec" id="bt-importar">Importar lista de clientes do mês</button>
+      <h2 style="margin:0">Compras e LTV</h2>
+      <button class="btn-sec" id="bt-importar">Importar vendas do mês</button>
     </div>
     <div class="fid-grade">
-      <div><b>${vieram}</b><span>vieram ao menos 1 vez</span><small>${vieram} de ${total} conversas · ${pct(vieram, total)}%</small></div>
-      <div><b>${voltaram}</b><span>voltaram (2 vezes ou mais)</span><small>${voltaram} de ${vieram} que vieram · ${pct(voltaram, vieram)}%</small></div>
-      <div><b>${brl(receita)}</b><span>gastaram no total</span><small>${idas} ${idas === 1 ? 'ida' : 'idas'}${idas ? ' · ' + brl(receita / idas) + ' por ida' : ''}</small></div>
-      <div><b>${faltas}</b><span>${faltas === 1 ? 'falta' : 'faltas'} em agendamento</span><small>${jaEram} já ${jaEram === 1 ? 'era cliente' : 'eram clientes'} antes</small></div>
+      <div><b>${r.compraram}</b><span>compraram</span><small>${r.compraram} de ${r.conversas} conversas · ${pct(r.compraram, r.conversas)}%</small></div>
+      <div><b>${r.recompraram}</b><span>compraram de novo</span><small>${r.recompraram} de ${r.compraram} que compraram · ${pct(r.recompraram, r.compraram)}%</small></div>
+      <div><b>${brl(r.ltv)}</b><span>LTV médio</span><small>${brl(r.receita)} no total ÷ ${r.compraram} ${r.compraram === 1 ? 'cliente' : 'clientes'}</small></div>
+      <div><b>${brl(r.ticket)}</b><span>ticket médio</span><small>${r.compras} ${r.compras === 1 ? 'compra' : 'compras'} no total</small></div>
+      <div><b>${r.dias === null ? '—' : r.dias + (r.dias === 1 ? ' dia' : ' dias')}</b><span>até comprar de novo</span><small>${r.diasN ? `média de ${r.diasN} ${r.diasN === 1 ? 'cliente' : 'clientes'}` : 'ninguém comprou 2 vezes ainda'}</small></div>
     </div>
-    <div style="font-size:12px; color:var(--tx3); margin-top:10px">Conta só as idas a partir do dia em que a pessoa chamou no WhatsApp. Cada ida com valor vira uma compra enviada pra Meta.</div>
+    <div style="font-size:12px; color:var(--tx3); margin-top:10px">LTV = quanto cada cliente deixou, somando todas as compras. Conta só as compras a partir do dia em que a pessoa chamou no WhatsApp. Cada compra com valor vai pra Meta.</div>
+  </div>`;
+}
+// LTV por origem ou por campanha (qual fonte traz cliente que fica)
+function cardLTVPor(lista, modo) {
+  const comprasDe = comprasPorContato(); const g = {};
+  lista.forEach((c) => {
+    const k = modo === 'origem' ? grupoDe(c).k : (c.campanha || 'Sem campanha');
+    (g[k] = g[k] || { nome: modo === 'origem' ? grupoDe(c).nome : k, grupo: grupoDe(c), itens: [] }).itens.push(c);
+  });
+  const linhas = Object.values(g).map((x) => ({ ...x, r: resumoLTV(x.itens, comprasDe) }))
+    .sort((a, b) => b.r.receita - a.r.receita || b.r.conversas - a.r.conversas).slice(0, 12);
+  return `<div class="card" style="flex:1 1 460px; min-width:0">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px"><h2 style="margin:0">LTV por ${modo}</h2>
+      <div class="chave" role="group" aria-label="Agrupar por"><button data-por="origem" aria-pressed="${modo === 'origem'}">Origem</button><button data-por="campanha" aria-pressed="${modo === 'campanha'}">Campanha</button></div></div>
+    ${linhas.length ? `<div class="ltv-tab"><div class="ltv-cab"><span>${modo === 'origem' ? 'Origem' : 'Campanha'}</span><span>Compraram</span><span>De novo</span><span>Receita</span><span>LTV médio</span></div>
+      ${linhas.map((x) => `<div class="ltv-lin"><span class="ltv-nome">${modo === 'origem' ? logoGrupo(x.grupo, 22) : ''}<span>${esc(x.nome)}</span></span>
+        <span><b>${x.r.compraram}</b><small> de ${x.r.conversas}</small></span><span><b>${x.r.recompraram}</b></span><span>${brl(x.r.receita)}</span><span><b>${x.r.compraram ? brl(x.r.ltv) : '—'}</b></span></div>`).join('')}</div>`
+      : '<div class="vazio">Nada neste período.</div>'}
   </div>`;
 }
 
@@ -2219,8 +2245,8 @@ async function abrirImportar() {
   let dlg = $('modal-importar');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'modal'; dlg.id = 'modal-importar'; dlg.setAttribute('aria-labelledby', 'imp-titulo'); document.body.appendChild(dlg); }
   dlg.innerHTML = `<div class="corpo" style="display:flex; flex-direction:column; gap:12px; max-width:720px">
-    <h2 id="imp-titulo" style="margin:0">Importar lista de clientes</h2>
-    <p style="margin:0; color:var(--tx2); font-size:14px">Peça pro seu cliente a lista de atendimentos do mês (do sistema de agendamento ou da planilha dele). Precisa ter pelo menos <b>telefone</b> e <b>data</b>; com <b>valor</b>, o Radar soma quanto cada cliente gastou. O Radar cruza pelo telefone com as conversas.</p>
+    <h2 id="imp-titulo" style="margin:0">Importar vendas</h2>
+    <p style="margin:0; color:var(--tx2); font-size:14px">Peça pro seu cliente a lista de vendas ou atendimentos do mês (do sistema de agendamento, da loja online ou da planilha dele). Precisa ter pelo menos <b>telefone</b> e <b>data</b>; com <b>valor</b>, o Radar soma quanto cada cliente gastou. O Radar cruza pelo telefone com as conversas.</p>
     <div><label for="imp-arq">Arquivo (Excel ou CSV)</label><input id="imp-arq" type="file" accept=".csv,.txt,.xlsx,.xls"></div>
     <div><label for="imp-txt">Ou cole a lista aqui</label><textarea id="imp-txt" rows="4" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:10px; font:inherit; color:var(--tx)" placeholder="Nome;Telefone;Data;Valor&#10;João;21999998888;03/11/2026;45,00"></textarea></div>
     <div id="imp-mapa"></div>
@@ -2241,7 +2267,7 @@ async function abrirImportar() {
       <div class="linha">${sel('telefone', 'Telefone', 1)}${sel('data', 'Data', 0)}${sel('valor', 'Valor', 0)}${sel('nome', 'Nome', 0)}${sel('servico', 'Serviço', 0)}</div>
       <div id="imp-sem-data" class="linha" style="margin-top:6px"><div style="flex:0 1 220px"><label for="imp-data-unica">Sem coluna de data? Use este dia pra todos</label><input id="imp-data-unica" type="date" value="${hojeISO()}"></div>
         <div style="flex:0 1 220px"><label for="imp-ddd">DDD pra número sem DDD</label><input id="imp-ddd" type="text" inputmode="numeric" maxlength="2" value="${dddPadrao()}" placeholder="ex.: 21"></div></div>
-      <div style="font-size:12px; color:var(--tx3); margin-top:6px">O Radar reconhece o número com ou sem 9, com ou sem +55, com espaço, traço ou parênteses. Se a mesma ida já estava marcada sem valor, a lista completa o valor.</div>
+      <div style="font-size:12px; color:var(--tx3); margin-top:6px">O Radar reconhece o número com ou sem 9, com ou sem +55, com espaço, traço ou parênteses. Se a mesma compra já estava registrada sem valor, a lista completa o valor.</div>
       <div style="overflow-x:auto; margin-top:8px"><table style="width:100%; border-collapse:collapse; font-size:12px">${[cab, ...dados.slice(0, 4)].map((l, i) => `<tr style="${i ? 'border-top:1px solid var(--line2)' : 'color:var(--tx3)'}">${l.map((x) => `<td style="padding:5px 6px; white-space:nowrap">${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</table></div>`;
     $('imp-ok').disabled = false;
   };
@@ -2274,11 +2300,11 @@ async function abrirImportar() {
     $('imp-ok').disabled = false;
     if (!r.ok) { $('imp-status').textContent = r.erro || 'Erro ao importar.'; $('imp-status').style.color = 'var(--alerta)'; return; }
     $('imp-mapa').innerHTML = `<div class="fid-grade">
-      <div><b>${r.importadas}</b><span>idas registradas</span><small>de ${r.linhas} linhas</small></div>
+      <div><b>${r.importadas}</b><span>compras registradas</span><small>de ${r.linhas} linhas</small></div>
       <div><b>${r.de_leads}</b><span>são de quem chamou no WhatsApp</span><small>${r.leads_atualizados} ${r.leads_atualizados === 1 ? 'conversa atualizada' : 'conversas atualizadas'} no funil</small></div>
-      <div><b>${r.agendamentos_confirmados}</b><span>agendamentos confirmados</span><small>marcados como "veio"</small></div>
+      <div><b>${r.agendamentos_confirmados}</b><span>agendamentos confirmados</span><small>marcados como "comprou"</small></div>
       <div><b>${dinheiro(r.valor_total || 0)}</b><span>em valores na lista</span><small>${r.compras_enviadas || 0} ${(r.compras_enviadas || 0) === 1 ? 'venda enviada' : 'vendas enviadas'} pra Meta com valor</small></div>
-      <div><b>${r.valores_completados || 0}</b><span>valores completados</span><small>idas que estavam sem valor</small></div>
+      <div><b>${r.valores_completados || 0}</b><span>valores completados</span><small>compras que estavam sem valor</small></div>
       <div><b>${r.repetidas + r.invalidas}</b><span>ignoradas</span><small>${r.repetidas} repetidas · ${r.invalidas} sem telefone/data</small></div></div>`;
     $('imp-status').style.color = 'var(--verde-claro)'; $('imp-status').textContent = '✓ Lista importada';
     await carregar();
@@ -2408,23 +2434,14 @@ function telaClientes() {
   const doPeriodo = noPeriodo(estado.contatos.filter((c) => !c.importado));
   const lista = comFiltro(doPeriodo);
   const total = lista.length;
-  const modoTab = telaClientes._por || 'campanha';
-  const g = {};
-  lista.forEach((c) => { const k = c[modoTab] || (modoTab === 'campanha' ? 'Sem campanha' : 'Não informado'); g[k] = g[k] || { n: 0, av: 0, origem: c.origem }; g[k].n++; if ((etapaDe(c)?.ordem ?? 0) >= 2) g[k].av++; });
-  const linhasTab = Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
+  const modoTab = ['origem', 'campanha'].includes(telaClientes._por) ? telaClientes._por : 'origem';
   $('tela-clientes').innerHTML = `
     ${filtrosResultados(total, doPeriodo.length)}
     ${cardQualidade(comFiltro(noPeriodo(estado.contatos)))}
     ${cardFidelizados(lista)}
     <div class="linha">
       <div class="card" style="flex:2 1 460px; min-width:0" id="card-vendas"><div class="vazio">Carregando vendas…</div></div>
-      <div class="card" style="flex:1 1 320px; min-width:0">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px"><h2 style="margin:0">Por ${modoTab}</h2>
-          <div class="chave" role="group" aria-label="Agrupar por"><button data-por="campanha" aria-pressed="${modoTab === 'campanha'}">Campanha</button><button data-por="lugar" aria-pressed="${modoTab === 'lugar'}">Lugar</button></div></div>
-        ${linhasTab.length ? linhasTab.map(([nome, v]) => { const icL = modoTab === 'lugar' ? icLugar(nome) : (nome !== 'Sem campanha' ? (ORIGEM[v.origem] || ORIGEM.outro).ic : null);
-          return `<div style="display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line2)">${icL ? `<span style="color:var(--tx2)">${icone(icL, 16)}</span>` : ''}<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${esc(nome)}</span><b>${v.n}</b><span style="font-size:12px; color:var(--tx3); width:92px; text-align:right">${v.av} avançaram</span></div>`; }).join('')
-          : '<div class="vazio">Nada neste período.</div>'}
-      </div>
+      ${cardLTVPor(lista, modoTab)}
     </div>`;
   ligarFiltros(telaClientes);
   document.querySelectorAll('#tela-clientes [data-por]').forEach((b) => b.addEventListener('click', () => { telaClientes._por = b.dataset.por; telaClientes(); }));
@@ -2783,7 +2800,7 @@ async function abrirConversa(id, semMarcar) {
     <div class="fat-box"><small>Total faturado</small><b>${brl(totalL).replace(',00', '')}</b><small>${veioL.length} ${veioL.length === 1 ? 'ida' : 'idas'}${ultimaIda ? ' · última em ' + ultimaIda : ''}${depoisToque != null ? ` · <span style="color:var(--verde-claro); font-weight:600">${brl(depoisToque).replace(',00', '')} depois do retorno</span>` : ''}</small></div>
     <div><label for="ld-etapa">Etapa</label><select id="ld-etapa">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
     ${c.agendado_em ? `<div class="dl"><span>Próximo horário</span><span class="mono">${fmtD(c.agendado_em)}</span></div>` : ''}
-    <button class="btn-sec" id="ld-ida" type="button">+ Registrar ida</button>
+    <button class="btn-sec" id="ld-ida" type="button">+ Registrar compra</button>
     <button class="btn-sec ver-hist" id="ld-hist" type="button">${icone('ajuda', 16)} Ver histórico completo</button>`;
   $('ld-etapa').addEventListener('change', (ev2) => moverEtapa(c.id, Number(ev2.target.value)));
   $('ld-hist').addEventListener('click', () => abrirModalLead('origem'));
@@ -2817,7 +2834,7 @@ function abrirModalLead(aba = 'origem') {
         ${tb ? `<div class="origem-box volta">${logoGrupo(grupoToque(tb), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(descToque(tb))} · ${new Date(tb.criado_em).toLocaleDateString('pt-BR')}</small></span></div>` : ''}
         <div>${dl('Campanha', c.campanha ? esc(c.campanha) : '')}${dl('Anúncio', c.anuncio_titulo ? esc(c.anuncio_titulo) : '')}${dl('Lugar', c.lugar ? esc(c.lugar) : '')}${dl('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${dl('Código de rastreio', c.ref_code ? `<span class="mono">${esc(c.ref_code)}</span>` : '')}${dl('ID do anúncio', c.anuncio_id ? `<span class="mono">${esc(c.anuncio_id)}</span>` : '')}</div>
         ${c.anuncio_url ? `<a class="btn-sec" href="${esc(c.anuncio_url)}" target="_blank" rel="noopener" style="text-align:center; text-decoration:none">Abrir anúncio ↗</a>` : ''}
-        <div class="ml-nums"><div><small>Faturado</small><b>${brl(total).replace(',00', '')}</b></div><div><small>Idas</small><b>${veio.length}</b></div><div><small>Faltas</small><b>${faltas}</b></div></div>
+        <div class="ml-nums"><div><small>Faturado</small><b>${brl(total).replace(',00', '')}</b></div><div><small>Compras</small><b>${veio.length}</b></div><div><small>Faltas</small><b>${faltas}</b></div></div>
       </div>
       <div class="ml-col"><h3 style="margin:0 0 12px; font-size:15px">Jornada</h3><div id="ml-jornada">${jornadaHTML(ev, false)}</div></div>`
     : aba === 'idas' ? `<div class="ml-col" style="flex-basis:100%"><div id="visitas-box"></div></div>`
@@ -2873,7 +2890,7 @@ function eventosJornada(c, hist, primEnt, primSai, vis) {
   if (c.lembrete_enviado_em) ev.push({ t: c.lembrete_enviado_em, tipo: 'msg', tit: 'Lembrete automático', desc: '' });
   vis.forEach((v) => {
     const t = (v.data ? v.data + 'T12:00:00' : v.criado_em);
-    if (v.status === 'veio') ev.push({ t, tipo: 'ok', dia: true, tit: `Veio${v.valor != null ? ' · ' + brl(v.valor) : ''}`, desc: esc(v.servico || ''), extra: v.meta_enviado ? meta('Purchase enviado à Meta') : '' });
+    if (v.status === 'veio') ev.push({ t, tipo: 'ok', dia: true, tit: `Comprou${v.valor != null ? ' · ' + brl(v.valor) : ''}`, desc: esc(v.servico || ''), extra: v.meta_enviado ? meta('Purchase enviado à Meta') : '' });
     else if (v.status === 'faltou') ev.push({ t, tipo: 'falta', dia: true, tit: 'Faltou', desc: esc(v.servico || '') });
     else ev.push({ t, tipo: 'agenda', dia: true, tit: 'Horário agendado', desc: esc(v.servico || '') });
   });
@@ -2943,10 +2960,10 @@ async function desenharVisitas(contatoId) {
   const total = veio.reduce((a, v) => a + (Number(v.valor) || 0), 0);
   const antes = c ? veio.filter((v) => v.data < String(c.criado_em).slice(0, 10)).length : 0;
   const hoje = hojeISO();
-  const ST = { veio: ['Veio', 'var(--verde-claro)'], faltou: ['Faltou', 'var(--alerta)'], agendado: ['Agendado', 'var(--tx2)'] };
-  box.innerHTML = `<b style="display:block; margin-bottom:8px">Idas ao estabelecimento</b>
+  const ST = { veio: ['Comprou', 'var(--verde-claro)'], faltou: ['Faltou', 'var(--alerta)'], agendado: ['Agendado', 'var(--tx2)'] };
+  box.innerHTML = `<b style="display:block; margin-bottom:8px">Compras</b>
     <div class="vis-resumo">
-      <div><b>${veio.length}</b><span>${veio.length === 1 ? 'vez' : 'vezes'} que veio</span></div>
+      <div><b>${veio.length}</b><span>${veio.length === 1 ? 'compra' : 'compras'}</span></div>
       <div><b>${brl(total)}</b><span>gastou no total</span></div>
       <div><b>${faltou}</b><span>${faltou === 1 ? 'falta' : 'faltas'}</span></div>
     </div>
@@ -2955,13 +2972,13 @@ async function desenharVisitas(contatoId) {
       return `<div class="vis-item"><span class="vis-data">${v.data.split('-').reverse().join('/')}</span>
         <span style="color:${cor}; font-weight:600">${t}${pendente ? ' · confirmar' : ''}</span>
         <span style="color:var(--tx2)">${v.valor != null ? brl(v.valor) : (v.status === 'veio' ? '<span class="selo leve">sem valor · espera a lista</span>' : '')}${v.valor_origem === 'conversa' ? ' <span class="selo alerta-leve" title="Valor tirado da conversa. Confira na reunião de alinhamento.">da conversa · conferir</span>' : v.valor_origem === 'servico' ? ' <span class="selo alerta-leve" title="Estimado pela tabela de serviços. Confira na reunião de alinhamento.">pela tabela · conferir</span>' : ''}${v.servico ? ' · ' + esc(v.servico) : ''}</span>
-        <span class="vis-acoes">${v.status === 'agendado' ? `<button class="btn-sec mini" data-vis-veio="${v.id}">Veio</button><button class="btn-sec mini" data-vis-faltou="${v.id}">Faltou</button>` : ''}<button class="btn-sec mini" data-vis-del="${v.id}" aria-label="Apagar">✕</button></span></div>`; }).join('')
-      : '<div style="font-size:13px; color:var(--tx3)">Nenhuma ida registrada ainda. Marque um agendamento acima, registre aqui ou importe a lista do mês em Resultados.</div>'}</div>
-    <details style="margin-top:8px"><summary style="cursor:pointer; font-size:13px; color:var(--verde-claro)">+ Registrar ida</summary>
+        <span class="vis-acoes">${v.status === 'agendado' ? `<button class="btn-sec mini" data-vis-veio="${v.id}">Comprou</button><button class="btn-sec mini" data-vis-faltou="${v.id}">Faltou</button>` : ''}<button class="btn-sec mini" data-vis-del="${v.id}" aria-label="Apagar">✕</button></span></div>`; }).join('')
+      : '<div style="font-size:13px; color:var(--tx3)">Nenhuma compra registrada ainda. Marque um agendamento acima, registre aqui ou importe as vendas do mês em Retenção.</div>'}</div>
+    <details style="margin-top:8px"><summary style="cursor:pointer; font-size:13px; color:var(--verde-claro)">+ Registrar compra</summary>
       <div class="linha" style="margin-top:8px; align-items:flex-end">
         <div style="flex:1 1 130px"><label for="vi-data">Dia</label><input id="vi-data" type="date" value="${hoje}"></div>
         <div style="flex:1 1 110px"><label for="vi-valor">Valor (R$)</label><input id="vi-valor" type="text" inputmode="decimal" placeholder="45,00"></div>
-        <div style="flex:1 1 120px"><label for="vi-status">Como foi</label><select id="vi-status"><option value="veio">Veio</option><option value="faltou">Faltou</option><option value="agendado">Agendado</option></select></div>
+        <div style="flex:1 1 120px"><label for="vi-status">Como foi</label><select id="vi-status"><option value="veio">Comprou</option><option value="faltou">Faltou</option><option value="agendado">Agendado</option></select></div>
         <button class="btn-sec" id="vi-ok" type="button">Salvar</button>
       </div></details>`;
   const depois = async (r) => { if (!r.ok) { toast(r.erro || 'Não salvou.'); return; } await recarregarContato(contatoId); desenharVisitas(contatoId); };
@@ -3790,11 +3807,11 @@ async function telaModelos() {
 const FLUXOS = {
   sem_resposta: { t: 'Chamou e sumiu', d: 'Mandou mensagem e não respondeu mais.', ic: 'm_conversas', ancora: 'depois que a conversa parou', grupo: 'antes' },
   nao_agendou: { t: 'Respondeu e não agendou', d: 'Conversou, mas não chegou em agendar.', ic: 'm_tarefas', ancora: 'depois que a conversa parou', grupo: 'antes' },
-  reativacao: { t: 'Reativação', d: 'Já veio pelo menos 1 vez e está sem vir.', ic: 'm_funil', ancora: 'depois de completar os dias sem vir', grupo: 'cliente' },
+  reativacao: { t: 'Reativação', d: 'Já comprou pelo menos 1 vez e está sem comprar.', ic: 'm_funil', ancora: 'depois de completar os dias sem vir', grupo: 'cliente' },
 };
 const GRUPOS_SEQ = {
   antes: { t: 'Pra quem chamou e não agendou', d: 'Recupera o lead que veio do anúncio ou do link e esfriou. Os primeiros passos saem nas 24h do WhatsApp (grátis); depois disso, só modelo aprovado.' },
-  cliente: { t: 'Pra quem já é cliente e sumiu', d: 'Traz de volta quem já cortou e passou do tempo. Conta da última ida (Registrar ida ou lista do mês). Não manda pra quem tem horário marcado.' },
+  cliente: { t: 'Pra quem já é cliente e sumiu', d: 'Traz de volta quem já cortou e passou do tempo. Conta da última compra (Registrar compra ou vendas do mês). Não manda pra quem tem horário marcado.' },
 };
 const ROT_TIPO = { texto: 'Texto', botao: 'Botão', modelo: 'Modelo' };
 function tempoCurto(min) { if (!Number(min)) return 'na hora'; const [n, u] = esperaPartes(min); return `${n}${u === 'min' ? ' min' : u === 'horas' ? 'h' : n === 1 ? ' dia' : ' dias'}`; }
@@ -3836,7 +3853,7 @@ function desenharSequencias() {
       <div class="seq-topo"><span class="seq-ic">${icone(F.ic, 16)}</span><div class="seq-tit"><h3>${F.t}</h3><small>${F.d}</small></div>
         <label class="chavinha" title="Liga ou desliga"><input type="checkbox" data-seq-liga="${f}" ${fl.ligado ? 'checked' : ''}><span></span><b>${fl.ligado ? 'Ligado' : 'Desligado'}</b></label></div>
       ${f === 'reativacao' ? `<div class="seq-dias"><label for="seq-dias">Começa com</label><span class="auto-num"><input type="number" id="seq-dias" min="7" max="365" value="${esc(fl.dias)}"><span>dias sem vir</span></span></div>
-        <div class="seq-antigos"><span><b>Incluir conversas antigas</b><small>Também quem não tem ida registrada e está esse tempo sem agendar pelo WhatsApp.</small></span>
+        <div class="seq-antigos"><span><b>Incluir conversas antigas</b><small>Também quem não tem compra registrada e está esse tempo sem agendar pelo WhatsApp.</small></span>
           <label class="chavinha" title="Liga ou desliga"><input type="checkbox" id="seq-antigos" ${fl.incluir_antigos ? 'checked' : ''}><span></span><b>${fl.incluir_antigos ? 'Ligado' : 'Desligado'}</b></label></div>` : ''}
       <div class="seq-linha">${linha || '<span class="seq-resumo">Sem passos</span>'}</div>
       <div class="seq-rodape"><span class="seq-resumo">${resumoFluxo(f, fl)}</span><button class="btn-sec mini" type="button" data-seq-abrir="${f}" aria-expanded="${aberto}">${aberto ? 'Fechar' : 'Editar passos'}</button></div>
@@ -4035,7 +4052,7 @@ async function conectarWhatsapp(siteId) {
     if (!r.ok) { st.textContent = r.erro || 'Erro ao conectar.'; st.style.color = 'var(--alerta)'; return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   })(); }, {
@@ -4077,7 +4094,7 @@ async function abrirPortfolio(siteId) {
     if (!c.ok) { bt.disabled = false; bt.textContent = 'Conectar este número'; toast(c.erro || 'Erro ao conectar.'); return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   }));
@@ -4411,6 +4428,8 @@ async function telaConfig() {
         <div style="flex:1 1 260px"><label for="cf-token">Token da API de Conversões</label><input id="cf-token" type="password" autocomplete="off" placeholder="Cole o token aqui"></div>
       </div>` : ''}
       <div class="linha">
+        ${novo ? '' : `<div style="flex:1 1 220px"><label for="cf-vende">Onde vende</label><select id="cf-vende">${ONDE_VENDE.map(([k, n]) => `<option value="${k}" ${(site.onde_vende || 'fisico') === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          <p class="ajuda" id="cf-vende-ajuda" style="margin:4px 0 0">${esc(ONDE_VENDE_AJUDA[site.onde_vende || 'fisico'])}</p></div>`}
         <div style="flex:1 1 260px"><label for="cf-dom">Site(s) do cliente, um por linha · opcional</label><textarea id="cf-dom" rows="2" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:11px 13px; font:inherit; color:var(--tx)" placeholder="barbeariaavante.com.br">${esc(dominios)}</textarea></div>
       </div>
       ${novo ? '' : `<div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
@@ -4540,6 +4559,12 @@ async function telaConfig() {
 
   if (novo) $('cf-nome').addEventListener('input', () => { $('cf-id').value = slug($('cf-nome').value); });
   $('cf-salvar').addEventListener('click', novo ? criarClienteCompleto : () => salvarCliente());
+  $('cf-vende')?.addEventListener('change', async (ev) => {
+    const v = ev.target.value; const aj = $('cf-vende-ajuda'); aj.textContent = 'Salvando…';
+    const { error } = await sb.rpc('salvar_onde_vende', { p_site: site.id, p_valor: v });
+    if (error) { aj.textContent = 'Não salvou: ' + error.message; aj.style.color = '#F87171'; return; }
+    site.onde_vende = v; aj.style.color = ''; aj.textContent = ONDE_VENDE_AJUDA[v]; toast('Salvo');
+  });
   if (novo) { estado.libNovo = liberarPadraoNovo(); pintarLiberar($('lb-novo'), estado.libNovo); }
   if (!novo && $('lb-site')) {
     const aLib = JSON.parse(JSON.stringify(acessosDe(site)));
@@ -4842,7 +4867,7 @@ async function salvarCliente(silencioso, dados) {
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
   if (!r.ok) { stEl.textContent = r.erro || 'Erro ao salvar.'; stEl.style.color = 'var(--alerta)'; return false; }
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   estado.site = r.id; $('sel-site').value = r.id; estado.novoCliente = false;
@@ -4988,7 +5013,8 @@ function abrirNovoCliente() {
         <div><label for="nc-id">ID (aparece no código do site)</label><input id="nc-id" type="text" placeholder="barbearia-avante" autocomplete="off"></div>
         <div class="linha"><div style="flex:1 1 200px"><label for="nc-pixel">ID do pixel</label><input id="nc-pixel" type="text" inputmode="numeric" placeholder="Gerenciador de Eventos › pixel"></div>
           <div style="flex:1 1 200px"><label for="nc-token">Token da API de Conversões</label><input id="nc-token" type="password" autocomplete="off" placeholder="Cole o token aqui"></div></div>
-        <div><label for="nc-dom">Site do cliente · opcional</label><input id="nc-dom" type="text" placeholder="barbeariaavante.com.br" autocomplete="off"></div>
+        <div class="linha"><div style="flex:1 1 200px"><label for="nc-vende">Onde vende</label><select id="nc-vende">${ONDE_VENDE.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
+          <div style="flex:1 1 200px"><label for="nc-dom">Site do cliente · opcional</label><input id="nc-dom" type="text" placeholder="barbeariaavante.com.br" autocomplete="off"></div></div>
       </section>
       <section class="nc-sec oculto" data-s="1">
         <h3>O que liberar</h3><p class="ajuda" style="margin:0">Dá pra mudar depois em Configurações › Acessos.</p>
@@ -5041,6 +5067,8 @@ function abrirNovoCliente() {
       token: q('#nc-token').value.trim(), origens: [q('#nc-dom').value.trim()].filter(Boolean), statusEl: q('#nc-status') });
     if (!ok) { telaConfig._aba = 'cliente'; bt.disabled = false; q('[data-voltar]').disabled = false; return; }
     const avisos = [];
+    const vende = q('#nc-vende').value;
+    if (vende !== 'fisico') { const { error: eV } = await sb.rpc('salvar_onde_vende', { p_site: estado.site, p_valor: vende }); if (eV) avisos.push('"onde vende" não salvou'); else { const st2 = siteAtual(); if (st2) st2.onde_vende = vende; } }
     const { error } = await salvarLiberar(estado.site, lib);
     if (error) avisos.push('liberação não salvou (' + error.message + ')');
     if (querLogin) {
@@ -5196,7 +5224,7 @@ const GATILHOS = [
   ['outra_trilha', 'Vindo de outra trilha', 'Só começa quando outra trilha manda a pessoa pra cá (bloco “Mandar pra outra trilha”).'],
   ['parado', 'Parado há X dias', 'A pessoa não manda mensagem há X dias. Dá pra filtrar por uma etapa do funil.'],
   ['etapa', 'X dias depois de entrar numa etapa', 'Ex.: 30 dias depois de ir pra “Agendou”, sem mandar mensagem.'],
-  ['visita', 'X dias desde a última ida', 'Conta da última visita marcada como “veio”.'],
+  ['visita', 'X dias desde a última compra', 'Conta da última compra registrada.'],
   ['faltou', 'Faltou no horário', 'Começa quando a visita é marcada como “faltou”.'],
   ['passou', 'Passou pro atendente e não fechou', 'A IA passou a conversa e, em X dias, não teve visita nem mudança de etapa.'],
 ];
@@ -5262,7 +5290,7 @@ const MODELOS_RETOMADA = [
       { pos: [1380, 420], id: 'v1', tipo: 'trocar', titulo: 'Voltar pro atendimento', trilha_id: null, destino: 'onde_parou' },
       { pos: [700, 520], id: 'fim1', tipo: 'fim', titulo: 'Sem interesse', texto: 'Tranquilo! Se precisar, é só chamar aqui 👊' },
       { pos: [1380, 200], id: 'fim2', tipo: 'fim', titulo: 'Esfriou de vez', texto: '' } ] },
-  { ...RET, k: 'recompra', nome: 'Recompra (hora de voltar)', desc: 'X dias depois da última ida, manda “já tá na hora de voltar”. Se responder, a IA agenda e passa pra equipe.',
+  { ...RET, k: 'recompra', nome: 'Recompra (hora de voltar)', desc: 'X dias depois da última compra, manda “já tá na hora de voltar”. Se responder, a IA agenda e passa pra equipe.',
     gatilho: { tipo: 'visita', dias: 30 }, repetir: 25,
     passos: [
       { pos: [360, 200], id: 'm1', tipo: 'modelo', titulo: 'Hora de voltar', modelo: '', sugestao: 'Fala {{1}}! Já faz um mês do seu último corte. Bora deixar o visual em dia essa semana?', minutos: 2880,
@@ -5396,7 +5424,7 @@ function descGatilho(g, ed) {
   if (g.tipo === 'outra_trilha') return 'Quando outra trilha mandar a pessoa pra cá';
   if (g.tipo === 'parado') return `Sem mensagem há ${d} ${d === 1 ? 'dia' : 'dias'}${et ? ` · na etapa “${et}”` : ''}`;
   if (g.tipo === 'etapa') return `${d} ${d === 1 ? 'dia' : 'dias'} depois de entrar em “${et || 'escolha a etapa'}”`;
-  if (g.tipo === 'visita') return `${d} ${d === 1 ? 'dia' : 'dias'} desde a última ida`;
+  if (g.tipo === 'visita') return `${d} ${d === 1 ? 'dia' : 'dias'} desde a última compra`;
   if (g.tipo === 'faltou') return 'Faltou no horário';
   if (g.tipo === 'passou') return `Passou pro atendente e não fechou em ${d} ${d === 1 ? 'dia' : 'dias'}`;
   return 'Chegou mensagem de: ' + ((ed?.origens || []).map((o) => NOME_ORIGEM_IA[o] || o).join(', ') || 'nenhuma origem marcada');
@@ -5685,7 +5713,7 @@ function painelBloco(ed, n) {
   if (n.tipo === 'condicao') {
     const g = n.regra || { tipo: 'horario' };
     const orig = String(g.valor || '').split(',').filter(Boolean);
-    meio = `<div><label for="cd-tipo">Verificar se…</label><select id="cd-tipo">${[['horario', 'Está no horário de atendimento'], ['origem', 'Veio de uma origem'], ['cliente_base', 'Já é cliente (já comprou/veio)'], ['dado', 'Uma informação foi preenchida'], ['ia', 'A IA decide pela conversa']].map(([k, t]) => `<option value="${k}" ${g.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    meio = `<div><label for="cd-tipo">Verificar se…</label><select id="cd-tipo">${[['horario', 'Está no horário de atendimento'], ['origem', 'Veio de uma origem'], ['cliente_base', 'Já é cliente (já comprou)'], ['dado', 'Uma informação foi preenchida'], ['ia', 'A IA decide pela conversa']].map(([k, t]) => `<option value="${k}" ${g.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       ${g.tipo === 'origem' ? `<div class="origens">${ORIGENS_IA.map(([k, t]) => `<label><input type="checkbox" data-cd-origem="${k}" ${orig.includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div>` : ''}
       ${g.tipo === 'dado' ? `<div><label for="cd-campo">Informação</label><select id="cd-campo">${CAMPOS_IA.map(([k, t]) => `<option value="${k}" ${g.campo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div><label for="cd-valor">Contém (opcional)</label><input id="cd-valor" type="text" value="${esc(g.valor || '')}" placeholder="Vazio = só ver se foi preenchida"></div>` : ''}
       ${g.tipo === 'ia' ? `<div><label for="cd-perg">Pergunta pra IA (sim ou não)</label><input id="cd-perg" type="text" value="${esc(g.pergunta || '')}" placeholder="Ex.: a pessoa já disse o bairro?"></div>` : ''}
@@ -6306,6 +6334,12 @@ const modoConversas = () => ehAdmin() ? 'responder' : acessosDe(siteAtual()).con
 // modelos (e envio de modelo no chat) fazem parte da Automação
 const podeModelo = () => ehAdmin() || acessosDe(siteAtual()).modulos.automacao;
 const MODULOS_INFO = [...MODULOS, ['conversas', 'Conversas', 'Ver e responder as conversas do WhatsApp no Radar']];
+const ONDE_VENDE = [['fisico', 'Loja física'], ['online', 'Online'], ['ambos', 'Os dois']];
+const ONDE_VENDE_AJUDA = {
+  fisico: 'Vendas vão pra Meta como loja física. Dá pra importar as vendas do mês (até 62 dias).',
+  online: 'Vendas vão pra Meta como venda por conversa. A Meta só aceita até 7 dias: registre as compras toda semana.',
+  ambos: 'Vendas vão pra Meta como loja física. Dá pra importar as vendas do mês (até 62 dias).',
+};
 const CONV_DESC = { off: 'Não aparece pro cliente', ver: 'Vê tudo, sem responder (auditoria)', responder: 'Vê e responde pelo Radar' };
 // ---------- painel "O que liberar" (novo cliente e Configurações › Acessos) ----------
 const liberarPadraoNovo = () => ({ plano: 'personalizado', ciclo: 'mensal', ia_chave_propria: false, conversas: 'ver',
