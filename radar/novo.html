@@ -930,6 +930,8 @@
   .pf-senha h3 { margin: 0; font-size: 15px; }
   .pf-senha .nc-passos { padding: 0; }
   .pf-palco { overflow: hidden; padding: 4px 0; }
+  .menu-eu .eu-sub { margin-left: auto; color: var(--tx3); font-size: 12px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eu-vazio { margin: 4px 8px 6px; font-size: 12.5px; color: var(--tx3); }
   .menu-eu .eu-lapis { margin-left: auto; display: inline-flex; color: var(--tx3); }
   .menu-eu .eu-cab:hover .eu-lapis { color: var(--verde-claro); }
   .eu-seta { margin-left: auto; display: inline-flex; color: var(--tx3); transform: rotate(-90deg); transition: transform .2s; }
@@ -4918,12 +4920,16 @@ $('bt-novo-cliente').addEventListener('click', () => abrirNovoCliente());
 
 // ---------- Meus clientes (admin): lista com setinha dentro do menu do perfil ----------
 let perfisDosClientes = null;
+// a conta da própria Jota Ads não é cliente: fica no item "Meu painel"
+const SITE_PROPRIO = 'jota-ads';
+const sitePropio = () => (estado.sites || []).find((s) => s.id === SITE_PROPRIO);
 async function alternarMeusClientes(bt) {
   const box = $('eu-clientes'); const abrir = box.classList.contains('oculto');
   bt.setAttribute('aria-expanded', String(abrir)); box.classList.toggle('oculto', !abrir);
   if (!abrir) return;
   const pintar = () => {
-    box.innerHTML = (estado.sites || []).map((s) => {
+    const lista = (estado.sites || []).filter((s) => s.id !== SITE_PROPRIO);
+    box.innerHTML = (lista.length ? '' : '<p class="eu-vazio">Nenhum cliente ainda.</p>') + lista.map((s) => {
       const dono = (perfisDosClientes || []).find((p) => p.site_id === s.id && papelDe(p) === 'cliente');
       return `<div class="eu-cl${s.id === estado.site && !estado.perfilReal ? ' atual' : ''}">
         <button type="button" role="menuitem" data-ir="${esc(s.id)}" title="${esc(s.nome)}"><span class="eu-cl-av">${fotoHTML(s.logo_path, s.nome, 22)}</span><span class="eu-cl-nome">${esc(s.nome)}</span></button>
@@ -6374,6 +6380,7 @@ $('bt-eu').addEventListener('click', (ev) => {
   m.innerHTML = `<button role="menuitem" type="button" data-eu="perfil" class="eu-cab"><span class="eu-topo-av">${fotoHTML(pe.foto_path, pe.nome, 32)}</span><span class="eu-topo-txt"><b>${esc(pe.nome || 'Você')}</b></span><span class="eu-lapis" aria-hidden="true">${icone('lapis', 15)}</span><span class="oculto">Editar perfil</span></button><hr>
     ${ehEquipe() || ehAdmin() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
     ${cuidaDaEquipe() ? `<button role="menuitem" type="button" data-eu="equipe">${icone('equipe', 16)} Equipe</button>` : ''}
+    ${ehAdmin() && sitePropio() ? `<button role="menuitem" type="button" data-eu="meu">${icone('m_resultados', 16)} Meu painel</button>` : ''}
     ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="clientes" aria-expanded="false">${icone('m_clientes', 16)} Meus clientes<span class="eu-seta" aria-hidden="true">${icone('seta_baixo', 15)}</span></button>
       <div class="eu-clientes oculto" id="eu-clientes"></div>` : ''}
     <hr><button role="menuitem" type="button" data-eu="sair">${icone('sair', 16)} Sair</button>`;
@@ -6387,6 +6394,7 @@ $('bt-eu').addEventListener('click', (ev) => {
     if (k === 'sair') return $('bt-sair').click();
     if (k === 'perfil') return abrirPerfil();
     if (k === 'plano') return abrirSeuPlano();
+    if (k === 'meu') return trocarCliente(SITE_PROPRIO, estado.tela === 'config' || estado.tela === 'acessos' ? 'dashboard' : estado.tela);
     if (k === 'acessos' || k === 'equipe') { estado.tela = k; marcarMenu(); desenhar(); }
   }));
 });
