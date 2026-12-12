@@ -1417,8 +1417,21 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // cor da barra do funil: a que a pessoa escolheu na etapa (Verde-escuro / Verde / Verde-claro)
-const TOM_ETAPA = { frio: '#10B981', morno: '#34D399', quente: '#A7F3D0' };
-function corEtapaFunil(e, i) { return TOM_ETAPA[e?.temperatura] || ['#10B981', '#34D399', '#6EE7B7', '#A7F3D0', '#D1FAE5'][Math.min(i, 4)]; }
+// cor das etapas: automática pela posição no funil, do verde mais claro (1ª etapa) ao mais escuro (última).
+// A etapa de retorno (comprou de novo) fica com o tom mais escuro.
+const ETAPA_CLARA = [167, 243, 208], ETAPA_ESCURA = [4, 120, 87];
+function tomEtapa(e, lista) {
+  const L = (lista || estado.etapas || []).filter((x) => x.tipo !== 'retorno');
+  let i = L.indexOf(e); if (i < 0 && e?.id) i = L.findIndex((x) => x.id === e.id);
+  const t = e?.tipo === 'retorno' || L.length <= 1 ? 1 : Math.max(0, i) / (L.length - 1);
+  const rgb = ETAPA_CLARA.map((a, k) => Math.round(a + (ETAPA_ESCURA[k] - a) * t));
+  const hex = '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+  const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+  const claroTxt = rgb.map((v) => Math.round(v + (255 - v) * 0.45));
+  return { hex, txt: lum > 0.55 ? '#04130C' : '#FFFFFF', c: lum > 0.5 ? hex : `rgb(${claroTxt})`, bg: `rgba(${rgb},.12)`, bd: `rgba(${rgb},.4)` };
+}
+function corEtapaFunil(e, i, lista) { return tomEtapa(e, lista).hex; }
+function txtEtapaFunil(e, lista) { return tomEtapa(e, lista).txt; }
 const COR = {
   frio:   { c: 'var(--frio)',   bg: 'var(--frio-bg)',   bd: 'var(--frio-bd)' },
   morno:  { c: 'var(--morno)',  bg: 'var(--morno-bg)',  bd: 'var(--morno-bd)' },
@@ -2434,7 +2447,7 @@ function telaDashboard() {
     const larg = etapas.length > 1 ? 100 - (i * 44) / (etapas.length - 1) : 100;
     const passo = i > 0 ? `<div style="text-align:center; font-size:13px; color:var(--tx3); padding:6px 0">↓ ${chegaram[i]} de ${chegaram[i - 1]} avançaram · ${pct(chegaram[i], chegaram[i - 1])}%</div>` : '';
     const aberto = telaDashboard._etapa === e.id;
-    return `${passo}<div style="display:flex; justify-content:center"><button class="etapa-funil ${aberto ? 'aberta' : ''}" data-etapa-res="${e.id}" aria-expanded="${aberto}" title="Ver quem está aqui" style="width:${larg}%; background:${corEtapaFunil(e, i)}">
+    return `${passo}<div style="display:flex; justify-content:center"><button class="etapa-funil ${aberto ? 'aberta' : ''}" data-etapa-res="${e.id}" aria-expanded="${aberto}" title="Ver quem está aqui" style="width:${larg}%; background:${corEtapaFunil(e, i)}; color:${txtEtapaFunil(e)}">
       <span style="font-size:15px; font-weight:600">${esc(e.nome)}</span><span style="display:flex; align-items:center; gap:8px"><span style="font-size:24px; font-weight:800">${chegaram[i]}</span><span class="seta">${aberto ? '▴' : '▾'}</span></span></button></div>`;
   }).join('');
 
@@ -2812,7 +2825,7 @@ async function abrirConversa(id, semMarcar) {
   const msgs = (ult || []).slice().reverse();
   estado.chat = { id, menorId: msgs[0]?.id ?? null, maiorId: msgs[msgs.length - 1]?.id ?? 0, temMais: (ult || []).length === POR_PAGINA };
 
-  const e = etapaDe(c); const cor = COR[e?.temperatura] || COR.frio; const o = ORIGEM[c.origem] || ORIGEM.organico;
+  const e = etapaDe(c); const o = ORIGEM[c.origem] || ORIGEM.organico;
 
   const gC = grupoDe(c); const tbC = toqueBase(c);
   const esperaC = esperando(c) ? `<span class="ci-espera${(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em)) >= 3600000 ? ' forte' : ''}"><small>esperando há</small><b>${duracaoCurta(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em))}</b></span>` : '';
@@ -3161,12 +3174,12 @@ function cardCRM(c, etapas, e) {
 function telaCRM() {
   const etapas = estado.etapas;
   const colunas = etapas.map((e) => {
-    const cor = COR[e.temperatura] || COR.frio;
+    const cor = tomEtapa(e);
     const cards = estado.contatos.filter((c) => c.etapa_id === e.id);
     const vis = cards.slice(0, 50);
     return `<section class="col" data-etapa="${e.id}">
       <div class="col-topo" style="background:${cor.bg}; border-color:${cor.bd}">
-        <div><b>${esc(e.nome)}</b><small style="color:${cor.c}">${e.temperatura.toUpperCase()}${e.evento_meta ? ' · envia ' + esc(e.evento_meta) : ''}</small></div>
+        <div><b>${esc(e.nome)}</b><small style="color:${cor.c}">${e.evento_meta ? 'envia ' + esc(e.evento_meta) : `etapa ${etapas.indexOf(e) + 1} de ${etapas.length}`}</small></div>
         <span class="num" data-conta="${e.id}" style="color:${cor.c}">${cards.length}</span>
       </div>
       ${vis.map((c) => cardCRM(c, etapas, e)).join('')}
@@ -4737,7 +4750,7 @@ function desenharFunil() {
       `<option value="__personalizado" ${personalizado ? 'selected' : ''}>Evento personalizado…</option>`;
   };
   $('cf-funil').innerHTML = estado.funilEdit.map((e, i) => {
-    const cor = COR[e.temperatura] || COR.frio;
+    const cor = tomEtapa(e, estado.funilEdit);
     const personalizado = e.evento_meta && !codigos.has(e.evento_meta);
     if (!e._k) e._k = 'k' + Math.random().toString(36).slice(2, 8);
     const nAqui = (estado.contatos || []).filter((c) => e.id && c.etapa_id === e.id).length;
@@ -4748,7 +4761,7 @@ function desenharFunil() {
     return `<div class="etapa-ed fx-card${e._aberto ? ' aberto' : ''}" data-pos="${i}" data-k="${e._k}">
       <div class="fx-cab">
         <span class="arrastar" data-alca="${i}" title="Arraste pra mudar a ordem" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>
-        <span class="fx-bola" style="background:${cor.c}"></span>
+        <span class="fx-bola" style="background:${cor.hex}" title="A cor vem da posição no funil"></span>
         <button type="button" class="fx-abrir" data-acao="abrir" data-i="${i}" aria-expanded="${!!e._aberto}"><b>${esc(e.nome || 'Nova etapa')}</b><span class="fx-resumo">${resumo}</span></button>
         <span class="fx-qtd">${nAqui} aqui</span>
         <button class="btn-sec mini" data-acao="subir" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Subir etapa ${i + 1}">↑</button>
@@ -4757,9 +4770,6 @@ function desenharFunil() {
       <div class="fx-corpo">
         <div class="linha" style="gap:10px">
           <div style="flex:2 1 180px"><label for="et-nome-${i}">Nome</label><input id="et-nome-${i}" type="text" data-campo="nome" data-i="${i}" value="${esc(e.nome)}" placeholder="Ex.: Agendou"></div>
-          <div style="flex:1 1 120px"><label for="et-temp-${i}">Cor</label><select id="et-temp-${i}" data-campo="temperatura" data-i="${i}">
-            ${[['frio', 'Verde-escuro'], ['morno', 'Verde'], ['quente', 'Verde-claro']].map(([t, n]) => `<option value="${t}" ${e.temperatura === t ? 'selected' : ''}>${n}</option>`).join('')}
-          </select></div>
         </div>
         <div><div class="fx-perg">Quando o contato chegar aqui, avisar a Meta que…</div>
           <div class="fx-evs">${EVB.map(([k, t, cod]) => `<button type="button" class="fx-ev" data-ev="${k}" data-i="${i}" aria-pressed="${(e.evento_meta || '') === k}"><b>${t}</b><small>${cod}</small></button>`).join('')}</div>
@@ -4876,7 +4886,7 @@ function avisosFunil() {
     const qtd = l.map((e) => (estado.contatos || []).filter((c) => { const et = estado.etapas.find((x) => x.id === c.etapa_id); const pos = l.findIndex((y) => y.id && y.id === et?.id); return pos >= l.indexOf(e); }).length);
     pv.innerHTML = `<h3 style="margin:0 0 4px; font-size:15px">Prévia no Resultados</h3><div style="font-size:12px; color:var(--tx3); margin-bottom:10px">atualiza enquanto você edita</div>` + l.map((e, i) => {
       const larg = n > 1 ? 100 - (i * 44) / (n - 1) : 100;
-      return `${i ? `<div style="text-align:center; font-size:12px; color:var(--tx3); padding:5px 0">↓ ${qtd[i]} de ${qtd[i - 1]}</div>` : ''}<div style="display:flex; justify-content:center"><div class="etapa-funil" style="width:${larg}%; background:${corEtapaFunil(e, i)}; cursor:default"><span style="font-size:14px; font-weight:600">${esc(e.nome || '…')}</span><span style="font-size:20px; font-weight:600">${qtd[i]}</span></div></div>`;
+      return `${i ? `<div style="text-align:center; font-size:12px; color:var(--tx3); padding:5px 0">↓ ${qtd[i]} de ${qtd[i - 1]}</div>` : ''}<div style="display:flex; justify-content:center"><div class="etapa-funil" style="width:${larg}%; background:${corEtapaFunil(e, i, l)}; color:${txtEtapaFunil(e, l)}; cursor:default"><span style="font-size:14px; font-weight:600">${esc(e.nome || '…')}</span><span style="font-size:20px; font-weight:600">${qtd[i]}</span></div></div>`;
     }).join('');
   }
 }
