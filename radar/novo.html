@@ -3359,30 +3359,26 @@ const FINALIDADE = {
 function linkPagamentoMeta(site) { return `https://business.facebook.com/billing_hub/payment_settings/?asset_id=${encodeURIComponent(site.whatsapp_waba_id || '')}`; }
 function cartaoMetaAviso(site) {
   if (!site?.whatsapp_waba_id || site.wa_pagamento_ok !== false) return '';
-  const recusado = !!site.wa_pagamento_erro_em;
   return `<div class="aviso-cartao" role="alert">
     <span class="ac-ic">${icone('ajuda', 20)}</span>
-    <div style="flex:1; min-width:220px"><b>${recusado ? 'Seus lembretes e mensagens automáticas estão parados: a Meta recusou o pagamento' : 'Cadastre um cartão na Meta pra ligar os lembretes e mensagens automáticas'}</b>
-      <small>${recusado ? 'Confira o cartão da conta de WhatsApp na Meta (validade, limite e dados fiscais).' : 'Mensagens de modelo (lembrete, follow-up, reativação) são cobradas pela Meta no cartão da barbearia.'} As respostas normais continuam funcionando.</small></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap"><a class="btn mini" style="text-decoration:none" href="${linkPagamentoMeta(site)}" target="_blank" rel="noopener">Abrir pagamento na Meta</a><button class="btn-sec mini" type="button" data-cartao-verificar="${esc(site.id)}">Já cadastrei, verificar</button></div>
+    <b style="flex:1; min-width:200px">Mensagens automáticas paradas. Confira o cartão na Meta.</b>
+    <div style="display:flex; gap:8px; flex-wrap:wrap"><a class="btn mini" style="text-decoration:none" href="${linkPagamentoMeta(site)}" target="_blank" rel="noopener">Abrir Meta</a><button class="btn-sec mini" type="button" data-cartao-liberar="${esc(site.id)}">Já cadastrei</button></div>
   </div>`;
 }
 function cartaoMetaStatus(site) {
-  if (!site?.whatsapp_waba_id) return '—';
-  if (site.wa_pagamento_ok === true) return 'Cadastrado';
-  if (site.wa_pagamento_ok === false) return site.wa_pagamento_erro_em ? 'Recusado em ' + new Date(site.wa_pagamento_erro_em).toLocaleDateString('pt-BR') : 'Sem cartão';
-  return 'Ainda não verificado';
+  if (site?.wa_pagamento_ok === false) return 'Recusado' + (site.wa_pagamento_erro_em ? ' em ' + new Date(site.wa_pagamento_erro_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '');
+  return 'Sem recusas';
 }
 document.addEventListener('click', async (ev) => {
-  const b = ev.target.closest('[data-cartao-verificar]'); if (!b) return;
-  const siteId = b.dataset.cartaoVerificar; const txt = b.textContent;
-  b.disabled = true; b.textContent = 'Verificando…';
-  const r = await chamarAdmin({ acao: 'checar_pagamento', site_id: siteId });
-  b.disabled = false; b.textContent = txt;
-  if (!r.ok) { toast(r.erro || 'Não consegui verificar agora.', true); return; }
+  const b = ev.target.closest('[data-cartao-liberar]'); if (!b) return;
+  const siteId = b.dataset.cartaoLiberar;
+  b.disabled = true;
+  const r = await chamarAdmin({ acao: 'liberar_pagamento', site_id: siteId });
+  b.disabled = false;
+  if (!r.ok) { toast(r.erro || 'Não consegui liberar agora.', true); return; }
   const s = (estado.sites || []).find((x) => x.id === siteId);
-  if (s) { s.wa_pagamento_ok = r.tem_cartao; s.wa_pagamento_checado_em = new Date().toISOString(); if (r.tem_cartao) s.wa_pagamento_erro_em = null; }
-  toast(r.tem_cartao ? 'Cartão encontrado na Meta. As mensagens automáticas voltam a sair.' : 'A Meta ainda não mostra cartão nessa conta de WhatsApp.');
+  if (s) { s.wa_pagamento_ok = null; s.wa_pagamento_erro_em = null; }
+  toast('Pronto. As mensagens automáticas voltam a sair.');
   desenhar();
 });
 
@@ -4125,7 +4121,7 @@ async function telaConfig() {
         <div><small>Conectado em</small><b class="mono">${site.whatsapp_conectado_em ? new Date(site.whatsapp_conectado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</b></div>
         <div><small>Última mensagem recebida</small><b class="mono">${(() => { const u = (estado.contatos || []).map((c) => c.ultima_direcao === 'entrada' ? c.ultima_msg_em : null).filter(Boolean).sort().pop(); return u ? quando(u) : '—'; })()}</b></div>
         <div><small>Celular da barbearia</small><b>Continua funcionando</b></div>
-        ${site.whatsapp_waba_id ? `<div><small>Cartão na Meta (modelos)</small><b>${cartaoMetaStatus(site)}</b><button class="btn-sec mini" type="button" data-cartao-verificar="${esc(site.id)}" style="margin-top:6px">Verificar</button></div>` : ''}
+        ${site.whatsapp_waba_id ? `<div><small>Pagamento na Meta</small><b>${cartaoMetaStatus(site)}</b></div>` : ''}
       </div>
       ${cartaoMetaAviso(site)}
       <p style="margin:0; font-size:13px; color:var(--tx2)">As conversas chegam no Radar e no celular ao mesmo tempo. Responder pelo celular não gasta crédito.</p>
