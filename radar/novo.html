@@ -364,6 +364,17 @@
   .gs-rot { font-size: 12px; color: var(--tx3); white-space: nowrap; }
   .gs-dia.hoje .gs-tot { color: var(--tx); font-weight: 600; } .gs-dia.hoje .gs-rot { color: var(--verde-claro); font-weight: 600; }
   .gs { position: relative; }
+  .conv-item.nao-lida .ci-tel { font-weight: 800; color: var(--tx); }
+  .conv-item.nao-lida .ci-logo::after { content: ''; position: absolute; top: -2px; left: -2px; width: 11px; height: 11px; border-radius: 50%; background: #10B981; box-shadow: 0 0 0 2px var(--card-solido); }
+  .conv-item .ci-logo { position: relative; }
+  .conv-mais-box { position: relative; display: inline-flex; }
+  .bt-olho[aria-expanded="true"]::after { display: none; }
+  .conv-mais { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: 270px; padding: 5px; border-radius: 12px; background: var(--card-solido); border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .conv-mais.oculto { display: none; }
+  .conv-mais button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; color: var(--tx); font: inherit; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .conv-mais button:hover { background: var(--solido-2); } .conv-mais button > svg { margin-top: 2px; color: var(--tx3); flex: none; }
+  .conv-mais b { display: block; font-size: 14px; } .conv-mais small { display: block; font-size: 12px; color: var(--tx3); }
+  .cv-nao { display: block; margin: 8px auto 4px; font-size: 13px; }
   .gs-dia { cursor: default; transition: opacity .15s; outline: none; }
   .gs.foco .gs-dia { opacity: .45; } .gs.foco .gs-dia.ativo { opacity: 1; }
   .gs-dia.ativo::before { content: ''; position: absolute; inset: -4px -2px 22px; border-radius: 10px; background: rgba(255,255,255,.05); pointer-events: none; }
@@ -1336,7 +1347,7 @@
       <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Retenção</span></button>
       <button data-tela="rotina"><span class="mi" data-ic="m_tarefas"></span><span class="mt">Tarefas</span><span class="badge oculto" id="badge-hoje"></span></button>
       <div class="grupo">Atendimento</div>
-      <button data-tela="conversas"><span class="mi" data-ic="m_conversas"></span><span class="mt">Conversas</span><span class="badge oculto" id="badge-conv" title="Esperando resposta"></span></button>
+      <button data-tela="conversas"><span class="mi" data-ic="m_conversas"></span><span class="mt">Conversas</span><span class="badge oculto" id="badge-conv" title="Conversas não lidas"></span></button>
       <button data-tela="crm"><span class="mi" data-ic="m_funil"></span><span class="mt">Funil</span></button>
       <button data-tela="ia" id="menu-ia" class="oculto"><span class="mi mi-ia" data-ic="m_ia"></span><span class="mt">Atendente IA 24h</span></button>
       <div class="grupo">Ferramentas</div>
@@ -1745,7 +1756,7 @@ async function carregar() {
     sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000),
   ]);
   estado.etapas = etapas || [];
-  estado.contatos = contatos || [];
+  definirContatos(contatos || []);
   try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; }
   const { data: links } = await sb.from('links').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false });
   estado.links = links || [];
@@ -2592,7 +2603,7 @@ function itemConversa(c) {
   const tempo = esperando(c)
     ? `<span class="ci-espera${min >= 60 ? ' forte' : ''}"><small>esperando</small><b>${duracaoCurta(Date.now() - new Date(desde))}</b></span>`
     : `<span class="ci-hora">${quando(c.ultima_msg_em || c.atualizado_em)}</span>`;
-  return `<button class="conv-item ${estado.aberto === c.id ? 'ativo' : ''}${c.ia_estado === 'passou' ? ' ia-passou' : ''}" data-contato="${c.id}">
+  return `<button class="conv-item ${estado.aberto === c.id ? 'ativo' : ''}${c.ia_estado === 'passou' ? ' ia-passou' : ''}${naoLida(c) ? ' nao-lida' : ''}" data-contato="${c.id}">
     <span class="ci-logo">${logoGrupo(g, 40)}${tb ? `<span class="ci-mini">${logoGrupo(grupoToque(tb), 20)}</span>` : ''}</span>
     <span class="meio">
       <b class="ci-tel">${esc(tel)}</b>
@@ -2615,9 +2626,20 @@ function esperando(c) {
   }
   return true;
 }
+// "Não é cliente" (banco, operadora, fornecedor): fica fora de todas as listas e números
+function definirContatos(lista) {
+  estado.naoClientes = lista.filter((c) => c.nao_cliente);
+  estado.contatos = lista.filter((c) => !c.nao_cliente);
+}
+const contatoPorId = (id) => (estado.contatos || []).find((x) => x.id === id) || (estado.naoClientes || []).find((x) => x.id === id);
+// não lida = chegou mensagem do cliente depois da última vez que alguém abriu a conversa no Radar
+function naoLida(c) {
+  if (!esperando(c)) return false;
+  return !c.visto_em || new Date(c.ultima_msg_em || c.atualizado_em || 0) > new Date(c.visto_em);
+}
 function atualizarBadges() {
-  const n = (estado.contatos || []).filter(esperando).length;
-  const b = $('badge-conv'); if (b) { b.textContent = n > 99 ? '99+' : n; b.classList.toggle('oculto', !n); }
+  const n = (estado.contatos || []).filter(naoLida).length;
+  const b = $('badge-conv'); if (b) { b.textContent = n > 99 ? '99+' : n; b.classList.toggle('oculto', !n); b.title = n === 1 ? '1 conversa não lida' : `${n} conversas não lidas`; }
   const h = $('badge-hoje'); if (h) { const t = estado.tarefasAbertas || 0; h.textContent = t; h.classList.toggle('oculto', !t); }
 }
 
@@ -2634,6 +2656,7 @@ function noPeriodoConv(c, f) {
 function listaConversas(base) {
   const busca = (telaConversas._busca || '').toLowerCase();
   const aba = telaConversas._aba || 'todas';
+  if (aba === 'nao') base = estado.naoClientes || [];
   const f = filtroConv();
   return base.filter((c) => {
     if (aba === 'sem' && !esperando(c)) return false;
@@ -2685,7 +2708,8 @@ function telaConversas() {
         <button role="tab" data-aba-conv="sem" aria-pressed="${aba === 'sem'}" aria-selected="${aba === 'sem'}"><span class="ab-l">Sem resposta</span><span class="ab-c">Sem resp.</span> · ${nSem}</button>
         ${iaVisivel() ? `<button role="tab" data-aba-conv="ia" aria-pressed="${aba === 'ia'}" aria-selected="${aba === 'ia'}" title="Conversas que a Atendente IA passou pra equipe">✦ <span class="ab-l">Passadas pela IA</span><span class="ab-c">IA</span> · ${estado.contatos.filter((c) => c.ia_passou_em && !c.ia_visto).length || estado.contatos.filter((c) => c.ia_passou_em).length}</button>` : ''}
       </div>
-      <div class="itens">${lista.length ? lista.map(itemConversa).join('') : `<div class="vazio" style="padding:16px">${aba === 'sem' ? 'Ninguém esperando resposta.' : aba === 'ia' ? 'A IA ainda não passou nenhuma conversa.' : 'Nenhuma conversa com esses filtros.'}</div>`}</div>
+      <div class="itens">${lista.length ? lista.map(itemConversa).join('') : `<div class="vazio" style="padding:16px">${aba === 'sem' ? 'Ninguém esperando resposta.' : aba === 'ia' ? 'A IA ainda não passou nenhuma conversa.' : aba === 'nao' ? 'Nenhuma conversa marcada como “Não é cliente”.' : 'Nenhuma conversa com esses filtros.'}</div>`}</div>
+      ${(estado.naoClientes || []).length || aba === 'nao' ? `<button type="button" class="link-bt cv-nao" data-aba-conv="${aba === 'nao' ? 'todas' : 'nao'}">${aba === 'nao' ? '← Voltar pras conversas' : `Não são clientes (${estado.naoClientes.length})`}</button>` : ''}
     </div>
     <div class="card chat" id="chat"><div class="vazio" style="padding:24px">Escolha uma conversa à esquerda.</div></div>
     <aside class="card detalhe oculto" id="detalhe" aria-label="Detalhes do lead"></aside>
@@ -2779,7 +2803,12 @@ async function abrirConversa(id, semMarcar) {
   if (cvEl) { cvEl.classList.add('aberta'); cvEl.classList.toggle('det', !!estado.det); }
   aplicarMenu();
   if (!semMarcar) document.querySelectorAll('.conv-item').forEach((b) => b.classList.toggle('ativo', Number(b.dataset.contato) === id));
-  const c = estado.contatos.find((x) => x.id === id); if (!c) return;
+  const c = contatoPorId(id); if (!c) return;
+  if (naoLida(c) && !estado.perfilReal) {
+    c.visto_em = new Date().toISOString(); atualizarBadges();
+    document.querySelector(`.conv-item[data-contato="${id}"]`)?.classList.remove('nao-lida');
+    sb.rpc('marcar_visto', { p_contato: id }).then(() => {});
+  }
 
   // só as últimas 50 mensagens
   const [{ data: ult }, { data: hist }, { data: primEnt }, { data: primSai }, { data: vis }] = await Promise.all([
@@ -2807,6 +2836,10 @@ async function abrirConversa(id, semMarcar) {
       <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
       <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
+      <span class="conv-mais-box"><button class="btn-sec bt-olho" type="button" id="bt-conv-mais" aria-haspopup="menu" aria-expanded="false" aria-label="Mais opções" data-dica="Mais opções">${icone('pontos', 18)}</button>
+        <span class="conv-mais oculto" id="conv-mais" role="menu">${c.nao_cliente
+          ? `<button type="button" role="menuitem" data-nao-cliente="0">${icone('ok_circ', 15)}<span><b>É cliente</b><small>Volta pra lista e pros números</small></span></button>`
+          : `<button type="button" role="menuitem" data-nao-cliente="1">${icone('fechar_c', 15)}<span><b>Não é cliente</b><small>Banco, operadora, fornecedor. Sai da lista e dos números.</small></span></button>`}</span></span>
       <span class="espaco"></span>
       ${iaTopo}
     </div>
@@ -2830,6 +2863,9 @@ async function abrirConversa(id, semMarcar) {
   $('resp-modelo').addEventListener('click', () => abrirEnvio(id, null));
   $('bt-recolher-conv').addEventListener('click', fecharConversa);
   $('bt-olho').addEventListener('click', alternarDetalhes);
+  $('bt-conv-mais').addEventListener('click', (ev) => { ev.stopPropagation(); const m = $('conv-mais'); const abrir = m.classList.contains('oculto'); m.classList.toggle('oculto', !abrir); ev.currentTarget.setAttribute('aria-expanded', String(abrir)); });
+  document.addEventListener('click', function fechaMais(ev) { const m = $('conv-mais'); if (!m) return document.removeEventListener('click', fechaMais); if (!m.contains(ev.target)) { m.classList.add('oculto'); $('bt-conv-mais')?.setAttribute('aria-expanded', 'false'); } });
+  document.querySelector('[data-nao-cliente]')?.addEventListener('click', (ev) => marcarNaoCliente(c, ev.currentTarget.dataset.naoCliente === '1'));
   if ($('bt-assumir')) $('bt-assumir').addEventListener('click', () => assumirConversa(id));
   if (c.ia_estado === 'passou' && !c.ia_visto) { c.ia_visto = true; sb.rpc('ia_assumir', { p_contato: id }).then(() => {}); }
   estado.anexo = null;
@@ -3019,7 +3055,7 @@ async function desenharVisitas(contatoId) {
   const { data } = await sb.from('visitas').select('*').eq('contato_id', contatoId).order('data', { ascending: false }).limit(200);
   if (!$('visitas-box')) return;
   const vs = data || [];
-  const c = estado.contatos.find((x) => x.id === contatoId);
+  const c = contatoPorId(contatoId);
   const veio = vs.filter((v) => v.status === 'veio'); const faltou = vs.filter((v) => v.status === 'faltou').length;
   const total = veio.reduce((a, v) => a + (Number(v.valor) || 0), 0);
   const antes = c ? veio.filter((v) => v.data < String(c.criado_em).slice(0, 10)).length : 0;
@@ -3067,7 +3103,7 @@ async function salvarLead(id) {
   const corpo = { p_id: id, p_origem: $('ld-origem').value, p_campanha: $('ld-campanha').value, p_lugar: $('ld-lugar').value, p_agendado_em: ag ? new Date(ag).toISOString() : null };
   const { error } = await sb.rpc('atualizar_lead', corpo);
   if (error) { st.textContent = 'Erro: ' + error.message; st.style.color = 'var(--alerta)'; return; }
-  const c = estado.contatos.find((x) => x.id === id);
+  const c = contatoPorId(id);
   if (c) Object.assign(c, { origem: corpo.p_origem, campanha: corpo.p_campanha.trim() || null, lugar: corpo.p_lugar.trim() || null, agendado_em: corpo.p_agendado_em });
   toast('Detalhes do lead salvos.');
   const it = document.querySelector(`.conv-item[data-contato="${id}"]`); if (it && c) it.outerHTML = itemConversa(c);
@@ -3109,9 +3145,9 @@ async function atualizarListaConversas() {
   if (estado.tela !== 'conversas' || document.hidden || !estado.site) return;
   const { data } = await sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000);
   if (!data) return;
-  estado.contatos = data;
+  definirContatos(data);
   atualizarBadges(); atualizarScan();
-  const lista = listaConversas(data);
+  const lista = listaConversas(estado.contatos);
   const itens = document.querySelector('.conv-lista .itens'); if (!itens) return;
   itens.innerHTML = lista.map(itemConversa).join('') || '<div class="vazio" style="padding:16px">Nenhuma conversa ainda.</div>';
   itens.querySelectorAll('[data-contato]').forEach((b) => b.addEventListener('click', () => abrirConversa(Number(b.dataset.contato))));
@@ -3122,7 +3158,7 @@ async function atualizarRecados() {
   if (document.hidden || !estado.site || estado.tela === 'conversas' || typeof scanLigado !== 'function' || !scanLigado()) return;
   const { data } = await sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000);
   if (!data) return;
-  estado.contatos = data; atualizarBadges(); atualizarScan();
+  definirContatos(data); atualizarBadges(); atualizarScan();
 }
 setInterval(atualizarRecados, 60000);
 
@@ -3342,7 +3378,7 @@ function pedirValor(nomeEtapa, padrao, sugestao) {
 
 async function moverEtapa(contatoId, etapaId, op = {}) {
   const alvoE = estado.etapas.find((x) => x.id === etapaId);
-  const cAtual = estado.contatos.find((x) => x.id === contatoId);
+  const cAtual = contatoPorId(contatoId);
   const ordAtual = estado.etapas.find((x) => x.id === cAtual?.etapa_id)?.ordem ?? 0;
   let valor = op.valor;
   if (valor === undefined && alvoE?.evento_meta === 'Purchase' && alvoE.ordem > ordAtual) {
@@ -3362,7 +3398,7 @@ async function moverEtapa(contatoId, etapaId, op = {}) {
     toast(j.enviado_meta ? (valor ? `Etapa atualizada e venda de ${dinheiro(valor)} enviada à Meta.` : 'Etapa atualizada e evento enviado à Meta.')
       : j.aguardando_valor ? 'Etapa atualizada. A venda vai pra Meta quando a lista do mês trouxer o valor.' : 'Etapa atualizada.');
     if (op.local) {
-      const c = estado.contatos.find((x) => x.id === contatoId); if (c) c.etapa_id = etapaId;
+      const c = contatoPorId(contatoId); if (c) c.etapa_id = etapaId;
       const velho = document.querySelector(`#crm [data-card="${contatoId}"]`); const e = estado.etapas.find((x) => x.id === etapaId);
       if (velho && c && e) {
         const tmp = document.createElement('div'); tmp.innerHTML = cardCRM(c, estado.etapas, e).trim();
@@ -3524,7 +3560,7 @@ async function telaRotina() {
 
 // ---------- janela de envio (texto livre ou modelo) ----------
 async function abrirEnvio(contatoId, tarefa) {
-  const c = estado.contatos.find((x) => x.id === contatoId);
+  const c = contatoPorId(contatoId);
   if (!c) return;
   if (modoConversas() !== 'responder') { toast('Seu acesso é só pra ver as conversas. Responda pelo WhatsApp do celular.'); return; }
   const dlg = $('modal-envio'); const corpo = $('me-corpo');
@@ -4912,7 +4948,7 @@ async function salvarFunil(op = {}) {
     return true;
   }
   const { data: cts } = await sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000);
-  estado.contatos = cts || [];
+  definirContatos(cts || []);
   telaConfig();
   toast('Funil salvo.');
   return true;
@@ -6340,6 +6376,16 @@ function alternarMenu() {
   try { localStorage.setItem('radar-menu', estado.menuManual ? 'mini' : ''); } catch (_) {}
   aplicarMenu();
 }
+async function marcarNaoCliente(c, valor) {
+  const { error } = await sb.rpc('marcar_nao_cliente', { p_contato: c.id, p_valor: valor });
+  if (error) return toast('Não salvou: ' + error.message);
+  c.nao_cliente = valor;
+  definirContatos([...(estado.contatos || []), ...(estado.naoClientes || [])]);
+  atualizarBadges();
+  if (valor) { estado.aberto = null; toast('Marcado como “Não é cliente”. Saiu da lista e dos números.'); }
+  else { telaConversas._aba = 'todas'; toast('Voltou pra lista de conversas.'); }
+  telaConversas(); if (!valor) abrirConversa(c.id);
+}
 function fecharConversa() {
   estado.aberto = null; estado.det = false; estado.chat = null;
   if (estado.menuManual === false) estado.menuManual = null;
@@ -6353,7 +6399,7 @@ function alternarDetalhes() {
 async function assumirConversa(id) {
   const { error } = await sb.rpc('ia_assumir', { p_contato: id });
   if (error) { toast('Não consegui assumir: ' + error.message); return; }
-  const c = estado.contatos.find((x) => x.id === id); if (c) { if (c.ia_estado === 'atendendo') c.ia_estado = 'assumido'; c.ia_visto = true; }
+  const c = contatoPorId(id); if (c) { if (c.ia_estado === 'atendendo') c.ia_estado = 'assumido'; c.ia_visto = true; }
   toast('Pronto, a conversa é sua. A IA não responde mais essa pessoa.');
   abrirConversa(id);
 }
@@ -6369,6 +6415,8 @@ Object.assign(IC, {
   chaves: SV('<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/>'),
   seta_baixo: SV('<path d="m6 9 6 6 6-6"/>'),
   ok_circ: SV('<path d="M5 12.5 10 17l9-10"/>', 2.4),
+  pontos: SV('<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>', 2),
+  fechar_c: SV('<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>'),
 });
 const MODULOS = [
   ['rastreio', 'Rastreio', 'Links rastreáveis, origem de cada cliente e vendas enviadas pra Meta'],
