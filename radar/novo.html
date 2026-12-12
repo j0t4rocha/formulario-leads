@@ -926,6 +926,19 @@
   .menu-eu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--tx); font: inherit; font-size: 14px; padding: 10px; border-radius: 9px; cursor: pointer; text-align: left; }
   .menu-eu button:hover, .menu-eu button:focus-visible { background: var(--solido-2); outline: none; }
   .menu-eu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+  .eu-seta { margin-left: auto; display: inline-flex; color: var(--tx3); transform: rotate(-90deg); transition: transform .2s; }
+  .menu-eu [aria-expanded="true"] .eu-seta { transform: none; color: var(--verde-claro); }
+  .eu-clientes { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; margin: 0 0 4px 14px; padding-left: 8px; border-left: 1px solid var(--line); animation: nc-entra-dir .18s ease-out; }
+  .eu-clientes.oculto { display: none; }
+  .eu-cl { display: flex; align-items: center; border-radius: 9px; }
+  .eu-cl.atual { background: var(--verde-bg); } .eu-cl.atual .eu-cl-nome { color: var(--verde-claro); font-weight: 700; }
+  .menu-eu .eu-cl button { padding: 7px 8px; font-size: 13.5px; }
+  .eu-cl [data-ir] { flex: 1; min-width: 0; }
+  .eu-cl-av { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; overflow: hidden; background: var(--verde-bg); color: var(--verde-claro); font-size: 10px; font-weight: 800; flex: none; }
+  .eu-cl-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-eu .eu-olho { width: auto; flex: none; color: var(--tx3); padding: 7px; }
+  .menu-eu .eu-olho:hover { color: var(--verde-claro); }
+  .menu-eu .eu-criar { color: var(--verde-claro); font-size: 13.5px; padding: 8px; }
   #app.menu-mini nav .eu-topo { justify-content: center; padding: 6px 0; } #app.menu-mini nav .eu-topo-txt, #app.menu-mini nav .eu-topo-seta { display: none; }
   #app.menu-mini .menu-eu { left: 10px; right: auto; width: 220px; }
   nav .menu button.trancado-menu .mt, nav .menu button.trancado-menu .mi { opacity: .6; }
@@ -958,23 +971,6 @@
   .ac-num { font-variant-numeric: tabular-nums; }
   nav .menu button.trancado-menu .badge { display: none; }
   dialog.modal.nc-modal { margin: 9vh auto auto; width: min(560px, 94vw); max-height: 92vh; overflow: auto; background: rgba(22, 27, 31, .58); backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 30px 90px rgba(0,0,0,.55); }
-  .cl-modal { width: min(620px, 94vw) !important; }
-  .cl-topo { display: flex; gap: 10px; padding: 10px 22px 6px; } .cl-topo input { flex: 1; min-width: 0; background: var(--campo); border: 1px solid var(--campo-bd); border-radius: 10px; padding: 11px 13px; color: var(--tx); font: inherit; outline: none; } .cl-topo input:focus { border-color: var(--verde); }
-  .cl-lista { display: flex; flex-direction: column; gap: 8px; padding: 8px 22px 22px; }
-  .cl-item { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.03); overflow: hidden; }
-  .cl-item.aberto { border-color: var(--verde-bd); }
-  .cl-linha { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
-  .cl-linha:hover { background: rgba(255,255,255,.03); }
-  .cl-seta { display: inline-flex; color: var(--tx3); transform: rotate(-90deg); transition: transform .2s; }
-  .cl-item.aberto .cl-seta { transform: none; color: var(--verde-claro); }
-  .cl-av { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--verde-bg); color: var(--verde-claro); font-weight: 800; flex: none; overflow: hidden; }
-  .cl-av.mini { width: 26px; height: 26px; border-radius: 50%; }
-  .cl-nome { flex: 1; min-width: 0; } .cl-nome b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cl-nome small { color: var(--tx3); font-size: 12px; }
-  .cl-linha .btn-sec { padding: 7px 11px; font-size: 13px; }
-  .cl-contas { display: flex; flex-direction: column; gap: 4px; padding: 4px 12px 12px 44px; animation: nc-entra-dir .2s ease-out; }
-  .cl-conta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 10px; padding: 8px 10px; color: var(--tx); font: inherit; cursor: pointer; }
-  .cl-conta:hover { border-color: var(--line); background: rgba(255,255,255,.04); }
-  .cl-ver { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--verde-claro); font-weight: 700; }
   .faixa-vc { position: fixed; z-index: 95; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 14px; background: rgba(10,20,15,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(52,211,153,.45); box-shadow: 0 12px 40px rgba(0,0,0,.45); color: var(--tx); font-size: 13.5px; }
   .faixa-vc > svg { color: var(--verde-claro); flex: none; }
   .faixa-vc small { display: block; color: var(--tx3); font-size: 12px; }
@@ -4914,52 +4910,32 @@ function marcarMenu() {
 }
 $('bt-novo-cliente').addEventListener('click', () => abrirNovoCliente());
 
-// ---------- Meus clientes (admin): lista com setinha, logins de cada um e "ver como" ----------
-async function abrirMeusClientes() {
-  const dlg = document.createElement('dialog'); dlg.className = 'modal nc-modal cl-modal';
-  dlg.innerHTML = `<div class="nc-cab"><h2>Meus clientes</h2><button type="button" class="nc-x" data-fechar aria-label="Fechar">×</button></div>
-    <div class="cl-topo"><label for="cl-busca" class="oculto">Buscar cliente</label><input id="cl-busca" type="search" placeholder="Buscar cliente" autocomplete="off">
-      <button type="button" class="btn" data-criar>+ Criar cliente</button></div>
-    <div class="cl-lista" id="cl-lista"><p class="ajuda" style="margin:0">Carregando…</p></div>`;
-  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
-  const q = (x) => dlg.querySelector(x);
-  q('[data-fechar]').addEventListener('click', () => dlg.close());
-  q('[data-criar]').addEventListener('click', () => { dlg.close(); abrirNovoCliente(); });
-  dlg.showModal();
-  const { data: perfis } = await sb.from('perfis').select('user_id, nome, papel, telas, numeros, site_id, foto_path').not('site_id', 'is', null);
-  const abertos = new Set();
+// ---------- Meus clientes (admin): lista com setinha dentro do menu do perfil ----------
+let perfisDosClientes = null;
+async function alternarMeusClientes(bt) {
+  const box = $('eu-clientes'); const abrir = box.classList.contains('oculto');
+  bt.setAttribute('aria-expanded', String(abrir)); box.classList.toggle('oculto', !abrir);
+  if (!abrir) return;
   const pintar = () => {
-    const termo = semAc(q('#cl-busca').value.trim());
-    const sites = (estado.sites || []).filter((s) => !termo || semAc(s.nome).includes(termo));
-    q('#cl-lista').innerHTML = sites.map((s) => {
-      const ps = (perfis || []).filter((p) => p.site_id === s.id).sort((a, b) => (papelDe(a) === 'cliente' ? -1 : 0) - (papelDe(b) === 'cliente' ? -1 : 0));
-      const ab = abertos.has(s.id);
-      return `<div class="cl-item${ab ? ' aberto' : ''}">
-        <div class="cl-linha" data-alternar="${esc(s.id)}" role="button" tabindex="0" aria-expanded="${ab}">
-          <span class="cl-seta" aria-hidden="true">${icone('seta_baixo', 16)}</span>
-          <span class="cl-av">${fotoHTML(s.logo_path, s.nome, 34)}</span>
-          <span class="cl-nome"><b>${esc(s.nome)}</b><small>${ps.length ? ps.length + (ps.length === 1 ? ' acesso' : ' acessos') : 'Sem login ainda'} · ${esc(nomePlano(acessosDe(s)))}</small></span>
-          <button type="button" class="btn-sec" data-abrir="${esc(s.id)}">Abrir painel</button>
-        </div>
-        ${ab ? `<div class="cl-contas">${ps.length ? ps.map((p) => `<button type="button" class="cl-conta" data-ver="${esc(p.user_id)}" data-site="${esc(s.id)}">
-            <span class="cl-av mini">${fotoHTML(p.foto_path, p.nome, 26)}</span><span class="cl-nome"><b>${esc(p.nome || 'Sem nome')}</b><small>${esc(PAPEIS[papelDe(p)]?.nome || 'Dono')}</small></span><span class="cl-ver">${icone('olho', 14)} Ver como</span></button>`).join('')
-          : `<p class="ajuda" style="margin:0">Nenhum login criado. <button type="button" class="link-bt" data-criar-acesso="${esc(s.id)}">Criar acesso</button></p>`}</div>` : ''}
+    box.innerHTML = (estado.sites || []).map((s) => {
+      const dono = (perfisDosClientes || []).find((p) => p.site_id === s.id && papelDe(p) === 'cliente');
+      return `<div class="eu-cl${s.id === estado.site && !estado.perfilReal ? ' atual' : ''}">
+        <button type="button" role="menuitem" data-ir="${esc(s.id)}" title="${esc(s.nome)}"><span class="eu-cl-av">${fotoHTML(s.logo_path, s.nome, 22)}</span><span class="eu-cl-nome">${esc(s.nome)}</span></button>
+        ${dono ? `<button type="button" class="eu-olho" data-vc="${esc(s.id)}" title="Ver como ${esc(dono.nome || 'o dono')} vê" aria-label="Ver como ${esc(dono.nome || 'o dono')} vê">${icone('olho', 15)}</button>` : ''}
       </div>`;
-    }).join('') || '<p class="ajuda" style="margin:0">Nenhum cliente encontrado.</p>';
-    dlg.querySelectorAll('[data-alternar]').forEach((l) => {
-      const alt = () => { const id = l.dataset.alternar; abertos.has(id) ? abertos.delete(id) : abertos.add(id); pintar(); };
-      l.addEventListener('click', (ev) => { if (!ev.target.closest('[data-abrir]')) alt(); });
-      l.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === l) { ev.preventDefault(); alt(); } });
-    });
-    dlg.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', () => { dlg.close(); trocarCliente(b.dataset.abrir, 'dashboard'); }));
-    dlg.querySelectorAll('[data-criar-acesso]').forEach((b) => b.addEventListener('click', () => { dlg.close(); telaConfig._aba = 'acessos'; trocarCliente(b.dataset.criarAcesso, 'config'); }));
-    dlg.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => {
-      const p = (perfis || []).find((x) => x.user_id === b.dataset.ver); const s = (estado.sites || []).find((x) => x.id === b.dataset.site);
-      if (p && s) { dlg.close(); verComo(s, p); }
+    }).join('') + `<button type="button" role="menuitem" class="eu-criar" data-criar>${icone('mais', 15)} Criar cliente</button>`;
+    box.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => { fecharMenuEu(); trocarCliente(b.dataset.ir, estado.tela === 'config' || estado.tela === 'acessos' ? 'dashboard' : estado.tela); }));
+    box.querySelectorAll('[data-vc]').forEach((b) => b.addEventListener('click', () => {
+      const s = (estado.sites || []).find((x) => x.id === b.dataset.vc); const p = (perfisDosClientes || []).find((x) => x.site_id === b.dataset.vc && papelDe(x) === 'cliente');
+      if (s && p) { fecharMenuEu(); verComo(s, p); }
     }));
+    box.querySelector('[data-criar]').addEventListener('click', () => { fecharMenuEu(); abrirNovoCliente(); });
   };
-  q('#cl-busca').addEventListener('input', pintar);
-  pintar(); q('#cl-busca').focus();
+  pintar();
+  if (!perfisDosClientes) {
+    const { data } = await sb.from('perfis').select('user_id, nome, papel, telas, numeros, site_id, foto_path').not('site_id', 'is', null);
+    perfisDosClientes = data || []; if (!box.classList.contains('oculto')) pintar();
+  }
 }
 function trocarCliente(siteId, tela) {
   if (estado.perfilReal) sairVerComo(true);
@@ -6390,19 +6366,20 @@ $('bt-eu').addEventListener('click', (ev) => {
   if (!m.classList.contains('oculto')) return fecharMenuEu();
   m.innerHTML = `${ehEquipe() || ehAdmin() ? '' : `<button role="menuitem" type="button" data-eu="plano">${icone('plano', 16)} Seu plano</button>`}
     ${cuidaDaEquipe() ? `<button role="menuitem" type="button" data-eu="equipe">${icone('equipe', 16)} Equipe</button>` : ''}
-    ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="clientes">${icone('m_clientes', 16)} Meus clientes</button>` : ''}
+    ${ehAdmin() ? `<button role="menuitem" type="button" data-eu="clientes" aria-expanded="false">${icone('m_clientes', 16)} Meus clientes<span class="eu-seta" aria-hidden="true">${icone('seta_baixo', 15)}</span></button>
+      <div class="eu-clientes oculto" id="eu-clientes"></div>` : ''}
     <button role="menuitem" type="button" data-eu="perfil">${icone('perfil', 16)} Perfil</button>
     <hr><button role="menuitem" type="button" data-eu="sair">${icone('sair', 16)} Sair</button>`;
   m.style.top = ($('bt-eu').offsetTop + $('bt-eu').offsetHeight + 6) + 'px';
   m.classList.remove('oculto'); $('bt-eu').setAttribute('aria-expanded', 'true');
   m.querySelector('[data-eu]').focus();
-  m.querySelectorAll('[data-eu]').forEach((b) => b.addEventListener('click', () => {
-    fecharMenuEu();
+  m.querySelectorAll('[data-eu]').forEach((b) => b.addEventListener('click', (ev) => {
     const k = b.dataset.eu;
+    if (k === 'clientes') { ev.stopPropagation(); return alternarMeusClientes(b); }
+    fecharMenuEu();
     if (k === 'sair') return $('bt-sair').click();
     if (k === 'perfil') return abrirPerfil();
     if (k === 'plano') return abrirSeuPlano();
-    if (k === 'clientes') return abrirMeusClientes();
     if (k === 'acessos' || k === 'equipe') { estado.tela = k; marcarMenu(); desenhar(); }
   }));
 });
