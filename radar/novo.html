@@ -2226,8 +2226,9 @@ function origemDisponivel(k) {
 }
 const grupoVisivel = (g) => g.origens.some(origemDisponivel);
 // sem código de site/link e sem anúncio: "Não rastreada" (chamou direto, ou já conversava antes do Radar)
-// contato do histórico importado só entra nos resultados quando tem origem (você classificou ou veio por código/anúncio)
-const contaNosResultados = (c) => !c.importado || (!!c.origem && c.origem !== 'organico');
+// todas as conversas entram nos resultados, inclusive as do histórico importado do celular
+// (a data de chegada delas é a da primeira mensagem, então caem no período certo)
+const contaNosResultados = () => true;
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
 // dias (AAAA-MM-DD) em que o contato teve conversa; sem dado, vale o dia em que chegou
 function diasAtivos(c) { return estado.atividade?.get(c.id) || new Set([isoDia(new Date(c.criado_em))]); }
