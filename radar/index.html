@@ -420,6 +420,12 @@
   .meta-status.ok { border-color: var(--verde-bd); background: var(--verde-bg); color: var(--tx); }
   .meta-status .luz { width: 10px; height: 10px; border-radius: 999px; background: var(--tx3); flex-shrink: 0; }
   .meta-status.ok .luz { background: #34D399; box-shadow: 0 0 10px #34D399; }
+  .meta-status.aviso { border-color: rgba(251,191,36,.45); }
+  .meta-status.aviso .luz { background: #FBBF24; }
+  .g-logo { background: var(--solido-2); color: var(--tx); border: 1px solid var(--line); }
+  .g-infos { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--tx2); }
+  .g-infos b { color: var(--tx); font-weight: 600; }
+  .g-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .campo-copia { display: flex; gap: 8px; }
   .campo-copia input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; }
   .bt-copiar { min-width: 44px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -1408,7 +1414,7 @@ const SUPABASE_URL = (window.RADAR && window.RADAR.SUPABASE_URL) || 'https://dwj
 const SUPABASE_KEY = (window.RADAR && window.RADAR.SUPABASE_KEY) || '';
 const FN_MOVER = (window.RADAR && window.RADAR.FN_MOVER) || 'mover-etapa';
 const FN_ADMIN = (window.RADAR && window.RADAR.FN_ADMIN) || 'radar-admin';
-const TRACKER_URL = 'https://barbeariaquelucra.com/jota-tracker.js?v=1';
+const TRACKER_URL = 'https://barbeariaquelucra.com/jota-tracker.js?v=2';
 const ENDPOINT_TRACK = SUPABASE_URL + '/functions/v1/meta-capi/track';
 if (!SUPABASE_KEY) alert('Falta o arquivo radar/config.js com a chave pública do Supabase.');
 
@@ -1707,6 +1713,14 @@ async function iniciar() {
   if (perfil.papel !== 'admin') $('bloco-cliente').classList.add('oculto');
   else { $('menu-config').classList.remove('oculto'); $('menu-ia').classList.remove('oculto'); }
   estado.site = perfil.papel === 'admin' ? (sites?.[0]?.id ?? null) : perfil.site_id;
+  const pq = new URLSearchParams(location.search);
+  if (pq.get('google')) {
+    estado.googleVolta = { st: pq.get('google'), msg: pq.get('gmsg') || '' };
+    const gs = pq.get('gsite');
+    if (perfil.papel === 'admin' && gs && estado.sites.some((s) => s.id === gs)) { estado.site = gs; estado.tela = 'config'; telaConfig._aba = 'cliente'; }
+    ['google', 'gmsg', 'gsite'].forEach((k) => pq.delete(k));
+    history.replaceState(null, '', location.pathname + (pq.toString() ? '?' + pq : '') + location.hash);
+  }
   sel.value = estado.site || '';
 
   $('login').classList.add('oculto'); $('app').classList.remove('oculto');
@@ -4569,6 +4583,10 @@ async function telaConfig() {
       <div class="meta-status" id="cf-meta-status"><span class="luz"></span><span id="cf-meta-txt" style="flex:1">Clique em testar pra conferir a conexão.</span><button class="btn-sec" id="cf-testar" type="button">Testar conexão</button></div>
       <div><b style="display:block; margin-bottom:4px; font-size:14px">Últimos eventos enviados</b><div class="ev-lista" id="cf-eventos"><div style="display:block; color:var(--tx3)">Carregando…</div></div></div>
       <div style="font-size:12px; color:var(--tx3)">Pra salvar um pixel ou token novo, use o botão "Salvar dados" acima.</div>
+    </section>
+    <section class="card vidro meta-bloco" data-aba="cliente">
+      <div class="meta-cab"><span class="meta-logo g-logo">${icone('google', 20)}</span><div style="flex:1"><h2 style="margin:0">Conectar Google Ads</h2><div style="font-size:12px; color:var(--tx3)">Manda pro Google as compras de quem chegou por anúncio do Google</div></div></div>
+      <div id="cf-google" style="display:flex; flex-direction:column; gap:12px"><div class="meta-status"><span class="luz"></span><span>Carregando…</span></div></div>
     </section>`}
 
     ${novo ? '' : `
@@ -4712,6 +4730,7 @@ async function telaConfig() {
   $('cf-logo-arq').addEventListener('change', async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; const path = await enviarFoto(f, 'site', site.id); if (path) { trocarLogo(path); toast('Logo atualizada'); } });
   if ($('cf-logo-tirar')) $('cf-logo-tirar').addEventListener('click', async () => { const { error } = await sb.rpc('salvar_foto', { p_tipo: 'site', p_site: site.id, p_path: null }); if (!error) { trocarLogo(null); toast('Logo removida'); } });
   carregarEventosMeta(site.id);
+  desenharGoogle(site);
   if ($('wa-hist-bt')) $('wa-hist-bt').addEventListener('click', async () => {
     $('wa-hist-bt').disabled = true; $('wa-hist-txt').textContent = 'Pedindo pra Meta…';
     const r = await pedirHistorico(site.id);
@@ -6686,6 +6705,79 @@ function abrirPerfil() {
 }
 
 // ---------- Trocar o e-mail de alguém da equipe (só o dono ou o admin; código vai pro e-mail novo) ----------
+// ================= GOOGLE ADS (conectar conta e mandar compras) =================
+async function chamarGoogle(corpo) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.reload(); return { erro: 'Faça login de novo.' }; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/google-ads-conectar`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY }, body: JSON.stringify(corpo) });
+    return await res.json().catch(() => ({ erro: 'Resposta inválida do servidor.' }));
+  } catch (_) { return { erro: 'Sem conexão. Tente de novo.' }; }
+}
+const fmtCid = (id) => String(id || '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3');
+async function desenharGoogle(site, st) {
+  const box = $('cf-google'); if (!box) return;
+  const volta = estado.googleVolta; estado.googleVolta = null;
+  if (volta?.st === 'ok') toast('Google conectado · agora escolha a conta do cliente');
+  else if (volta?.st === 'cancelado') toast('Conexão com o Google cancelada');
+  else if (volta?.st === 'erro') toast(volta.msg || 'Não deu pra conectar o Google.');
+  if (!st) st = await chamarGoogle({ acao: 'status', site_id: site.id });
+  if ($('cf-google') !== box) return; // trocou de tela enquanto carregava
+  const linha = (cls, txt, extra = '') => `<div class="meta-status ${cls}"><span class="luz"></span><span style="flex:1">${txt}</span>${extra}</div>`;
+  if (st.erro) { box.innerHTML = linha('aviso', esc(st.erro)); return; }
+  const dica = '<p class="ajuda" style="margin:0">Não precisa de tag do Google. Na conta do cliente, deixe ligada a <b>marcação automática</b> (Administrador › Configurações da conta).</p>';
+  if (!st.conectado) {
+    box.innerHTML = linha('', 'Nenhuma conta do Google conectada.') +
+      '<p class="ajuda" style="margin:0">Entre com o Google que gerencia os anúncios deste cliente (pode ser a sua MCC). Depois é só escolher a conta.</p>' +
+      `<div class="g-acoes"><button class="btn" id="g-conectar" type="button">${icone('google', 16)} Conectar Google Ads</button><span id="g-st" style="font-size:13px; color:var(--tx2)"></span></div>` + dica;
+    $('g-conectar').addEventListener('click', async () => {
+      const bt = $('g-conectar'); bt.disabled = true; $('g-st').textContent = 'Abrindo o Google…';
+      const voltar = location.origin + location.pathname;
+      const r = await chamarGoogle({ acao: 'iniciar', site_id: site.id, voltar });
+      if (!r.url) { bt.disabled = false; $('g-st').textContent = r.erro || 'Erro.'; $('g-st').style.color = '#F87171'; return; }
+      location.href = r.url;
+    });
+    return;
+  }
+  const quem = st.email ? `Conectado como <b>${esc(st.email)}</b>.` : 'Google conectado.';
+  if (!st.ativo || desenharGoogle._trocar) {
+    box.innerHTML = linha('aviso', `${quem} Falta escolher a conta de anúncios do cliente.`) +
+      `<div class="linha"><div style="flex:1 1 280px"><label for="g-conta">Conta de anúncios</label><select id="g-conta" disabled><option>Carregando contas…</option></select></div></div>
+      <div class="g-acoes"><button class="btn" id="g-usar" type="button" disabled>Usar essa conta</button>${st.ativo ? '<button class="btn-sec" id="g-cancelar" type="button">Cancelar</button>' : ''}<button class="link-bt" id="g-sair" type="button">Desconectar</button><span id="g-st" style="font-size:13px; color:var(--tx2)"></span></div>` + dica;
+    ligarSairGoogle(site);
+    if ($('g-cancelar')) $('g-cancelar').addEventListener('click', () => { desenharGoogle._trocar = false; desenharGoogle(site, st); });
+    const r = await chamarGoogle({ acao: 'contas', site_id: site.id });
+    const sel = $('g-conta'); if (!sel) return;
+    if (r.erro) { sel.innerHTML = '<option>—</option>'; $('g-st').textContent = r.erro; $('g-st').style.color = '#F87171'; return; }
+    const contas = (r.contas || []).filter((c) => !c.gerente);
+    if (!contas.length) { sel.innerHTML = '<option>Nenhuma conta de anúncios encontrada</option>'; $('g-st').textContent = 'Esse login não enxerga nenhuma conta de anúncios ativa.'; return; }
+    sel.innerHTML = contas.map((c) => `<option value="${esc(c.id)}" ${c.id === st.customer_id ? 'selected' : ''}>${esc(c.nome)} · ${fmtCid(c.id)}</option>`).join('');
+    sel.disabled = false; $('g-usar').disabled = false;
+    $('g-usar').addEventListener('click', async () => {
+      const bt = $('g-usar'); bt.disabled = true; $('g-st').style.color = 'var(--tx2)'; $('g-st').textContent = 'Preparando a conta…';
+      const r2 = await chamarGoogle({ acao: 'escolher', site_id: site.id, customer_id: sel.value });
+      if (r2.erro) { bt.disabled = false; $('g-st').textContent = r2.erro; $('g-st').style.color = '#F87171'; return; }
+      desenharGoogle._trocar = false; toast('Conta do Google ligada · as compras vão pra lá'); desenharGoogle(site, r2);
+    });
+    return;
+  }
+  const ult = st.ultimo_envio_em ? new Date(st.ultimo_envio_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  box.innerHTML = linha(st.ultimo_erro ? 'aviso' : 'ok', `Mandando compras pra <b>${esc(st.conta_nome || 'conta')}</b> · ${fmtCid(st.customer_id)}`) +
+    `<div class="g-infos"><span>Compras enviadas <b>${Number(st.enviadas || 0)}</b></span><span>Último envio <b>${ult}</b></span><span>Login <b>${esc(st.email || '—')}</b></span></div>` +
+    (st.ultimo_erro ? `<p class="ajuda" style="margin:0; color:#F87171">${esc(st.ultimo_erro)}</p>` : '') +
+    `<div class="g-acoes"><button class="btn-sec" id="g-trocar" type="button">Trocar conta</button><button class="link-bt" id="g-sair" type="button">Desconectar</button></div>` +
+    '<p class="ajuda" style="margin:0">As compras vão de hora em hora pra ação de conversão <b>Compra (Radar)</b>, só de quem chegou clicando num anúncio do Google.</p>' + dica;
+  $('g-trocar').addEventListener('click', () => { desenharGoogle._trocar = true; desenharGoogle(site, st); });
+  ligarSairGoogle(site);
+}
+function ligarSairGoogle(site) {
+  $('g-sair')?.addEventListener('click', async () => {
+    if (!confirm('Desconectar o Google deste cliente? As compras param de ir pro Google Ads.')) return;
+    const r = await chamarGoogle({ acao: 'desconectar', site_id: site.id });
+    if (r.erro) { toast(r.erro); return; }
+    desenharGoogle._trocar = false; toast('Google desconectado'); desenharGoogle(site, r);
+  });
+}
 async function chamarEquipe(corpo) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.reload(); return { erro: 'Faça login de novo.' }; }
