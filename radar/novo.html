@@ -357,6 +357,8 @@
   .obs-delta { font-size: 12px; color: var(--tx3); margin-top: 6px; }
   .gs { position: relative; display: flex; align-items: flex-end; gap: 12px; padding: 0 4px; }
   .gs-linha { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line2); pointer-events: none; }
+  .gs.denso { gap: 4px; padding: 0; } .gs.muito { gap: 2px; }
+  .gs.denso .gs-tot { font-size: 11px; } .gs.denso .gs-rot { font-size: 10px; } .gs.muito .gs-pilha > div { border-radius: 3px 3px 0 0 !important; }
   .gs-dia { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
   .gs-pilha { width: 100%; max-width: 56px; display: flex; flex-direction: column; gap: 2px; }
   .gs-zero { height: 3px; border-radius: 3px; background: var(--line); }
@@ -1933,9 +1935,18 @@ const COR_GRAF = { anuncio_meta: '#0866FF', google: 'var(--cg-google)', link: '#
 function graficoSemana(base) {
   graficoSemana._base = base;
   const modo = graficoSemana._modo === 'conversoes' ? 'conversoes' : 'conversas';
+  // um dia por barra, do começo ao fim do período escolhido lá em cima (até 92 dias)
   const dias = [];
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-  for (let i = 6; i >= 0; i--) { const d = new Date(hoje); d.setDate(d.getDate() - i); dias.push(d); }
+  const [pDe, pAte] = intervaloPeriodo();
+  const fimP = pAte ? new Date(pAte) : new Date(hoje); fimP.setHours(0, 0, 0, 0);
+  let iniP = pDe ? new Date(pDe) : new Date(fimP.getTime() - 6 * 864e5); iniP.setHours(0, 0, 0, 0);
+  if ((fimP - iniP) / 864e5 > 91) iniP = new Date(fimP.getTime() - 91 * 864e5);
+  for (let d = new Date(iniP); d <= fimP; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
+  if (!dias.length) dias.push(new Date(hoje));
+  const nDias = dias.length;
+  const denso = nDias > 10, muitoDenso = nDias > 20;
+  const passoRot = nDias > 45 ? 7 : nDias > 20 ? 3 : 1; // em períodos longos, nem todo dia ganha rótulo
   const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const porId = new Map(base.map((c) => [c.id, c]));
   const vendas = (estado.visitas || []).filter((v) => v.status === 'veio' && porId.has(v.contato_id));
@@ -1952,7 +1963,7 @@ function graficoSemana(base) {
   });
   const total = porDia.reduce((a, x) => a + x.total, 0);
   const valorTot = porDia.reduce((a, x) => a + (x.valor || 0), 0);
-  const iniAnt = new Date(dias[0]); iniAnt.setDate(iniAnt.getDate() - 7);
+  const iniAnt = new Date(dias[0]); iniAnt.setDate(iniAnt.getDate() - nDias);
   const fimAnt = new Date(dias[0]); fimAnt.setDate(fimAnt.getDate() - 1);
   const antes = modo === 'conversoes' ? dosDias(isoDia(iniAnt), isoDia(fimAnt)).length : base.filter((c) => ativoEntre(c, iniAnt, fimAnt)).length;
   const max = Math.max(1, ...porDia.map((x) => x.total));
@@ -1960,29 +1971,30 @@ function graficoSemana(base) {
   const curto = (v) => 'R$ ' + (v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : Math.round(v).toLocaleString('pt-BR'));
   const um = modo === 'conversoes' ? ['venda', 'vendas'] : ['conversa', 'conversas'];
   const barras = porDia.map((x, i) => {
-    const eHoje = i === 6;
-    const rot = `${nomes[x.d.getDay()]} ${String(x.d.getDate()).padStart(2, '0')}`;
+    const eHoje = x.d.getTime() === hoje.getTime();
+    const rot = denso ? String(x.d.getDate()).padStart(2, '0') : `${nomes[x.d.getDay()]} ${String(x.d.getDate()).padStart(2, '0')}`;
+    const mostraRot = eHoje || i === 0 || (nDias - 1 - i) % passoRot === 0;
     const dataTxt = `${nomes[x.d.getDay()]} ${String(x.d.getDate()).padStart(2, '0')}/${String(x.d.getMonth() + 1).padStart(2, '0')}`;
     const linhasDica = x.grupos.filter((y) => y.n).map((y) => `<span><i style="background:${COR_GRAF[y.g.k] || y.g.barra}"></i>${esc(y.g.nome)} <b>${y.n}</b>${modo === 'conversoes' && y.valor ? ' · ' + brl(y.valor).replace(',00', '') : ''}</span>`).join('');
     const dica = `<b>${dataTxt}</b><div>${x.total} ${x.total === 1 ? um[0] : um[1]}${modo === 'conversoes' ? ' · ' + brl(x.valor).replace(',00', '') : ''}</div>${linhasDica}`;
     const pilha = x.grupos.filter((y) => y.n).reverse().map((y, j) => `<div style="height:${Math.max(3, Math.round((y.n / max) * ALT))}px; background:${COR_GRAF[y.g.k] || y.g.barra}; ${j === 0 ? 'border-radius:7px 7px 0 0;' : ''}"></div>`).join('');
     const topo = modo === 'conversoes' ? (x.total ? curto(x.valor) : '0') : x.total;
-    return `<div class="gs-dia${eHoje ? ' hoje' : ''}" data-dica="${esc(dica)}" tabindex="0" aria-label="${esc(dataTxt + ': ' + x.total + ' ' + (x.total === 1 ? um[0] : um[1]))}"><span class="gs-tot">${topo}</span><div class="gs-pilha">${pilha || '<div class="gs-zero"></div>'}</div><span class="gs-rot">${eHoje ? 'Hoje' : rot}</span></div>`;
+    return `<div class="gs-dia${eHoje ? ' hoje' : ''}" data-dica="${esc(dica)}" tabindex="0" aria-label="${esc(dataTxt + ': ' + x.total + ' ' + (x.total === 1 ? um[0] : um[1]))}"><span class="gs-tot">${muitoDenso ? '' : topo}</span><div class="gs-pilha">${pilha || '<div class="gs-zero"></div>'}</div><span class="gs-rot">${mostraRot ? (eHoje && !denso ? 'Hoje' : rot) : '&nbsp;'}</span></div>`;
   }).join('');
   const grade = [0.33, 0.66, 1].map((f) => `<div class="gs-linha" style="bottom:${28 + Math.round(f * ALT)}px"></div>`).join('');
   const usados = GRUPOS.map((g) => ({ g, n: porDia.reduce((a, x) => a + x.grupos.find((y) => y.g === g).n, 0) })).filter(({ g, n }) => n > 0 || grupoVisivel(g));
   const legenda = usados.map(({ g, n }) => `<span><i style="background:${COR_GRAF[g.k] || g.barra}"></i>${esc(g.nome)} <b>${n}</b></span>`).join('');
   const d = antes ? Math.round(((total - antes) / antes) * 100) : null;
-  const titulo = modo === 'conversoes' ? 'Conversões da semana' : 'Conversas da semana';
+  const titulo = (modo === 'conversoes' ? 'Conversões' : 'Conversas') + ' por dia';
   const sub = modo === 'conversoes' ? 'Vendas registradas em cada dia, com o valor, separadas pela origem de quem comprou' : 'Quem conversou com você em cada dia (novos e antigos), separado por origem';
   return `<div class="card" id="card-gs" style="flex:2 1 560px; min-width:0">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px">
       <div><div class="gs-modo-box"><button type="button" class="gs-modo" id="gs-modo" aria-haspopup="menu" aria-expanded="false"><h2 style="margin:0">${titulo}</h2>${icone('seta_baixo', 16)}</button>
         <div class="gs-menu oculto" id="gs-menu" role="menu">${[['conversas', 'Conversas'], ['conversoes', 'Conversões']].map(([k, n]) => `<button type="button" role="menuitemradio" aria-checked="${modo === k}" data-gs-modo="${k}">${n}</button>`).join('')}</div></div>
         <div style="font-size:13px; color:var(--tx3); margin-top:4px">${sub}</div></div>
-      <div style="text-align:right"><div class="num" style="font-size:26px; font-weight:600">${total}${modo === 'conversoes' ? ` <span style="font-size:15px; color:var(--tx2); font-weight:500">${total === 1 ? 'venda' : 'vendas'} · ${brl(valorTot).replace(',00', '')}</span>` : ''}</div><div style="font-size:12px; color:${d != null && d < 0 ? 'var(--tx2)' : 'var(--verde-claro)'}">${d == null ? (antes === 0 && total ? `sem ${um[1]} na semana anterior` : '') : `${d >= 0 ? '+' : ''}${d}% vs semana anterior (${antes})`}</div></div>
+      <div style="text-align:right"><div class="num" style="font-size:26px; font-weight:600">${total}${modo === 'conversoes' ? ` <span style="font-size:15px; color:var(--tx2); font-weight:500">${total === 1 ? 'venda' : 'vendas'} · ${brl(valorTot).replace(',00', '')}</span>` : ''}</div><div style="font-size:12px; color:${d != null && d < 0 ? 'var(--tx2)' : 'var(--verde-claro)'}">${d == null ? (antes === 0 && total ? `sem ${um[1]} na período anterior` : '') : `${d >= 0 ? '+' : ''}${d}% vs período anterior (${antes})`}</div></div>
     </div>
-    <div class="gs" style="height:${ALT + 60}px">${grade}${barras}<div class="gs-dica oculto" id="gs-dica" role="status"></div></div>
+    <div class="gs${denso ? ' denso' : ''}${muitoDenso ? ' muito' : ''}" style="height:${ALT + 60}px">${grade}${barras}<div class="gs-dica oculto" id="gs-dica" role="status"></div></div>
     <div class="legenda gs-leg">${legenda}</div>
   </div>`;
 }
