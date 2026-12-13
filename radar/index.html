@@ -1429,14 +1429,12 @@
       <div class="topo-acoes">
         <div id="bloco-cliente"><label for="sel-site" class="oculto">Cliente</label><select id="sel-site" style="width:auto"></select><button class="btn-sec" id="bt-novo-cliente" type="button" title="Cadastrar novo cliente" aria-label="Cadastrar novo cliente">+</button></div>
         <div class="pilulas" id="pilulas-periodo" role="group" aria-label="Período">
-          <button type="button" data-per="hoje">Hoje</button><button type="button" data-per="7">7 dias</button><button type="button" data-per="30">30 dias</button><button type="button" data-per="mes">Mês</button><button type="button" data-per="custom">Personalizado</button>
+          <button type="button" data-per="hoje">Hoje</button><button type="button" data-per="ontem">Ontem</button><button type="button" data-per="mes">Mês</button><button type="button" data-per="custom">Personalizado</button>
         </div>
         <span class="oculto"><select id="sel-periodo" aria-label="Período" style="width:auto">
-          <option value="7">Últimos 7 dias</option>
-          <option value="30">Últimos 30 dias</option>
-          <option value="90">Últimos 90 dias</option>
           <option value="hoje">Hoje</option>
-          <option value="mes">Este mês</option>
+          <option value="ontem">Ontem</option>
+          <option value="mes" selected>Este mês</option>
           <option value="custom">Personalizado…</option>
         </select></span>
         <span class="periodo-datas oculto" id="periodo-datas">
@@ -1897,6 +1895,7 @@ function intervaloPeriodo() {
   const v = $('sel-periodo').value; const agora = new Date();
   const ini = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   if (v === 'hoje') return [ini(agora), null];
+  if (v === 'ontem') { const h = ini(agora); return [new Date(h.getTime() - 864e5), new Date(h.getTime() - 1)]; }
   if (v === 'mes') return [new Date(agora.getFullYear(), agora.getMonth(), 1), null];
   if (v === 'custom') {
     const de = perAplicado.de, ate = perAplicado.ate;
@@ -2733,6 +2732,7 @@ function noPeriodoConv(c, f) {
   const t = new Date(c.ultima_msg_em || c.atualizado_em || c.criado_em).getTime();
   const agora = new Date(); const ini0 = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
   if (f.per === 'hoje') return t >= ini0(agora);
+  if (f.per === 'ontem') return t >= ini0(agora) - 864e5 && t < ini0(agora);
   if (f.per === 'mes') return t >= new Date(agora.getFullYear(), agora.getMonth(), 1).getTime();
   if (f.per === 'custom') return (!f.de || t >= new Date(f.de + 'T00:00:00').getTime()) && (!f.ate || t <= new Date(f.ate + 'T23:59:59').getTime());
   return t >= Date.now() - Number(f.per) * 864e5;
@@ -2764,7 +2764,7 @@ function telaConversas() {
   const ativos = ['origem', 'link', 'camp', 'criativo', 'etapa', 'etiq'].filter((k) => f[k]).length + (f.per !== 'tudo' ? 1 : 0);
   const criativos = [...new Set([...estado.contatos.map((c) => c.anuncio_titulo), ...(estado.toques || []).map((t) => t.anuncio_titulo)].filter(Boolean))].sort();
   const opc = (vals, atual, todos) => `<option value="">${todos}</option>` + vals.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(atual) ? 'selected' : ''}>${esc(t)}</option>`).join('');
-  const pers = [['tudo', 'Tudo'], ['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['mes', 'Mês'], ['custom', 'Personalizado']];
+  const pers = [['tudo', 'Tudo'], ['hoje', 'Hoje'], ['ontem', 'Ontem'], ['mes', 'Mês'], ['custom', 'Personalizado']];
   $('tela-conversas').innerHTML = `
     <div class="card vidro cv-filtros">
       <div class="cv-barra">
