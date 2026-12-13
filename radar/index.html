@@ -426,6 +426,14 @@
   .g-infos { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--tx2); }
   .g-infos b { color: var(--tx); font-weight: 600; }
   .g-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  dialog.modal.gm-modal { width: min(680px, 94vw); }
+  .gm-corpo { padding: 8px 22px 20px; }
+  .gm-lista { max-height: 44vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--solido-2); }
+  .gm-camp > b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .gm-grupo { padding-left: 12px; border-left: 2px solid var(--line); margin: 6px 0 0; display: flex; flex-direction: column; gap: 2px; }
+  .gm-grupo small { color: var(--tx3); font-size: 12px; }
+  .gm-ad { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; cursor: pointer; padding: 3px 0; }
+  .gm-ad input { margin-top: 3px; }
   .campo-copia { display: flex; gap: 8px; }
   .campo-copia input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; }
   .bt-copiar { min-width: 44px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -4258,9 +4266,11 @@ async function telaLinks() {
   const linhas = (estado.links || []).map((l) => {
     const pessoas = [...(porLink[l.id] || new Set())];
     const ehSite = l.tipo === 'site';
+    const ehGoogle = l.tipo === 'google';
+    const tipoNome = ehSite ? 'Botão do site' : ehGoogle ? 'Anúncio do Google' : 'Link padrão';
     const avancou = pessoas.filter((cid) => (etapaDe(estado.contatos.find((c) => c.id === cid) || {})?.ordem ?? 0) >= 2).length;
     return `<tr style="border-top:1px solid var(--line2); ${l.ativo ? '' : 'opacity:.55'}">
-      <td style="padding:12px 6px"><b>${esc(l.nome)}</b>${(ehSite ? 'Botão do site' : 'Link padrão') !== l.nome ? ` <span class="selo leve">${ehSite ? 'Botão do site' : 'Link padrão'}</span>` : ''}<div style="font-size:12px; color:var(--tx3); word-break:break-all">${ehSite ? 'Botão de WhatsApp no seu site · leva campanha e anúncio de quem veio' : esc(urlDoLink(l))}</div></td>
+      <td style="padding:12px 6px"><b>${esc(ehGoogle ? (l.anuncio_nome || l.nome) : l.nome)}</b>${tipoNome !== l.nome ? ` <span class="selo leve">${tipoNome}</span>` : ''}${ehGoogle ? `<div style="font-size:12px; color:var(--tx2)">${esc([l.campanha, l.conjunto].filter(Boolean).join(' › '))}</div>` : ''}<div style="font-size:12px; color:var(--tx3); word-break:break-all">${ehSite ? 'Botão de WhatsApp no seu site · leva campanha e anúncio de quem veio' : esc(urlDoLink(l))}</div></td>
       <td style="padding:12px 6px">${ehSite ? (cliquesSite ?? '—') : l.cliques}</td>
       <td style="padding:12px 6px">${pessoas.length}</td>
       <td style="padding:12px 6px">${avancou}</td>
@@ -4269,8 +4279,10 @@ async function telaLinks() {
         <span class="lk-ics">
           ${ehSite ? `<button class="btn-sec ic-bt" data-copiar="${l.id}" title="Copiar código do botão (script + botão)" aria-label="Copiar código do botão">${icone('codigo', 16)}</button>
           <button class="btn-sec ic-bt" data-curto="${l.id}" title="Copiar link curto (pra página sem script)" aria-label="Copiar link curto">${icone('tesoura', 16)}</button>`
+          : ehGoogle ? `<button class="btn-sec ic-bt" data-gtexto="${l.id}" title="Copiar a mensagem com o código (pra mensagem de WhatsApp do anúncio)" aria-label="Copiar mensagem">${icone('whatsapp', 16)}</button>
+          <button class="btn-sec ic-bt" data-curto="${l.id}" title="Copiar link (pra URL final do anúncio ou botão da página)" aria-label="Copiar link">${icone('copiar', 16)}</button>`
           : `<button class="btn-sec ic-bt" data-curto="${l.id}" title="Copiar link" aria-label="Copiar link">${icone('copiar', 16)}</button>`}
-          <button class="btn-sec ic-bt${l.utms ? ' ativo' : ''}" data-utm="${l.id}" title="UTMs" aria-label="UTMs" aria-expanded="${telaLinks._utm === l.id}">${icone('etiqueta', 16)}</button>
+          ${ehGoogle ? '' : `<button class="btn-sec ic-bt${l.utms ? ' ativo' : ''}" data-utm="${l.id}" title="UTMs" aria-label="UTMs" aria-expanded="${telaLinks._utm === l.id}">${icone('etiqueta', 16)}</button>`}
         </span>
         ${admin ? `<button class="btn-sec" data-ativar="${l.id}" data-estado="${l.ativo ? '0' : '1'}">${l.ativo ? 'Desativar' : 'Ativar'}</button>` : ''}
       </td></tr>${telaLinks._utm === l.id ? `<tr><td colspan="5" style="padding:0 6px 14px">${painelUtm(l)}</td></tr>` : ''}`;
@@ -4289,6 +4301,10 @@ async function telaLinks() {
       </div>
       <div><label for="lk-msg">Mensagem que já vem escrita</label><input id="lk-msg" type="text" value="Olá! Quero agendar um horário"></div>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><button class="btn" id="lk-criar">Criar link</button><span id="lk-status" style="font-size:13px; color:var(--tx2)"></span></div>
+    </section>
+    <section class="card" style="display:flex; flex-direction:column; gap:10px">
+      <div class="meta-cab"><span class="meta-logo g-logo">${icone('google', 20)}</span><div style="flex:1"><h2 style="margin:0">Mensagens rastreáveis do Google</h2><div style="font-size:12px; color:var(--tx3)">Uma mensagem com código pra cada anúncio. Quem chamar no WhatsApp entra com a campanha, o grupo e o anúncio.</div></div></div>
+      <div class="g-acoes"><button class="btn-sec" id="lk-google" type="button">Criar mensagens dos anúncios</button><span id="lk-gst" style="font-size:13px; color:var(--tx2)"></span></div>
     </section>` : ''}
     <section class="card">
       <h2>Links do cliente</h2>
@@ -4307,6 +4323,11 @@ async function telaLinks() {
     try { await navigator.clipboard.writeText(l.tipo === 'site' ? codigoBotaoSite(l) : linkCurtoComUtm(l)); if (l.tipo === 'site') toast('Código copiado. Cole no site: o script antes de </head> e o botão onde quiser.'); }
     catch (_) { toast('Selecione o endereço e copie com Ctrl + C.'); }
   }));
+  document.querySelectorAll('[data-gtexto]').forEach((b) => b.addEventListener('click', async () => {
+    const l = estado.links.find((x) => x.id === Number(b.dataset.gtexto));
+    try { await navigator.clipboard.writeText(textoMensagemGoogle(l)); toast('Mensagem copiada. Cole no texto da mensagem de WhatsApp do anúncio.'); } catch (_) { toast('Não consegui copiar.', true); }
+  }));
+  if ($('lk-google')) $('lk-google').addEventListener('click', () => abrirMensagensGoogle());
   document.querySelectorAll('[data-curto]').forEach((b) => b.addEventListener('click', async () => {
     const l = estado.links.find((x) => x.id === Number(b.dataset.curto));
     try { await navigator.clipboard.writeText(linkCurtoComUtm(l)); toast('Link copiado.'); } catch (_) { toast('Não consegui copiar.', true); }
@@ -4345,6 +4366,49 @@ async function telaLinks() {
     const r = await chamarAdmin({ acao: 'criar_link', site_id: estado.site, nome: $('lk-nome').value, numero: $('lk-num').value, mensagem: $('lk-msg').value, tipo });
     if (!r.ok) { $('lk-status').textContent = r.erro || 'Erro.'; $('lk-status').style.color = 'var(--alerta)'; return; }
     toast(tipo === 'site' ? 'Botão criado. Clique no ícone </> pra copiar o código e cole no site.' : 'Link criado. Clique no ícone de copiar pra usar.');
+    await carregar();
+  });
+}
+
+// ---- mensagens rastreáveis dos anúncios do Google ----
+const textoMensagemGoogle = (l) => `${l.mensagem} (cód. ${l.ref_fixo})`;
+async function abrirMensagensGoogle() {
+  const dlg = document.createElement('dialog'); dlg.className = 'modal nc-modal gm-modal';
+  dlg.innerHTML = `<div class="nc-cab"><h2>Mensagens dos anúncios do Google</h2><button type="button" class="nc-x" data-fechar aria-label="Fechar">×</button></div>
+    <div class="gm-corpo"><div class="meta-status"><span class="luz"></span><span>Buscando os anúncios na conta do Google…</span></div></div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+  dlg.showModal();
+  const corpo = dlg.querySelector('.gm-corpo');
+  const r = await chamarGoogle({ acao: 'anuncios', site_id: estado.site });
+  if (!dlg.open) return;
+  if (r.erro) { corpo.innerHTML = `<div class="meta-status aviso"><span class="luz"></span><span style="flex:1">${esc(r.erro)}</span></div>`; return; }
+  const ads = r.anuncios || [];
+  if (!ads.length) { corpo.innerHTML = '<div class="vazio">Nenhum anúncio nessa conta do Google.</div>'; return; }
+  const camps = new Map();
+  ads.forEach((a) => { const c = camps.get(a.campanha) || camps.set(a.campanha, new Map()).get(a.campanha); (c.get(a.grupo) || c.set(a.grupo, []).get(a.grupo)).push(a); });
+  const item = (a) => `<label class="gm-ad"><input type="checkbox" value="${esc(a.id)}" ${a.ativo && !a.tem_mensagem ? 'checked' : ''}><span>${esc(a.nome)}${a.tem_mensagem ? ' <span class="selo leve">já tem</span>' : ''}${a.ativo ? '' : ' <span class="selo leve">pausado</span>'}</span></label>`;
+  corpo.innerHTML = `<p class="ajuda" style="margin:0 0 10px">Marque os anúncios. Cada um ganha a mesma mensagem com um código diferente. Se o anúncio já tiver, ela é atualizada.</p>
+    <div class="gm-lista">${[...camps].map(([cn, gs]) => `<div class="gm-camp"><b>${esc(cn || 'Sem campanha')}</b>${[...gs].map(([gn, as]) => `<div class="gm-grupo"><small>${esc(gn || 'Sem grupo')}</small>${as.map(item).join('')}</div>`).join('')}</div>`).join('')}</div>
+    <div class="linha" style="margin-top:12px">
+      <div style="flex:1 1 260px"><label for="gm-msg">Mensagem que já vem escrita <small id="gm-cont" style="color:var(--tx3)"></small></label><input id="gm-msg" type="text" maxlength="100" value="Olá! Quero agendar um horário"></div>
+      <div style="flex:1 1 200px"><label for="gm-num">WhatsApp do cliente (DDD + número)</label><input id="gm-num" type="text" inputmode="numeric" placeholder="21 99999-9999" value="${esc(telaLinks._ultimoNumero || '')}"></div>
+    </div>
+    <p class="ajuda" style="margin:6px 0 0">O Radar coloca o código no fim, tipo <b>(cód. A7K2P)</b>. Não apague o código no anúncio.</p>
+    <div class="lb-acoes" style="margin-top:14px"><span id="gm-st" style="font-size:13px; color:var(--tx2)"></span><button class="btn-sec" type="button" data-fechar2>Cancelar</button><button class="btn" type="button" id="gm-criar">Criar mensagens</button></div>`;
+  const cont = () => { dlg.querySelector('#gm-cont').textContent = `${dlg.querySelector('#gm-msg').value.length}/100`; };
+  dlg.querySelector('#gm-msg').addEventListener('input', cont); cont();
+  dlg.querySelector('[data-fechar2]').addEventListener('click', () => dlg.close());
+  dlg.querySelector('#gm-criar').addEventListener('click', async () => {
+    const ids = [...dlg.querySelectorAll('.gm-ad input:checked')].map((i) => i.value);
+    const st = dlg.querySelector('#gm-st'); const bt = dlg.querySelector('#gm-criar');
+    if (!ids.length) { st.textContent = 'Marque pelo menos um anúncio.'; st.style.color = '#F87171'; return; }
+    bt.disabled = true; st.style.color = 'var(--tx2)'; st.textContent = 'Criando…';
+    telaLinks._ultimoNumero = dlg.querySelector('#gm-num').value;
+    const r2 = await chamarGoogle({ acao: 'criar_mensagens', site_id: estado.site, ad_ids: ids, mensagem: dlg.querySelector('#gm-msg').value, numero: dlg.querySelector('#gm-num').value });
+    if (r2.erro) { bt.disabled = false; st.textContent = r2.erro; st.style.color = '#F87171'; return; }
+    dlg.close();
+    toast(`${r2.criados} mensagem(ns) criada(s)${r2.atualizados ? ` e ${r2.atualizados} atualizada(s)` : ''}. Copie na lista de links.`);
     await carregar();
   });
 }
