@@ -385,6 +385,8 @@
   .gs-leg b { font-weight: 600; color: var(--tx); font-variant-numeric: tabular-nums; }
   .creditos .val { color: var(--tx3); }
   #toast { left: auto; right: 24px; bottom: 24px; transform: none; display: flex; align-items: center; gap: 10px; border-radius: 12px; background: rgba(10,20,15,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(52,211,153,.45); box-shadow: 0 12px 40px rgba(0,0,0,.45), 0 0 24px rgba(16,185,129,.16); animation: toast-in .18s ease-out; }
+  #toast[popover] { top: auto; margin: 0; width: auto; height: auto; overflow: visible; color: var(--tx); padding: 12px 18px; }
+  #toast[popover]:not(:popover-open) { display: none; }
   .toast-ic { width: 22px; height: 22px; border-radius: 999px; background: #10B981; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (max-width: 700px) { #toast { left: 16px; right: 16px; bottom: 16px; } .gs { gap: 6px; } .gs-rot { font-size: 11px; } }
@@ -1456,7 +1458,7 @@
     <section id="tela-ajustes" class="oculto"></section>
   </main>
 </div>
-<div id="toast" class="oculto" role="status"></div>
+<div id="toast" class="oculto" role="status" popover="manual"></div>
 <dialog class="modal" id="modal-envio" aria-labelledby="me-titulo"><div class="corpo" id="me-corpo"></div></dialog>
 
 <script src="config.js?v=2"></script>
@@ -1556,7 +1558,9 @@ function toast(msg, erro = false) {
     ? `<span class="toast-ic erro" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>${esc(msg)}</span>`
     : `<span class="toast-ic" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#04130C" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(msg)}</span>`;
   t.classList.remove('oculto');
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('oculto'), erro ? 9000 : 3500);
+  // aparece por cima de qualquer pop-up aberto (pop-ups ficam na camada do topo)
+  try { if (t.showPopover) { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } } catch (_) { /* navegador antigo */ }
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.classList.add('oculto'); try { if (t.matches(':popover-open')) t.hidePopover(); } catch (_) { /* ok */ } }, erro ? 9000 : 3500);
 }
 function quando(iso) {
   const d = new Date(iso), hoje = new Date();
@@ -2884,15 +2888,15 @@ async function abrirConversa(id, semMarcar) {
 
   // só as últimas 50 mensagens
   const [{ data: ult }, { data: hist }, { data: primEnt }, { data: primSai }, { data: vis }] = await Promise.all([
-    sb.from('mensagens').select('*').eq('contato_id', id).order('id', { ascending: false }).limit(POR_PAGINA),
+    sb.from('mensagens').select('*').eq('contato_id', id).order('criado_em', { ascending: false }).order('id', { ascending: false }).limit(POR_PAGINA),
     sb.from('historico_etapas').select('*').eq('contato_id', id).order('criado_em', { ascending: false }),
-    sb.from('mensagens').select('texto, tipo, criado_em').eq('contato_id', id).eq('direcao', 'entrada').order('id', { ascending: true }).limit(1),
-    sb.from('mensagens').select('criado_em').eq('contato_id', id).eq('direcao', 'saida').order('id', { ascending: true }).limit(1),
+    sb.from('mensagens').select('texto, tipo, criado_em').eq('contato_id', id).eq('direcao', 'entrada').order('criado_em', { ascending: true }).limit(1),
+    sb.from('mensagens').select('criado_em').eq('contato_id', id).eq('direcao', 'saida').order('criado_em', { ascending: true }).limit(1),
     sb.from('visitas').select('data, status, valor, servico, meta_enviado, criado_em').eq('contato_id', id).order('data', { ascending: true }),
   ]);
   if (estado.aberto !== id) return;
   const msgs = (ult || []).slice().reverse();
-  estado.chat = { id, menorId: msgs[0]?.id ?? null, maiorId: msgs[msgs.length - 1]?.id ?? 0, temMais: (ult || []).length === POR_PAGINA };
+  estado.chat = { id, menorId: msgs[0]?.id ?? null, menorEm: msgs[0]?.criado_em ?? null, maiorId: Math.max(0, ...msgs.map((m) => m.id)), temMais: (ult || []).length === POR_PAGINA };
 
   const e = etapaDe(c); const o = ORIGEM[c.origem] || ORIGEM.organico;
 
@@ -3239,28 +3243,33 @@ async function recarregarContato(id) {
 function paraLocal(iso) { const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
 async function salvarLead(id) {
   const st = $('ld-status'); st.style.color = 'var(--tx2)'; st.textContent = 'Salvando…';
+  const btS = $('ld-salvar'); if (btS) btS.disabled = true;
   const ag = $('ld-agenda').value;
   const corpo = { p_id: id, p_origem: $('ld-origem').value, p_campanha: $('ld-campanha').value, p_lugar: $('ld-lugar').value, p_agendado_em: ag ? new Date(ag).toISOString() : null };
   const { error } = await sb.rpc('atualizar_lead', corpo);
-  if (error) { st.textContent = 'Erro: ' + error.message; st.style.color = 'var(--alerta)'; return; }
+  if (btS) btS.disabled = false;
+  if (error) { st.textContent = 'Não salvou: ' + error.message; st.style.color = '#F87171'; return; }
   const c = contatoPorId(id);
   if (c) Object.assign(c, { origem: corpo.p_origem, campanha: corpo.p_campanha.trim() || null, lugar: corpo.p_lugar.trim() || null, agendado_em: corpo.p_agendado_em });
   toast('Detalhes do lead salvos.');
   const it = document.querySelector(`.conv-item[data-contato="${id}"]`); if (it && c) it.outerHTML = itemConversa(c);
   const novo = document.querySelector(`.conv-item[data-contato="${id}"]`); if (novo) novo.addEventListener('click', () => abrirConversa(id));
   await abrirConversa(id, true);
-  if ($('modal-lead')?.open) abrirModalLead('editar');
+  if ($('modal-lead')?.open) {
+    abrirModalLead('editar');
+    const st2 = $('ld-status'); if (st2) { st2.textContent = '✓ Salvo'; st2.style.color = '#34D399'; setTimeout(() => { if (st2.isConnected) st2.textContent = ''; }, 4000); }
+  }
 }
 
 async function carregarAnteriores() {
-  const ch = estado.chat; if (!ch || !ch.menorId) return;
-  const { data } = await sb.from('mensagens').select('*').eq('contato_id', ch.id).lt('id', ch.menorId).order('id', { ascending: false }).limit(POR_PAGINA);
+  const ch = estado.chat; if (!ch || !ch.menorEm) return;
+  const { data } = await sb.from('mensagens').select('*').eq('contato_id', ch.id).lte('criado_em', ch.menorEm).order('criado_em', { ascending: false }).order('id', { ascending: false }).limit(POR_PAGINA + 20);
   if (estado.chat !== ch) return;
-  const antigas = (data || []).slice().reverse();
+  const antigas = (data || []).filter((m) => !document.querySelector(`[data-msg="${m.id}"]`)).slice(0, POR_PAGINA).reverse();
   const box = $('msgs'); const alturaAntes = box.scrollHeight;
   $('msgs-lista').insertAdjacentHTML('afterbegin', antigas.map(bolhaHTML).join('')); carregarMidias();
-  if (antigas.length) ch.menorId = antigas[0].id;
-  ch.temMais = (data || []).length === POR_PAGINA;
+  if (antigas.length) { ch.menorId = antigas[0].id; ch.menorEm = antigas[0].criado_em; }
+  ch.temMais = antigas.length === POR_PAGINA;
   if (!ch.temMais) $('msgs-mais').innerHTML = '<span style="font-size:12px; color:var(--tx3)">Início da conversa</span>';
   box.scrollTop = box.scrollHeight - alturaAntes; // mantém a posição de leitura
 }
@@ -3305,7 +3314,7 @@ setInterval(atualizarRecados, 60000);
 // ================= CRM =================
 function cardCRM(c, etapas, e) {
   return `<article class="ccard" data-card="${c.id}">
-    <div class="n"><span>${esc(c.nome || telefoneBonito(c.telefone))}</span><span style="display:flex; gap:6px; align-items:center"><small>${quando(c.atualizado_em)}</small><span class="alca" aria-hidden="true" title="Arraste"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></span></div>
+    <div class="n"><span>${esc(c.nome || telefoneBonito(c.telefone))}</span><span style="display:flex; gap:6px; align-items:center"><small>${quando(c.ultima_msg_em || c.atualizado_em)}</small><span class="alca" aria-hidden="true" title="Arraste"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></span></div>
     <div class="o" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center">${selo(c)}${lugarHTML(c.lugar)}</div>
     ${c.campanha ? `<div class="o">${esc(c.campanha)}</div>` : ''}
     ${(c.etiquetas || []).length ? `<div class="o et-linha">${chipsEtiquetas(c, 3)}</div>` : ''}
