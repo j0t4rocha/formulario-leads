@@ -4275,8 +4275,8 @@ async function telaLinks() {
       <td style="padding:12px 6px">${pessoas.length}</td>
       <td style="padding:12px 6px">${avancou}</td>
       <td style="padding:12px 6px; white-space:nowrap">
-        <button class="btn-sec" data-ver="${l.id}">Ver mensagens</button>
         <span class="lk-ics">
+          <button class="btn-sec ic-bt" data-ver="${l.id}" title="Ver mensagens" aria-label="Ver mensagens">${icone('olho', 16)}</button>
           ${ehSite ? `<button class="btn-sec ic-bt" data-copiar="${l.id}" title="Copiar código do botão (script + botão)" aria-label="Copiar código do botão">${icone('codigo', 16)}</button>
           <button class="btn-sec ic-bt" data-curto="${l.id}" title="Copiar link curto (pra página sem script)" aria-label="Copiar link curto">${icone('tesoura', 16)}</button>`
           : ehGoogle ? `<button class="btn-sec ic-bt" data-gtexto="${l.id}" title="Copiar a mensagem com o código (pra mensagem de WhatsApp do anúncio)" aria-label="Copiar mensagem">${icone('whatsapp', 16)}</button>
