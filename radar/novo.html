@@ -426,6 +426,36 @@
   .g-infos { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--tx2); }
   .g-infos b { color: var(--tx); font-weight: 600; }
   .g-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .et-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--tx);
+    background: color-mix(in srgb, var(--et, #34D399) 18%, transparent); border: 1px solid color-mix(in srgb, var(--et, #34D399) 45%, transparent); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+  .et-chip i { width: 7px; height: 7px; border-radius: 999px; background: var(--et, #34D399); flex-shrink: 0; }
+  .et-chip .ic { opacity: .7; }
+  .et-chip.mais { --et: #94A3B8; }
+  .ci-linha .et-chip { font-size: 11px; padding: 2px 7px; }
+  .et-linha { display: flex; flex-wrap: wrap; gap: 5px; }
+  .et-box { display: flex; flex-direction: column; gap: 6px; }
+  .et-rot { font-size: 13px; color: var(--tx2); font-weight: 500; }
+  .et-lista { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .et-add { border: 1px dashed var(--line); background: transparent; color: var(--tx2); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .et-add:hover { color: var(--tx); border-color: var(--verde-bd); }
+  .et-pausa { margin: 0; font-size: 12px; color: #FBBF24; display: flex; gap: 6px; align-items: center; }
+  .et-corpo { padding: 8px 22px 6px; display: flex; flex-direction: column; gap: 14px; }
+  .et-opcoes { display: flex; flex-direction: column; gap: 4px; max-height: 32vh; overflow: auto; }
+  .et-op { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; }
+  .et-op:hover { background: var(--solido-2); }
+  .et-op label { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; margin: 0; }
+  .et-op small { color: #FBBF24; font-size: 11px; }
+  .et-form { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--solido-2); }
+  .et-cores { display: flex; gap: 8px; flex-wrap: wrap; }
+  .et-cor { width: 26px; height: 26px; border-radius: 999px; background: var(--et); border: 2px solid transparent; cursor: pointer; }
+  .et-cor[aria-pressed="true"] { border-color: var(--tx); box-shadow: 0 0 0 2px var(--bg); }
+  .et-chave { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; margin: 0; }
+  .et-chave input { margin-top: 3px; }
+  .et-chave span { display: flex; flex-direction: column; gap: 2px; }
+  .et-chave small { color: var(--tx2); font-size: 12px; }
+  .crm-filtro { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .crm-filtro label { margin: 0; font-size: 13px; color: var(--tx2); }
+  .crm-filtro select { width: auto; min-width: 180px; }
   .lm-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
   .lm-sub { display: block; font-size: 13px; color: var(--tx2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lm-lista { display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow: auto; padding-right: 4px; }
@@ -1801,6 +1831,7 @@ async function carregar() {
   try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; }
   const { data: links } = await sb.from('links').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false });
   estado.links = links || [];
+  try { const { data: etq } = await sb.from('etiquetas').select('*').eq('site_id', estado.site).order('nome'); estado.etiquetas = etq || []; } catch (_) { estado.etiquetas = []; }
   try { const { data: mn } = await sb.from('meta_nomes').select('id, tipo, nome, status, pai').eq('site_id', estado.site); estado.metaNomes = new Map((mn || []).map((x) => [x.id, x])); } catch (_) { estado.metaNomes = new Map(); }
   const { data: tq } = await sb.from('toques').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false }).limit(5000);
   estado.toques = tq || [];
@@ -2650,7 +2681,7 @@ function itemConversa(c) {
       <b class="ci-tel">${esc(tel)}</b>
       <span class="ci-sub">${nome ? esc(nome) + ' · ' : ''}<span>${esc(origemTxt)}</span></span>
       ${tb ? `<span class="ci-base"><span class="eti-base">${toqueReativou(tb) ? 'Reativado' : 'Da base'}</span><span class="volta">voltou por ${esc(descToque(tb))}</span></span>` : ''}
-      <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
+      <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${chipsEtiquetas(c, 2)}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
       ${c.ia_estado === 'passou' && c.ia_motivo ? `<span class="ci-motivo">${esc(c.ia_motivo)}</span>` : ''}
     </span>
     <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b>${esc(etapaDe(c)?.nome || '—')}</b></span><span class="ci-col largo"><small>De onde veio</small><b>${esc(c.anuncio_titulo || c.campanha || origemTxt || '—')}</b></span></span>
@@ -2684,7 +2715,7 @@ function atualizarBadges() {
   const h = $('badge-hoje'); if (h) { const t = estado.tarefasAbertas || 0; h.textContent = t; h.classList.toggle('oculto', !t); }
 }
 
-function filtroConv() { return telaConversas._f || (telaConversas._f = { per: 'tudo', de: '', ate: '', origem: '', link: '', camp: '', criativo: '', etapa: '' }); }
+function filtroConv() { return telaConversas._f || (telaConversas._f = { per: 'tudo', de: '', ate: '', origem: '', link: '', camp: '', criativo: '', etapa: '', etiq: '' }); }
 function noPeriodoConv(c, f) {
   if (f.per === 'tudo') return true;
   const t = new Date(c.ultima_msg_em || c.atualizado_em || c.criado_em).getTime();
@@ -2709,6 +2740,7 @@ function listaConversas(base) {
     if (f.camp && (c.campanha || '') !== f.camp) return false;
     if (f.criativo && (c.anuncio_titulo || '') !== f.criativo && !tqs.some((t) => (t.anuncio_titulo || '') === f.criativo)) return false;
     if (f.etapa && c.etapa_id !== Number(f.etapa)) return false;
+    if (f.etiq && !(c.etiquetas || []).includes(Number(f.etiq))) return false;
     return true;
   }).sort((a, b) => new Date(b.ultima_msg_em || b.atualizado_em) - new Date(a.ultima_msg_em || a.atualizado_em)); // igual ao WhatsApp: mensagem mais recente em cima
 }
@@ -2717,7 +2749,7 @@ function telaConversas() {
   const aba = telaConversas._aba || 'todas';
   const nSem = estado.contatos.filter(esperando).length;
   const f = filtroConv(); const aberto = !!telaConversas._filtros;
-  const ativos = ['origem', 'link', 'camp', 'criativo', 'etapa'].filter((k) => f[k]).length + (f.per !== 'tudo' ? 1 : 0);
+  const ativos = ['origem', 'link', 'camp', 'criativo', 'etapa', 'etiq'].filter((k) => f[k]).length + (f.per !== 'tudo' ? 1 : 0);
   const criativos = [...new Set([...estado.contatos.map((c) => c.anuncio_titulo), ...(estado.toques || []).map((t) => t.anuncio_titulo)].filter(Boolean))].sort();
   const opc = (vals, atual, todos) => `<option value="">${todos}</option>` + vals.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(atual) ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const pers = [['tudo', 'Tudo'], ['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['mes', 'Mês'], ['custom', 'Personalizado']];
@@ -2737,6 +2769,7 @@ function telaConversas() {
           <div><label for="cv-camp">Campanha</label><select id="cv-camp">${opc(valoresDe('campanha').map((v) => [v, v]), f.camp, 'Todas as campanhas')}</select></div>
           <div><label for="cv-criativo">Criativo</label><select id="cv-criativo">${opc(criativos.map((v) => [v, v]), f.criativo, 'Todos os criativos')}</select></div>
           <div><label for="cv-etapa">Etapa</label><select id="cv-etapa">${opc(estado.etapas.map((e) => [e.id, e.nome]), f.etapa, 'Todas as etapas')}</select></div>
+          ${(estado.etiquetas || []).length ? `<div><label for="cv-etiq">Etiqueta</label><select id="cv-etiq">${opc(estado.etiquetas.map((e) => [e.id, e.nome]), f.etiq, 'Todas as etiquetas')}</select></div>` : ''}
         </div>
         <div style="display:flex; justify-content:flex-end"><button class="link-bt" id="cv-limpar" type="button">Limpar filtros</button></div>
       </div>` : ''}
@@ -2765,7 +2798,7 @@ function telaConversas() {
     if (de > ate) { toast('A data inicial tem que vir antes da final.', true); return; }
     f.de = de; f.ate = ate; telaConversas();
   });
-  [['cv-origem', 'origem'], ['cv-link', 'link'], ['cv-camp', 'camp'], ['cv-criativo', 'criativo'], ['cv-etapa', 'etapa']].forEach(([id, k]) => { if ($(id)) $(id).addEventListener('change', (e) => { f[k] = e.target.value; telaConversas(); }); });
+  [['cv-origem', 'origem'], ['cv-link', 'link'], ['cv-camp', 'camp'], ['cv-criativo', 'criativo'], ['cv-etapa', 'etapa'], ['cv-etiq', 'etiq']].forEach(([id, k]) => { if ($(id)) $(id).addEventListener('change', (e) => { f[k] = e.target.value; telaConversas(); }); });
   if ($('cv-limpar')) $('cv-limpar').addEventListener('click', () => { telaConversas._f = null; telaConversas(); });
   document.querySelectorAll('[data-aba-conv]').forEach((b) => b.addEventListener('click', () => { telaConversas._aba = b.dataset.abaConv; telaConversas(); }));
   document.querySelectorAll('[data-contato]').forEach((b) => b.addEventListener('click', () => abrirConversa(Number(b.dataset.contato))));
@@ -2931,10 +2964,13 @@ async function abrirConversa(id, semMarcar) {
     ${c.auto_pausado ? `<div class="pausado-box">${icone('ajuda', 14)}<span>Pediu pra não receber mensagens automáticas.</span><button class="link-bt" type="button" id="ld-retomar">Retomar</button></div>` : ''}
     <div class="fat-box"><small>Total faturado</small><b>${brl(totalL).replace(',00', '')}</b><small>${veioL.length} ${veioL.length === 1 ? 'compra' : 'compras'}${ultimaIda ? ' · última em ' + ultimaIda : ''}${depoisToque != null ? ` · <span style="color:var(--verde-claro); font-weight:600">${brl(depoisToque).replace(',00', '')} depois do retorno</span>` : ''}</small></div>
     <div><label for="ld-etapa">Etapa</label><select id="ld-etapa">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
+    <div class="et-box"><span class="et-rot">Etiquetas</span><div class="et-lista">${chipsEtiquetas(c)}<button class="et-add" type="button" id="ld-etiq">+ Etiqueta</button></div>
+      ${c.pausado ? `<p class="et-pausa">${icone('parar', 12)} Pausado: sem follow-up, tarefas, mensagens automáticas e IA.</p>` : ''}</div>
     ${c.agendado_em ? `<div class="dl"><span>Próximo horário</span><span class="mono">${fmtD(c.agendado_em)}</span></div>` : ''}
     <button class="btn-sec" id="ld-ida" type="button">+ Registrar compra</button>
     <button class="btn-sec ver-hist" id="ld-hist" type="button">${icone('ajuda', 16)} Ver histórico completo</button>`;
   $('ld-etapa').addEventListener('change', (ev2) => moverEtapa(c.id, Number(ev2.target.value)));
+  $('ld-etiq').addEventListener('click', () => abrirEtiquetas(c));
   $('ld-hist').addEventListener('click', () => abrirModalLead('origem'));
   $('dt-fechar').addEventListener('click', alternarDetalhes);
   $('ld-ida').addEventListener('click', () => abrirModalLead('idas'));
@@ -2944,6 +2980,78 @@ async function abrirConversa(id, semMarcar) {
     if (error) { toast('Não consegui retomar.'); return; }
     c.auto_pausado = false; toast('Mensagens automáticas retomadas.'); abrirConversa(c.id);
   });
+}
+
+// ---------- etiquetas do contato ----------
+const CORES_ETIQ = ['#34D399', '#60A5FA', '#A78BFA', '#F472B6', '#FBBF24', '#F87171', '#2DD4BF', '#94A3B8'];
+function chipEtiqueta(e) {
+  return `<span class="et-chip" style="--et:${esc(e.cor || '#34D399')}" title="${esc(e.nome)}${e.pausa ? ' · pausa o contato' : ''}"><i></i>${esc(e.nome)}${e.pausa ? icone('parar', 10) : ''}</span>`;
+}
+function chipsEtiquetas(c, max) {
+  const lista = (c.etiquetas || []).map((id) => (estado.etiquetas || []).find((e) => e.id === id)).filter(Boolean);
+  if (!lista.length) return '';
+  const vis = max ? lista.slice(0, max) : lista;
+  return vis.map(chipEtiqueta).join('') + (max && lista.length > max ? `<span class="et-chip mais">+${lista.length - max}</span>` : '');
+}
+function abrirEtiquetas(c) {
+  const dlg = document.createElement('dialog'); dlg.className = 'modal nc-modal et-modal';
+  let marcadas = new Set(c.etiquetas || []);
+  let editando = null; // etiqueta em edição (null = nova)
+  let cor = CORES_ETIQ[0];
+  const desenharEt = () => {
+    const lista = estado.etiquetas || [];
+    dlg.innerHTML = `<div class="nc-cab"><h2>Etiquetas</h2><button type="button" class="nc-x" data-fechar aria-label="Fechar">×</button></div>
+      <div class="et-corpo">
+        <p class="ajuda" style="margin:0">${esc(c.nome || telefoneBonito(c.telefone))}</p>
+        <div class="et-opcoes">${lista.length ? lista.map((e) => `<div class="et-op"><label><input type="checkbox" value="${e.id}" ${marcadas.has(e.id) ? 'checked' : ''}>${chipEtiqueta(e)}</label>${e.pausa ? '<small>pausa</small>' : ''}<button type="button" class="link-bt" data-et-editar="${e.id}" aria-label="Editar ${esc(e.nome)}">${icone('lapis', 14)}</button></div>`).join('') : '<p class="ajuda" style="margin:0">Nenhuma etiqueta ainda. Crie a primeira abaixo.</p>'}</div>
+        <div class="et-form">
+          <b style="font-size:14px">${editando ? 'Editar etiqueta' : 'Nova etiqueta'}</b>
+          <div><label for="et-nome">Nome</label><input id="et-nome" type="text" maxlength="40" placeholder="Ex.: Cliente de tráfego" value="${esc(editando?.nome || '')}"></div>
+          <div class="et-cores" role="radiogroup" aria-label="Cor">${CORES_ETIQ.map((k) => `<button type="button" class="et-cor" data-cor="${k}" style="--et:${k}" aria-pressed="${k === cor}" aria-label="Cor ${k}"></button>`).join('')}</div>
+          <label class="et-chave"><input type="checkbox" id="et-pausa" ${editando?.pausa ? 'checked' : ''}><span><b>Pausar contato</b><small>Sem follow-up, tarefas, mensagens automáticas e Atendente IA. Continua nos relatórios.</small></span></label>
+          <div class="g-acoes"><button class="btn-sec" type="button" id="et-salvar">${editando ? 'Salvar etiqueta' : 'Criar etiqueta'}</button>${editando ? '<button class="link-bt" type="button" id="et-cancelar">Cancelar</button><span style="flex:1"></span><button class="link-bt" type="button" id="et-apagar" style="color:#F87171">Apagar</button>' : ''}</div>
+        </div>
+      </div>
+      <p class="nc-status" id="et-st" role="status"></p>
+      <div class="nc-bts"><span style="flex:1"></span><button type="button" class="btn-sec" data-fechar>Cancelar</button><button type="button" class="btn" id="et-aplicar">Aplicar</button></div>`;
+    const st = dlg.querySelector('#et-st');
+    const erro = (m) => { st.textContent = m; st.style.color = '#F87171'; };
+    dlg.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+    dlg.querySelectorAll('.et-op input').forEach((i) => i.addEventListener('change', () => { const id = Number(i.value); i.checked ? marcadas.add(id) : marcadas.delete(id); }));
+    dlg.querySelectorAll('.et-cor').forEach((b) => b.addEventListener('click', () => { cor = b.dataset.cor; dlg.querySelectorAll('.et-cor').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+    dlg.querySelectorAll('[data-et-editar]').forEach((b) => b.addEventListener('click', () => { editando = lista.find((e) => e.id === Number(b.dataset.etEditar)); cor = editando?.cor || CORES_ETIQ[0]; desenharEt(); dlg.querySelector('#et-nome').focus(); }));
+    dlg.querySelector('#et-cancelar')?.addEventListener('click', () => { editando = null; cor = CORES_ETIQ[0]; desenharEt(); });
+    dlg.querySelector('#et-salvar').addEventListener('click', async () => {
+      const nome = dlg.querySelector('#et-nome').value.trim();
+      if (!nome) return erro('Dê um nome à etiqueta.');
+      const { data, error } = await sb.rpc('salvar_etiqueta', { p_site: estado.site, p_id: editando?.id ?? null, p_nome: nome, p_cor: cor, p_pausa: dlg.querySelector('#et-pausa').checked });
+      if (error) return erro(error.message || 'Não consegui salvar.');
+      estado.etiquetas = [...(estado.etiquetas || []).filter((e) => e.id !== data.id), data].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      if (!editando) marcadas.add(data.id);
+      editando = null; cor = CORES_ETIQ[0]; desenharEt();
+    });
+    dlg.querySelector('#et-apagar')?.addEventListener('click', async () => {
+      if (!confirm(`Apagar a etiqueta “${editando.nome}”? Ela sai de todos os contatos.`)) return;
+      const { error } = await sb.rpc('apagar_etiqueta', { p_id: editando.id });
+      if (error) return erro(error.message || 'Não consegui apagar.');
+      const id = editando.id;
+      estado.etiquetas = (estado.etiquetas || []).filter((e) => e.id !== id); marcadas.delete(id);
+      estado.contatos.forEach((x) => { if ((x.etiquetas || []).includes(id)) x.etiquetas = x.etiquetas.filter((y) => y !== id); });
+      editando = null; desenharEt();
+    });
+    dlg.querySelector('#et-aplicar').addEventListener('click', async () => {
+      const ids = [...marcadas].filter((id) => (estado.etiquetas || []).some((e) => e.id === id));
+      const { data, error } = await sb.rpc('etiquetar_contato', { p_contato: c.id, p_etiquetas: ids });
+      if (error) return erro(error.message || 'Não consegui aplicar.');
+      c.etiquetas = data?.etiquetas || ids; c.pausado = !!data?.pausado;
+      const x = estado.contatos.find((y) => y.id === c.id); if (x) { x.etiquetas = c.etiquetas; x.pausado = c.pausado; }
+      dlg.close(); toast(c.pausado ? 'Etiquetas salvas · contato pausado' : 'Etiquetas salvas');
+      if (estado.tela === 'conversas') { abrirConversa(c.id); atualizarListaConversas(); } else desenhar();
+    });
+  };
+  desenharEt();
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
+  dlg.showModal();
 }
 
 // ---------- pop-up: detalhes do lead ----------
@@ -3200,6 +3308,7 @@ function cardCRM(c, etapas, e) {
     <div class="n"><span>${esc(c.nome || telefoneBonito(c.telefone))}</span><span style="display:flex; gap:6px; align-items:center"><small>${quando(c.atualizado_em)}</small><span class="alca" aria-hidden="true" title="Arraste"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></span></div>
     <div class="o" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center">${selo(c)}${lugarHTML(c.lugar)}</div>
     ${c.campanha ? `<div class="o">${esc(c.campanha)}</div>` : ''}
+    ${(c.etiquetas || []).length ? `<div class="o et-linha">${chipsEtiquetas(c, 3)}</div>` : ''}
     <label class="oculto" for="mv-${c.id}">Mover para</label>
     <select id="mv-${c.id}" data-mover-sel="${c.id}">
       <option value="">Mover para…</option>
@@ -3211,7 +3320,7 @@ function telaCRM() {
   const etapas = estado.etapas;
   const colunas = etapas.map((e) => {
     const cor = tomEtapa(e);
-    const cards = estado.contatos.filter((c) => c.etapa_id === e.id);
+    const cards = estado.contatos.filter((c) => c.etapa_id === e.id && (!telaCRM._etiq || (c.etiquetas || []).includes(Number(telaCRM._etiq))));
     const vis = cards.slice(0, 50);
     return `<section class="col" data-etapa="${e.id}">
       <div class="col-topo" style="background:${cor.bg}; border-color:${cor.bd}">
@@ -3224,7 +3333,9 @@ function telaCRM() {
     </section>`;
   }).join('');
   $('tela-crm').innerHTML = `<div class="aviso" style="margin-bottom:16px">Arraste o card pra outra etapa (no celular, segure pelos pontinhos no canto do card). Etapa com evento envia a conversão pra Meta.</div>
+    ${(estado.etiquetas || []).length ? `<div class="crm-filtro"><label for="crm-etiq">Etiqueta</label><select id="crm-etiq"><option value="">Todas</option>${estado.etiquetas.map((x) => `<option value="${x.id}" ${String(x.id) === String(telaCRM._etiq || '') ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>` : ''}
     <div class="crm" id="crm">${colunas || '<div class="card vazio">Nenhuma etapa configurada.</div>'}</div>`;
+  if ($('crm-etiq')) $('crm-etiq').addEventListener('change', (ev) => { telaCRM._etiq = ev.target.value || null; telaCRM(); });
   document.querySelectorAll('[data-mover-sel]').forEach((s) => s.addEventListener('change', () => {
     if (s.value) moverEtapa(Number(s.dataset.moverSel), Number(s.value));
   }));
