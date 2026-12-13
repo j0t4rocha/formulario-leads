@@ -426,6 +426,20 @@
   .g-infos { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--tx2); }
   .g-infos b { color: var(--tx); font-weight: 600; }
   .g-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .lm-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .lm-sub { display: block; font-size: 13px; color: var(--tx2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lm-lista { display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow: auto; padding-right: 4px; }
+  .lm-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--solido-2); }
+  .lm-av { width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #04130C; background: linear-gradient(135deg, #A7F3D0, #34D399); }
+  .lm-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .lm-topo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+  .lm-data { font-size: 12px; color: var(--tx3); }
+  .lm-cod { font: 500 11px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .04em; padding: 4px 7px; border-radius: 999px; border: 1px solid var(--verde-bd); background: var(--verde-bg); color: var(--tx2); }
+  .lm-balao { align-self: flex-start; max-width: 100%; padding: 10px 13px; border-radius: 4px 14px 14px 14px; background: var(--card-solido, #121417); border: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--tx); word-break: break-word; }
+  .lm-balao.fechado { max-height: calc(1.5em * 5 + 20px); overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+  @media (max-width: 520px) { .lm-av { display: none; } .lm-item { padding: 10px; } }
+  .lm-mais { align-self: flex-start; font-size: 13px; }
+  .lm-abrir { flex-shrink: 0; }
   dialog.modal.gm-modal { width: min(680px, 94vw); }
   .gm-corpo { padding: 8px 22px 20px; }
   .gm-lista { max-height: 44vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--solido-2); }
@@ -4416,29 +4430,41 @@ async function abrirMensagensGoogle() {
 async function verMensagensDoLink(linkId) {
   const l = estado.links.find((x) => x.id === linkId);
   const box = $('lk-msgs'); box.classList.remove('oculto');
-  box.innerHTML = `<h2>Mensagens do link “${esc(l?.nome)}”</h2><div class="vazio">Carregando…</div>`;
+  const cab = (n) => `<div class="lm-cab"><div style="min-width:0"><h2 style="margin:0">Mensagens do link</h2><span class="lm-sub">${esc(l?.anuncio_nome || l?.nome || '')}${n != null ? ` · ${n} ${n === 1 ? 'mensagem' : 'mensagens'}` : ''}</span></div><button class="btn-sec" id="lk-fechar">Fechar</button></div>`;
+  box.innerHTML = cab(null) + '<div class="vazio">Carregando…</div>';
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const { data } = await sb.from('mensagens').select('id, contato_id, texto, criado_em')
     .eq('link_id', linkId).order('id', { ascending: false }).limit(100);
-  const linhas = (data || []).map((m) => {
+  // texto do WhatsApp: *negrito*, _itálico_, quebra de linha; o código vira um selo à parte
+  const fmt = (t) => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g, '$1<i>$2</i>').replace(/\n{3,}/g, '\n\n').replace(/\n/g, '<br>');
+  const itens = (data || []).map((m) => {
     const c = estado.contatos.find((x) => x.id === m.contato_id) || {};
-    return `<div style="display:flex; gap:12px; align-items:flex-start; justify-content:space-between; border-top:1px solid var(--line2); padding:12px 0; flex-wrap:wrap">
-      <div style="flex:1 1 300px; min-width:0">
-        <b>${esc(c.nome || telefoneBonito(c.telefone) || 'Contato')}</b>
-        <span style="font-size:12px; color:var(--tx3)"> · ${new Date(m.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
-        <div style="margin-top:4px; white-space:pre-wrap; word-break:break-word; color:var(--tx2)">${esc(m.texto || '')}</div>
+    const bruto = String(m.texto || '');
+    const cod = bruto.match(/\(?c[óo]d\.?\s*([A-Z0-9]{5})\)?/i);
+    const texto = (cod ? bruto.replace(cod[0], '') : bruto).trim();
+    const nome = c.nome || telefoneBonito(c.telefone) || 'Contato';
+    const longo = texto.length > 220 || (texto.match(/\n/g) || []).length > 4;
+    return `<article class="lm-item">
+      <span class="lm-av">${esc(iniciais(nome))}</span>
+      <div class="lm-corpo">
+        <div class="lm-topo"><b>${esc(nome)}</b><span class="lm-data">${new Date(m.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>${cod ? `<span class="lm-cod" title="Código do link">${esc(cod[1].toUpperCase())}</span>` : ''}</div>
+        <div class="lm-balao${longo ? ' fechado' : ''}">${fmt(texto) || '<i style="color:var(--tx3)">Sem texto</i>'}</div>
+        ${longo ? '<button class="link-bt lm-mais" type="button">Ver mensagem inteira</button>' : ''}
       </div>
-      <button class="btn-sec" data-abrir="${m.contato_id}">Abrir conversa</button>
-    </div>`;
+      <button class="btn-sec ic-bt lm-abrir" data-abrir="${m.contato_id}" title="Abrir conversa" aria-label="Abrir conversa com ${esc(nome)}">${icone('m_conversas', 16)}</button>
+    </article>`;
   }).join('');
-  box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px"><h2 style="margin:0">Mensagens do link “${esc(l?.nome)}”</h2><button class="btn-sec" id="lk-fechar">Fechar</button></div>
-    ${linhas || '<div class="vazio">Ainda não chegou mensagem por este link.</div>'}`;
+  box.innerHTML = cab((data || []).length) + (itens ? `<div class="lm-lista">${itens}</div>` : '<div class="vazio">Ainda não chegou mensagem por este link.</div>');
   $('lk-fechar').addEventListener('click', () => box.classList.add('oculto'));
+  box.querySelectorAll('.lm-mais').forEach((b) => b.addEventListener('click', () => {
+    const bl = b.previousElementSibling; const fechado = bl.classList.toggle('fechado');
+    b.textContent = fechado ? 'Ver mensagem inteira' : 'Mostrar menos';
+  }));
   box.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', () => {
     estado.tela = 'conversas'; estado.aberto = Number(b.dataset.abrir);
     document.querySelectorAll('[data-tela]').forEach((x) => x.classList.toggle('ativo', x.dataset.tela === 'conversas'));
     desenhar();
   }));
-  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ================= CONFIGURAÇÕES (só admin) =================
