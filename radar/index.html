@@ -428,6 +428,11 @@
   .g-infos { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--tx2); }
   .g-infos b { color: var(--tx); font-weight: 600; }
   .g-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .chat-topo .sel:has(> .ct-etapa) { width: auto; max-width: 200px; flex: 0 1 auto; min-width: 0; }
+  .chat-topo .sel:has(> .ct-etapa) .sel-bt { padding: 7px 12px; font-size: 13px; font-weight: 600; border-radius: 999px; gap: 8px;
+    background: color-mix(in srgb, var(--et, #34D399) 16%, transparent); border-color: color-mix(in srgb, var(--et, #34D399) 50%, transparent); }
+  .chat-topo .sel:has(> .ct-etapa) .sel-lista { left: auto; right: 0; }
+  @media (max-width: 700px) { .chat-topo .ci-espera { display: none; } .chat-topo .sel:has(> .ct-etapa) { max-width: 118px; min-width: 96px; flex-shrink: 0; } .chat-topo .sel:has(> .ct-etapa) .sel-bt { font-size: 12px; padding: 6px 10px; } }
   .et-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--tx);
     background: color-mix(in srgb, var(--et, #34D399) 18%, transparent); border: 1px solid color-mix(in srgb, var(--et, #34D399) 45%, transparent); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
   .et-chip i { width: 7px; height: 7px; border-radius: 999px; background: var(--et, #34D399); flex-shrink: 0; }
@@ -2221,6 +2226,8 @@ function origemDisponivel(k) {
 }
 const grupoVisivel = (g) => g.origens.some(origemDisponivel);
 // sem código de site/link e sem anúncio: "Não rastreada" (chamou direto, ou já conversava antes do Radar)
+// contato do histórico importado só entra nos resultados quando tem origem (você classificou ou veio por código/anúncio)
+const contaNosResultados = (c) => !c.importado || (!!c.origem && c.origem !== 'organico');
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
 // dias (AAAA-MM-DD) em que o contato teve conversa; sem dado, vale o dia em que chegou
 function diasAtivos(c) { return estado.atividade?.get(c.id) || new Set([isoDia(new Date(c.criado_em))]); }
@@ -2485,12 +2492,12 @@ function listaEtapa(lista) {
   </div>`;
 }
 function telaDashboard() {
-  const doPeriodo = noPeriodo(estado.contatos.filter((c) => !c.importado));
+  const doPeriodo = noPeriodo(estado.contatos.filter(contaNosResultados));
   const lista = comFiltro(doPeriodo);
   const total = lista.length;
   const etapas = estado.etapas;
   const pAnt = periodoAnterior();
-  const listaAnt = pAnt ? comFiltro(noIntervalo(estado.contatos.filter((c) => !c.importado), pAnt[0], pAnt[1])) : null;
+  const listaAnt = pAnt ? comFiltro(noIntervalo(estado.contatos.filter(contaNosResultados), pAnt[0], pAnt[1])) : null;
   const chegaramAnt = listaAnt ? estado.etapas.map((e) => listaAnt.filter((c) => (etapaDe(c)?.ordem ?? 0) >= e.ordem).length) : null;
   const fat = faturamento(lista, intervaloPeriodo());
   const fatAnt = pAnt && listaAnt ? faturamento(comFiltro(estado.contatos), pAnt) : null;
@@ -2582,7 +2589,7 @@ function ligarFiltros(redesenhar) {
 // ================= CLIENTES =================
 // Quem virou cliente de verdade: qualidade por fonte, novos e fidelizados, vendas (etapa de compra) e por campanha/lugar.
 function telaClientes() {
-  const doPeriodo = noPeriodo(estado.contatos.filter((c) => !c.importado));
+  const doPeriodo = noPeriodo(estado.contatos.filter(contaNosResultados));
   const lista = comFiltro(doPeriodo);
   const total = lista.length;
   const modoTab = ['origem', 'campanha'].includes(telaClientes._por) ? telaClientes._por : 'origem';
@@ -2911,6 +2918,7 @@ async function abrirConversa(id, semMarcar) {
       <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
       <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
+      ${estado.etapas.length ? `<span class="ct-etapa-box" style="display:contents; --et:${tomEtapa(etapaDe(c) || estado.etapas[0]).hex}"><label class="oculto" for="ct-etapa">Etapa do contato</label><select id="ct-etapa" class="ct-etapa" title="Mudar a etapa" style="width:auto">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></span>` : ''}
       <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
       <span class="espaco"></span>
       ${iaTopo}
@@ -2974,6 +2982,7 @@ async function abrirConversa(id, semMarcar) {
     <button class="btn-sec" id="ld-ida" type="button">+ Registrar compra</button>
     <button class="btn-sec ver-hist" id="ld-hist" type="button">${icone('ajuda', 16)} Ver histórico completo</button>`;
   $('ld-etapa').addEventListener('change', (ev2) => moverEtapa(c.id, Number(ev2.target.value)));
+  if ($('ct-etapa')) $('ct-etapa').addEventListener('change', (ev2) => moverEtapa(c.id, Number(ev2.target.value)));
   $('ld-etiq').addEventListener('click', () => abrirEtiquetas(c));
   $('ld-hist').addEventListener('click', () => abrirModalLead('origem'));
   $('dt-fechar').addEventListener('click', alternarDetalhes);
