@@ -6938,7 +6938,7 @@ async function abrirSeuPlano() {
           ${lim('Números de WhatsApp', uso.numeros, a.limites.numeros, uso.numeros >= a.limites.numeros ? 'Precisa de outra unidade? Peça pra liberar mais um número.' : '')}
           ${lim('Atendentes', uso.atendentes, a.limites.atendentes, uso.atendentes < a.limites.atendentes ? `Você pode ter mais ${a.limites.atendentes - uso.atendentes} ${a.limites.atendentes - uso.atendentes === 1 ? 'pessoa' : 'pessoas'}.` : 'Chegou no limite de atendentes.')}
           ${a.modulos.ia ? lim('Conversas da IA neste mês', uso.ia_conversas, a.limites.ia_conversas, '') : ''}
-          ${lim('Perguntas pro Eco neste mês', uso.scan_perguntas ?? 0, a.limites.scan_perguntas, '')}
+          ${ECO_PAUSADO ? '' : lim('Perguntas pro Eco neste mês', uso.scan_perguntas ?? 0, a.limites.scan_perguntas, '')}
         </div>` : '<p class="ajuda" style="margin:0">Carregando o uso…</p>'}
         <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button>
           ${ehAdmin() ? `<button class="btn" type="button" data-editar>${icone('chaves', 16)} Editar acessos</button>` : `<a class="btn" href="${esc(linkLiberar('mais recursos'))}" target="_blank" rel="noopener">${icone('subir', 16)} Quero mais recursos</a>`}</div>
@@ -7632,7 +7632,11 @@ const SCAN_INTRO = [
 const scanIntroVisivel = () => SCAN_INTRO.filter((p) => !p.oculto);
 
 const chaveScanLigado = () => 'radar-scan-ligado:' + (estado.perfil?.user_id || '') + ':' + (estado.site || '');
+// Eco pausado a pedido do Jota (14/12): sem botão no canto, sem recados e sem atalho no menu. Pra voltar, troque para false.
+const ECO_PAUSADO = true;
+if (ECO_PAUSADO) document.getElementById('menu-scan')?.classList.add('oculto');
 function scanLigado() {
+  if (ECO_PAUSADO) return false;
   let marcado = false; try { marcado = localStorage.getItem(chaveScanLigado()) === '1'; } catch (_) { marcado = !!scanEst.ligadoMem; }
   if (acessosDe(siteAtual()).ia_chave_propria) return !!estado.iaChave?.tem && (marcado || !!scanEst.ligadoMem);
   return marcado || !!scanEst.ligadoMem;
@@ -7649,6 +7653,7 @@ function trocarCena(palco, nome, sentido) {
   palco.appendChild(nova); requestAnimationFrame(() => requestAnimationFrame(() => nova.classList.remove('entra-' + sentido)));
 }
 function abrirIntroScan() {
+  if (ECO_PAUSADO) return;
   const partes = scanIntroVisivel();
   const dlg = document.createElement('dialog'); dlg.className = 'scan-intro';
   dlg.setAttribute('aria-label', 'Conheça o Eco, o assistente do Radar');
@@ -7707,6 +7712,7 @@ function abrirPassoChave() {
 
 // mini tour depois de ligar
 function iniciarTourScan() {
+  if (ECO_PAUSADO) return;
   const passos = [
     { alvo: () => $('scan-bt'), titulo: 'Esse é o Eco', texto: 'Ele fica aqui no canto. Toque nele pra conversar quando quiser.' },
     { alvo: () => (recadosScan().length ? $('scan-recado') : null), titulo: 'Recados', texto: 'Quando tiver gente esperando resposta ou sem follow-up, o recado aparece aqui do lado.' },
@@ -7934,6 +7940,7 @@ function recolherEco(on) {
 }
 function atualizarScan() {
   montarScan();
+  $('menu-scan')?.classList.toggle('oculto', ECO_PAUSADO);
   $('scan').classList.toggle('desligado', !scanLigado());
   if (!scanLigado()) { if (scanEst.aberto) fecharScan(); return; }
   const r = recadosScan().filter((x) => !scanEst.recadoFechado[x.id]);
@@ -7950,6 +7957,7 @@ function atualizarScan() {
   rec.querySelector('[data-rec-mais]')?.addEventListener('click', () => { scanEst.recadoFechado[x.id] = true; atualizarScan(); });
 }
 function abrirScan(pergunta) {
+  if (ECO_PAUSADO) return;
   montarScan(); if (ecoRecolhido()) recolherEco(false); scanEst.aberto = true;
   $('scan-recado').hidden = true; $('scan-bt').setAttribute('aria-expanded', 'true');
   const ch = $('scan-chat'); ch.hidden = false; desenharChat();
