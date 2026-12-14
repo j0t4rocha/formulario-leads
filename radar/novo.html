@@ -1380,6 +1380,9 @@
     .aj-sup-bts .aj-bt-grande, .aj-det-bts .aj-bt-grande { flex: 1 1 100%; }
   }
   /* tour das telas (sem o Eco) */
+  html.tour-trava, html.tour-trava body { overflow: hidden !important; overscroll-behavior: none; }
+  html.tour-trava { scrollbar-gutter: stable; }
+  .tour-ajuda { touch-action: none; }
   .tour-ajuda .tour-card { padding: 18px !important; gap: 8px; }
   .tour-ajuda .tour-card small { font-size: 13px; }
   .tour-ajuda .tour-card b { font-size: 19px; }
@@ -8503,33 +8506,83 @@ function agendarTour(tela, forcar = false) {
 function verTour(tela) { if (estado.tela !== tela) irPara(tela); else window.scrollTo(0, 0); agendarTour(tela, true); }
 function rodarTour(tela, passos) {
   agendarTour._rodando = true;
-  let i = 0;
+  let i = 0, vivo = true, quadro = 0, mudou = 0, atual = null;
+  const raiz = document.documentElement;
   const camada = document.createElement('div'); camada.className = 'tour tour-ajuda'; camada.setAttribute('role', 'dialog'); camada.setAttribute('aria-modal', 'true'); camada.setAttribute('aria-label', 'Tour: ' + (NOME_TELA[tela] || ''));
+  camada.innerHTML = '<div class="tour-furo"></div><div class="tour-card" style="visibility:hidden"></div>';
+  const furo = camada.querySelector('.tour-furo'), card = camada.querySelector('.tour-card');
   document.body.appendChild(camada);
-  const fim = () => { marcarTourVisto(tela); agendarTour._rodando = false; camada.remove(); window.removeEventListener('resize', pintar); document.removeEventListener('keydown', tecla); };
-  const tecla = (ev) => { if (ev.key === 'Escape') fim(); };
-  function pintar() {
-    const p = passos[i]; const el = acharAlvo(p.alvo, tela); if (!el) { i++; return i >= passos.length ? fim() : pintar(); }
-    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  // trava a rolagem enquanto o tour estiver aberto: o destaque e o balão ficam parados no lugar certo
+  raiz.classList.add('tour-trava');
+  const opc = { passive: false, capture: true };
+  const travaRolar = (ev) => { if (!ev.target.closest?.('.tour-card')) ev.preventDefault(); };
+  const TECLAS_ROLAR = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+  const tecla = (ev) => {
+    if (ev.key === 'Escape') { ev.preventDefault(); return fim(); }
+    if (TECLAS_ROLAR.includes(ev.key) && !(ev.key === ' ' && ev.target.closest?.('.tour-card button'))) ev.preventDefault();
+  };
+  const aoMudar = () => { cancelAnimationFrame(mudou); mudou = requestAnimationFrame(() => {
+    if (!vivo || !atual) return;
+    if (!atual.isConnected) atual = acharAlvo(passos[i].alvo, tela); // a tela se redesenhou (atualização automática): acha o alvo de novo
+    if (atual) posicionar(atual);
+  }); };
+  const vigia = setInterval(aoMudar, 600);
+  function fim() {
+    if (!vivo) return; vivo = false;
+    cancelAnimationFrame(quadro); cancelAnimationFrame(mudou); clearInterval(vigia);
+    marcarTourVisto(tela); agendarTour._rodando = false; camada.remove(); raiz.classList.remove('tour-trava');
+    window.removeEventListener('resize', aoMudar); window.removeEventListener('scroll', aoMudar, true);
+    document.removeEventListener('keydown', tecla, true); document.removeEventListener('wheel', travaRolar, opc); document.removeEventListener('touchmove', travaRolar, opc);
+  }
+  // mede o alvo e coloca o destaque exatamente em cima dele, com o balão acima ou abaixo
+  function posicionar(el) {
     const r = el.getBoundingClientRect(); const m = 8; const H = window.innerHeight; const W = window.innerWidth;
     const top = Math.max(6, r.top - m), bottom = Math.min(H - 6, r.bottom + m);
-    const larg = Math.min(360, W - 24);
+    const left = Math.max(4, r.left - m), right = Math.min(W - 4, r.right + m);
+    Object.assign(furo.style, { left: left + 'px', top: top + 'px', width: Math.max(0, right - left) + 'px', height: Math.max(0, bottom - top) + 'px' });
+    const larg = Math.min(380, W - 24);
     const x = Math.min(Math.max(12, r.left + r.width / 2 - larg / 2), W - larg - 12);
-    const cabe = 250;
-    const pos = H - bottom >= cabe ? `top:${bottom + 10}px` : top >= cabe ? `bottom:${H - top + 10}px` : 'bottom:12px';
-    const ultimo = i === passos.length - 1;
-    camada.innerHTML = `<div class="tour-furo" style="left:${Math.max(4, r.left - m)}px; top:${top}px; width:${Math.min(W - 8, r.width + m * 2)}px; height:${bottom - top}px"></div>
-      <div class="tour-card" style="left:${x}px; ${pos}; width:${larg}px">
-        <small>${esc(NOME_TELA[tela] || '')} · ${i + 1} de ${passos.length}</small><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p>
-        ${ultimo ? '<p class="tour-dica">Pra ver de novo, abra Ajuda no menu.</p>' : ''}
-        <div class="tour-bts">${ultimo ? '' : '<button class="btn-sec" type="button" data-pular>Pular</button>'}<button class="btn" type="button" data-prox>${ultimo ? 'Entendi' : 'Próximo'}</button></div></div>`;
-    camada.querySelector('[data-prox]').addEventListener('click', () => { i++; if (i >= passos.length) fim(); else pintar(); });
-    camada.querySelector('[data-pular]')?.addEventListener('click', fim);
-    camada.querySelector('[data-prox]').focus({ preventScroll: true });
+    const alto = card.offsetHeight || 230;
+    Object.assign(card.style, { left: x + 'px', width: larg + 'px', top: '', bottom: '' });
+    if (H - bottom >= alto + 16) card.style.top = (bottom + 10) + 'px';
+    else if (top >= alto + 16) card.style.bottom = (H - top + 10) + 'px';
+    else card.style.bottom = '12px';
+    card.style.visibility = '';
   }
-  window.addEventListener('resize', pintar);
-  document.addEventListener('keydown', tecla);
-  pintar();
+  // espera a rolagem até o alvo terminar (a posição parar de mudar) antes de medir
+  function quandoParar(el, pronto) {
+    let antes = '', iguais = 0, n = 0;
+    const olhar = () => {
+      if (!vivo) return;
+      const r = el.getBoundingClientRect(); const k = [r.top, r.left, r.width, r.height].map(Math.round).join();
+      iguais = k === antes ? iguais + 1 : 0; antes = k;
+      if (iguais >= 2 || ++n > 45) return pronto();
+      quadro = requestAnimationFrame(olhar);
+    };
+    quadro = requestAnimationFrame(olhar);
+  }
+  function irPasso() {
+    let el = null;
+    while (i < passos.length && !(el = acharAlvo(passos[i].alvo, tela))) i++; // parte que sumiu da tela: pula
+    if (!el) return fim();
+    atual = null;
+    const p = passos[i], ultimo = i === passos.length - 1;
+    card.style.visibility = 'hidden';
+    card.innerHTML = `<small>${esc(NOME_TELA[tela] || '')} · ${i + 1} de ${passos.length}</small><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p>
+      ${ultimo ? '<p class="tour-dica">Pra ver de novo, abra Ajuda no menu.</p>' : ''}
+      <div class="tour-bts">${ultimo ? '' : '<button class="btn-sec" type="button" data-sair>Terminar tour</button>'}<button class="btn" type="button" data-prox>${ultimo ? 'Concluir' : 'Avançar'}</button></div>`;
+    card.querySelector('[data-prox]').addEventListener('click', () => { i++; if (i >= passos.length) fim(); else irPasso(); });
+    card.querySelector('[data-sair]')?.addEventListener('click', fim);
+    const grande = el.getBoundingClientRect().height > window.innerHeight * 0.55;
+    el.scrollIntoView({ block: grande ? 'start' : 'center', inline: 'nearest', behavior: 'instant' });
+    quandoParar(el, () => { atual = el; posicionar(el); card.querySelector('[data-prox]').focus({ preventScroll: true }); });
+  }
+  window.addEventListener('resize', aoMudar);
+  window.addEventListener('scroll', aoMudar, true);
+  document.addEventListener('keydown', tecla, true);
+  document.addEventListener('wheel', travaRolar, opc);
+  document.addEventListener('touchmove', travaRolar, opc);
+  irPasso();
 }
 
 function irPara(tela) { if (tela === 'ajuda' && estado.tela !== 'ajuda') estado.telaAntesAjuda = estado.tela; estado.tela = tela; marcarMenu(); desenhar(); window.scrollTo(0, 0); }
