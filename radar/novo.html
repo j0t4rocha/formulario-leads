@@ -816,6 +816,23 @@
   .seq-dias { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; }
   .seq-antigos { display:flex; gap:12px; align-items:center; justify-content:space-between; font-size:13px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; }
   .seq-antigos > span > b { display:block; } .seq-antigos > span > small { display:block; color:var(--tx3); font-size:12px; margin-top:2px; }
+  .seq-or-tit { font-size:12px; color:var(--tx3); margin:0 0 5px; }
+  .seq-origens { display:flex; flex-wrap:wrap; gap:6px; }
+  .seq-or { margin:0; cursor:pointer; position:relative; }
+  .seq-or input { position:absolute; opacity:0; width:1px; height:1px; }
+  .seq-or-in { display:inline-flex; align-items:center; gap:7px; padding:3px 8px 3px 3px; border:1px solid var(--line2); border-radius:999px; font-size:12px; color:var(--tx3); white-space:nowrap; transition:border-color .2s, color .2s; }
+  .seq-or-logo { display:inline-flex; opacity:.4; filter:grayscale(1); transition:opacity .2s, filter .2s; }
+  .seq-or-ch { width:28px; height:16px; flex:0 0 28px; border-radius:999px; background:var(--line2, rgba(255,255,255,.15)); position:relative; transition:background .2s; }
+  .seq-or-ch::after { content:''; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 2px rgba(0,0,0,.3); }
+  .seq-or input:checked + .seq-or-in { border-color:var(--verde-bd); color:var(--tx); }
+  .seq-or input:checked + .seq-or-in .seq-or-logo { opacity:1; filter:none; }
+  .seq-or input:checked + .seq-or-in .seq-or-ch { background:var(--verde); }
+  .seq-or input:checked + .seq-or-in .seq-or-ch::after { transform:translateX(12px); }
+  .seq-or input:focus-visible + .seq-or-in { outline:2px solid var(--verde-claro); outline-offset:2px; }
+  .seq-or-aviso { font-size:12px; color:var(--alerta); margin-top:5px; }
+  .bv-edit { display:flex; flex-direction:column; gap:10px; max-width:560px; }
+  .bv-bolha { white-space:pre-wrap; word-break:break-word; font-size:13px; line-height:1.45; padding:10px 12px; border-radius:12px 12px 12px 4px; background:var(--campo); border:1px solid var(--line2); max-width:380px; }
+  .bv-bolha .bv-bt { display:block; margin-top:8px; padding-top:8px; border-top:1px solid var(--line2); text-align:center; color:#53bdeb; font-weight:600; }
   .pausado-box { display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:12px; border:1px dashed var(--line2); font-size:13px; color:var(--tx2); }
   .wa-hist { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--solido); }
   .wa-hist-ic { width:28px; height:28px; flex:0 0 28px; border-radius:8px; display:grid; place-items:center; background:rgba(16,185,129,.12); color:var(--verde-claro); }
@@ -1411,7 +1428,7 @@
       <button data-tela="ia" id="menu-ia" class="oculto"><span class="mi mi-ia" data-ic="m_ia"></span><span class="mt">Atendente IA 24h</span></button>
       <div class="grupo">Ferramentas</div>
       <button data-tela="links"><span class="mi" data-ic="m_links"></span><span class="mt">Links rastreáveis</span></button>
-      <button data-tela="modelos"><span class="mi" data-ic="m_mensagens"></span><span class="mt">Mensagens</span></button>
+      <button data-tela="modelos"><span class="mi" data-ic="m_mensagens"></span><span class="mt">Automações</span></button>
       <button data-tela="ajustes" id="menu-ajustes" class="oculto"><span class="mi" data-ic="m_config"></span><span class="mt">Configurações</span></button>
       <button data-tela="config" id="menu-config" class="oculto"><span class="mi" data-ic="m_config"></span><span class="mt">Configurações</span></button>
     </div>
@@ -2195,7 +2212,7 @@ function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[camp
 function desenhar() {
   if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); }
   ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe', 'ajustes'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Mensagens', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
+  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Automações', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
   aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard' || estado.tela === 'clientes';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
@@ -3966,6 +3983,7 @@ async function telaModelos() {
   const cartao = (k, titulo, ligado, oque, quem, quando, campo, selId, modeloAtual) => `
     <div class="auto-card seq-fluxo" data-auto="${k}">
       <div class="seq-topo"><span class="seq-ic">${icone('relogio', 16)}</span><div class="seq-tit"><h3>${titulo}</h3><small>${oque}</small></div>${chave('ch-' + k, ligado)}</div>
+      <div id="lem-origens"></div>
       <div class="seq-linha"><span class="seq-chip modelo" id="lem-chip-h">★ ${esc(site.lembrete_horas ?? 3)}h antes</span><i class="seq-seta"></i><span class="seq-chip" id="lem-chip-m">${modeloAtual ? esc(modeloAtual) : 'sem modelo'}</span></div>
       <div class="seq-rodape"><span class="seq-resumo">${quem} · 1 crédito por lembrete</span><button class="btn-sec mini" type="button" id="lem-editar" aria-expanded="false">Editar</button></div>
       <div class="lem-edit oculto" id="lem-edit">
@@ -3978,9 +3996,10 @@ async function telaModelos() {
   $('tela-modelos').innerHTML = `<div style="display:flex; flex-direction:column; gap:18px">
     <section class="card" style="display:flex; flex-direction:column; gap:14px" id="seq-card">
       ${cartaoMetaAviso(site)}
-      <div><h2 style="margin:0">Mensagens automáticas</h2>
-      <p style="margin:4px 0 0; color:var(--tx2)">Ligada, o Radar manda sozinho. Param quando a pessoa responde, agenda ou pede pra sair.</p></div>
+      <div><h2 style="margin:0">Automações</h2>
+      <p style="margin:4px 0 0; color:var(--tx2)">Ligada, o Radar manda sozinho. Param quando a pessoa responde, agenda ou pede pra sair. As chavinhas de cada origem escolhem pra quem a automação vale.</p></div>
       <div id="seq-fluxos" class="seq-fluxos">
+        <div class="seq-secao" id="seq-g-novo"></div>
         <div class="seq-secao" id="seq-g-antes"></div>
         <div class="seq-secao"><div class="seq-sec-cab"><h3>Pra quem agendou</h3><p>Lembra do horário pra diminuir falta. Vale pra quem tem horário no campo Agendamento da ficha do lead.</p></div>
           <div class="seq-grade">${cartao('lembrete', 'Lembrete de horário', site.auto_lembrete, 'Avisa antes do horário marcado.',
@@ -3989,7 +4008,7 @@ async function telaModelos() {
         <div class="seq-secao" id="seq-g-cliente"></div>
       </div>
       <details class="seq-regras"><summary><b>Regras gerais</b> <span id="seq-regras-res"></span></summary><div id="seq-geral" class="seq-geral"></div></details>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><button class="btn" id="seq-salvar" type="button">Salvar sequências</button><span id="seq-status" style="font-size:13px; color:var(--tx2)"></span></div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><button class="btn" id="seq-salvar" type="button">Salvar automações</button><span id="seq-status" style="font-size:13px; color:var(--tx2)"></span></div>
     </section>
 
     <section class="card" style="display:flex; flex-direction:column; gap:10px">
@@ -4048,6 +4067,8 @@ async function telaModelos() {
   $('cr-horas').addEventListener('input', () => { $('lem-chip-h').textContent = `★ ${$('cr-horas').value || 0}h antes`; });
   $('au-lem-mod').addEventListener('change', () => { $('lem-chip-m').textContent = $('au-lem-mod').value || 'sem modelo'; });
   iniciarSequencias(site);
+  const desenharOrLem = () => { const el = $('lem-origens'); if (!el) return; el.innerHTML = origensHTML('lembrete', origensAuto(estado.seq.lembrete_origens)); ligarOrigens(el, desenharOrLem); };
+  desenharOrLem();
 
   const desenharExemplos = () => {
     const vars = [...new Set([...$('md-texto').value.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
@@ -4096,12 +4117,68 @@ const TIPOS_PASSO = {
   modelo: 'Modelo aprovado pela Meta · cobra crédito',
 };
 function esperaPartes(min) { min = Number(min) || 0; if (min && min % 1440 === 0) return [min / 1440, 'dias']; if (min && min % 60 === 0) return [min / 60, 'horas']; return [min, 'min']; }
+// ---------- Chavinhas por origem (valem em todas as automações) ----------
+const ORIGENS_AUTO = [['anuncio_meta', 'Meta Ads'], ['google', 'Google Ads'], ['link', 'Link rastreável'], ['site', 'Site'], ['organico', 'Não rastreada']];
+const PADRAO_BV = ['anuncio_meta', 'google', 'link', 'site']; // primeira mensagem: não rastreada começa desligada
+const origensAuto = (lista, padrao) => (Array.isArray(lista) ? lista : (padrao || ORIGENS_AUTO.map(([k]) => k)));
+function origensHTML(alvo, lista) {
+  return `<div><div class="seq-or-tit">Vale pra quem veio de</div><div class="seq-origens">${ORIGENS_AUTO.map(([k, n]) => {
+    const g = GRUPOS.find((x) => x.k === k) || GRUPOS[GRUPOS.length - 1]; const on = lista.includes(k);
+    return `<label class="seq-or" title="${esc(n)}: ${on ? 'ligado' : 'desligado'}"><input type="checkbox" data-or-alvo="${alvo}" value="${k}" ${on ? 'checked' : ''} aria-label="${esc(n)}"><span class="seq-or-in"><span class="seq-or-logo">${logoGrupo(g, 22)}</span>${esc(n)}<span class="seq-or-ch"></span></span></label>`;
+  }).join('')}</div>${lista.length ? '' : '<div class="seq-or-aviso">Nenhuma origem ligada: não sai pra ninguém.</div>'}</div>`;
+}
+function ligarOrigens(raiz, aoMudar) {
+  if (!raiz) return;
+  raiz.querySelectorAll('[data-or-alvo]').forEach((c) => c.addEventListener('change', () => {
+    const alvo = c.dataset.orAlvo;
+    const lista = [...raiz.querySelectorAll(`[data-or-alvo="${alvo}"]:checked`)].map((x) => x.value);
+    if (alvo === 'lembrete') estado.seq.lembrete_origens = lista; else estado.seq[alvo].origens = lista;
+    seqSujo(); if (aoMudar) aoMudar(alvo);
+  }));
+}
+// ---------- Primeira mensagem (contato novo) ----------
+const EX_BV = 'Fala, {nome}! Aqui é da barbearia 💈 Pra garantir teu horário é rapidinho: escolhe o dia e a hora no botão abaixo. Qualquer dúvida, chama aqui.';
+const linkValido = (l) => /^https?:\/\/\S+$/i.test(String(l || '').trim());
+function previaBV(bv) {
+  const link = String(bv.link || '').trim(); const botao = !!bv.botao_link && linkValido(link);
+  const t = (bv.textos || []).find((x) => String(x || '').trim());
+  if (!t) return '<span style="color:var(--tx3)">Escreva o texto pra ver como chega.</span>';
+  let corpo = String(t).replace(/\{nome\}/gi, 'João').replace(/\{link\}/gi, botao ? '' : link).trim();
+  if (!botao && linkValido(link) && !corpo.includes(link)) corpo += `\n\n${link}`;
+  return esc(corpo) + (bv.botao_link ? `<span class="bv-bt">↗ ${esc(String(bv.botao_texto || '').trim() || 'Agendar agora')}</span>` : '');
+}
+function cartaoBoasVindas(cfg) {
+  const bv = cfg.boas_vindas; const aberto = !!estado.seqAberto.boas_vindas;
+  const textos = (bv.textos || []).length ? bv.textos : [''];
+  const nV = textos.filter((t) => String(t).trim()).length; const temLink = linkValido(bv.link);
+  const resumo = !nV ? '<span style="color:var(--alerta)">Falta o texto</span>' : !temLink ? '<span style="color:var(--alerta)">Falta o link de agendamento</span>'
+    : `Grátis · ${nV} ${nV === 1 ? 'versão' : 'versões'} · ${bv.botao_link ? 'link no botão' : 'link no texto'}`;
+  return `<div class="seq-fluxo ${bv.ligado ? 'ligado' : ''} ${aberto ? 'aberto' : ''}" data-fluxo="boas_vindas">
+    <div class="seq-topo"><span class="seq-ic">${icone('whatsapp', 16)}</span><div class="seq-tit"><h3>Primeira mensagem</h3><small>Responde na hora quem chama pela primeira vez, já com o link pra agendar.</small></div>
+      <label class="chavinha" title="Liga ou desliga"><input type="checkbox" data-seq-liga="boas_vindas" ${bv.ligado ? 'checked' : ''}><span></span><b>${bv.ligado ? 'Ligado' : 'Desligado'}</b></label></div>
+    ${origensHTML('boas_vindas', origensAuto(bv.origens, PADRAO_BV))}
+    <div class="seq-linha"><span class="seq-chip texto">${bv.botao_link ? '▣' : '✎'} na hora</span>${bv.botao_link ? `<i class="seq-seta"></i><span class="seq-chip">↗ ${esc(String(bv.botao_texto || '').trim() || 'Agendar agora')}</span>` : ''}</div>
+    <div class="seq-rodape"><span class="seq-resumo">${resumo}</span><button class="btn-sec mini" type="button" data-seq-abrir="boas_vindas" aria-expanded="${aberto}">${aberto ? 'Fechar' : 'Editar'}</button></div>
+    ${aberto ? `<div class="bv-edit">
+      <div><label for="bv-link">Link de agendamento</label><input id="bv-link" type="url" inputmode="url" placeholder="https://..." value="${esc(bv.link || '')}"></div>
+      <div class="seq-antigos"><span><b>Mandar o link num botão</b><small>A pessoa toca no botão e abre a agenda. Desligado, o link vai no fim do texto.</small></span>
+        <label class="chavinha" title="Liga ou desliga"><input type="checkbox" id="bv-botao" ${bv.botao_link ? 'checked' : ''}><span></span><b>${bv.botao_link ? 'Ligado' : 'Desligado'}</b></label></div>
+      ${bv.botao_link ? `<div><label for="bv-bt">Texto do botão (até 20 letras)</label><input id="bv-bt" type="text" maxlength="20" value="${esc(bv.botao_texto || 'Agendar agora')}"></div>` : ''}
+      <div class="seq-versoes">${textos.map((t, v) => `<div class="seq-versao"><label for="bv-tx-${v}">Versão ${v + 1}</label><textarea id="bv-tx-${v}" rows="3" data-bv-v="${v}" placeholder="${esc(EX_BV)}">${esc(t)}</textarea>${textos.length > 1 ? `<button class="link-bt" type="button" data-bv-tirar="${v}">Tirar versão</button>` : ''}</div>`).join('')}</div>
+      <button class="link-bt" type="button" id="bv-add" style="align-self:flex-start">+ Outra versão (sorteada)</button>
+      <small style="color:var(--tx3)">Use {nome} pro primeiro nome${bv.botao_link ? '' : ' e {link} pra escolher onde o link entra'}. Sai uma vez só, uns segundos depois da primeira mensagem da pessoa. Não sai se a equipe já respondeu ou se a Atendente IA atende essa origem.</small>
+      <div><div class="seq-or-tit">Como chega no WhatsApp</div><div class="bv-bolha" id="bv-previa">${previaBV(bv)}</div></div>
+    </div>` : ''}
+  </div>`;
+}
 function iniciarSequencias(site) {
   const base = JSON.parse(JSON.stringify(site.automacoes || {}));
   ['sem_resposta', 'nao_agendou', 'reativacao'].forEach((f) => { base[f] = base[f] || { ligado: false, passos: [] }; base[f].passos = base[f].passos || []; });
   if (base.reativacao.dias == null) base.reativacao.dias = 30;
   if (base.limite_semana == null) base.limite_semana = 2;
   if (base.pular_domingo == null) base.pular_domingo = true;
+  base.boas_vindas = Object.assign({ ligado: false, textos: [''], link: '', botao_link: true, botao_texto: 'Agendar agora' }, base.boas_vindas || {});
+  if (!(base.boas_vindas.textos || []).length) base.boas_vindas.textos = [''];
   estado.seq = base;
   $('seq-geral').innerHTML = `
     <div class="seq-g"><label for="seq-limite">Máximo de modelos por pessoa, por semana</label><span class="auto-num"><input type="number" id="seq-limite" min="0" max="7" value="${esc(base.limite_semana)}"><span>por semana</span></span><small>Soma as 3 sequências. Texto livre e botão não contam (são grátis e só saem nas 24h).</small></div>
@@ -4130,6 +4207,7 @@ function desenharSequencias() {
       ${f === 'reativacao' ? `<div class="seq-dias"><label for="seq-dias">Começa com</label><span class="auto-num"><input type="number" id="seq-dias" min="7" max="365" value="${esc(fl.dias)}"><span>dias sem vir</span></span></div>
         <div class="seq-antigos"><span><b>Incluir conversas antigas</b><small>Também quem não tem compra registrada e está esse tempo sem agendar pelo WhatsApp.</small></span>
           <label class="chavinha" title="Liga ou desliga"><input type="checkbox" id="seq-antigos" ${fl.incluir_antigos ? 'checked' : ''}><span></span><b>${fl.incluir_antigos ? 'Ligado' : 'Desligado'}</b></label></div>` : ''}
+      ${origensHTML(f, origensAuto(fl.origens))}
       <div class="seq-linha">${linha || '<span class="seq-resumo">Sem passos</span>'}</div>
       <div class="seq-rodape"><span class="seq-resumo">${resumoFluxo(f, fl)}</span><button class="btn-sec mini" type="button" data-seq-abrir="${f}" aria-expanded="${aberto}">${aberto ? 'Fechar' : 'Editar passos'}</button></div>
       ${aberto ? `<ol class="seq-passos">${fl.passos.map((p, i) => passoHTML(f, p, i, fl.passos.length, aprovados, info, F.ancora)).join('')}</ol>
@@ -4138,6 +4216,8 @@ function desenharSequencias() {
   };
   Object.entries(GRUPOS_SEQ).forEach(([g, G]) => { $('seq-g-' + g).innerHTML = `<div class="seq-sec-cab"><h3>${G.t}</h3><p>${G.d}</p></div>
     <div class="seq-grade">${Object.entries(FLUXOS).filter(([, F]) => F.grupo === g).map(([f, F]) => card(f, F)).join('')}</div>`; });
+  $('seq-g-novo').innerHTML = `<div class="seq-sec-cab"><h3>Pra quem chegou agora</h3><p>Responde o contato novo na hora, com o link pra agendar. É grátis: sai dentro das 24h do WhatsApp.</p></div>
+    <div class="seq-grade">${cartaoBoasVindas(cfg)}</div>`;
   ligarEventosSeq();
 }
 function passoHTML(f, p, i, total, aprovados, info, ancora) {
@@ -4176,6 +4256,18 @@ function resumoFluxo(f, fl) {
 }
 function ligarEventosSeq() {
   const box = $('seq-fluxos');
+  ['seq-g-novo', 'seq-g-antes', 'seq-g-cliente'].forEach((id) => ligarOrigens($(id), () => desenharSequencias()));
+  const bvBox = box.querySelector('[data-fluxo="boas_vindas"]');
+  if (bvBox && $('bv-link')) {
+    const bv = estado.seq.boas_vindas; const pv = () => { if ($('bv-previa')) $('bv-previa').innerHTML = previaBV(bv); };
+    $('bv-link').addEventListener('input', (e) => { bv.link = e.target.value.trim(); pv(); seqSujo(); });
+    $('bv-link').addEventListener('change', () => desenharSequencias());
+    $('bv-botao').addEventListener('change', (e) => { bv.botao_link = e.target.checked; desenharSequencias(); seqSujo(); });
+    if ($('bv-bt')) { $('bv-bt').addEventListener('input', (e) => { bv.botao_texto = e.target.value; pv(); seqSujo(); }); $('bv-bt').addEventListener('change', () => desenharSequencias()); }
+    bvBox.querySelectorAll('[data-bv-v]').forEach((t) => t.addEventListener('input', () => { bv.textos = (bv.textos || []).length ? bv.textos : ['']; bv.textos[Number(t.dataset.bvV)] = t.value; pv(); seqSujo(); }));
+    bvBox.querySelectorAll('[data-bv-tirar]').forEach((b) => b.addEventListener('click', () => { bv.textos.splice(Number(b.dataset.bvTirar), 1); desenharSequencias(); seqSujo(); }));
+    $('bv-add').addEventListener('click', () => { bv.textos = [...((bv.textos || []).length ? bv.textos : ['']), '']; desenharSequencias(); seqSujo(); });
+  }
   box.querySelectorAll('[data-seq-liga]').forEach((ch) => ch.addEventListener('change', () => { estado.seq[ch.dataset.seqLiga].ligado = ch.checked; desenharSequencias(); seqSujo(); }));
   if ($('seq-dias')) $('seq-dias').addEventListener('input', (e) => { estado.seq.reativacao.dias = Number(e.target.value) || 30; seqSujo(); });
   if ($('seq-antigos')) $('seq-antigos').addEventListener('change', (e) => { estado.seq.reativacao.incluir_antigos = e.target.checked; const r = e.target.closest('.chavinha')?.querySelector('b'); if (r) r.textContent = e.target.checked ? 'Ligado' : 'Desligado'; seqSujo(); });
@@ -4216,12 +4308,24 @@ async function salvarSequencias() {
     const vazio = fl.passos.findIndex((p) => p.tipo !== 'modelo' && !p.textos.length);
     if (vazio >= 0) { st.style.color = 'var(--alerta)'; st.textContent = `${F.t}: escreva o texto do passo ${vazio + 1}.`; return; }
   }
+  const bv = cfg.boas_vindas;
+  if (bv) {
+    const erroBV = (m) => { if (!bv.textos.length) bv.textos = ['']; estado.seqAberto.boas_vindas = true; desenharSequencias(); const s3 = $('seq-status'); s3.style.color = 'var(--alerta)'; s3.textContent = 'Primeira mensagem: ' + m; };
+    bv.textos = (bv.textos || []).map((t) => String(t || '').trim()).filter(Boolean);
+    bv.link = String(bv.link || '').trim();
+    bv.botao_texto = String(bv.botao_texto || '').trim().slice(0, 20) || 'Agendar agora';
+    if (!Array.isArray(bv.origens)) bv.origens = [...PADRAO_BV];
+    if (bv.link && !linkValido(bv.link)) return erroBV('o link tem que começar com https://');
+    if (bv.ligado && !bv.textos.length) return erroBV('escreva o texto antes de ligar.');
+    if (bv.ligado && !bv.link) return erroBV('cole o link de agendamento antes de ligar.');
+  }
   st.style.color = 'var(--tx2)'; st.textContent = 'Salvando…';
   const { error } = await sb.rpc('salvar_fluxos', { p_site: estado.site, p_cfg: cfg });
   if (error) { st.style.color = 'var(--alerta)'; st.textContent = 'Não consegui salvar: ' + error.message; return; }
   const s2 = estado.sites.find((x) => x.id === estado.site); if (s2) s2.automacoes = JSON.parse(JSON.stringify(cfg));
+  if (bv && !bv.textos.length) bv.textos = [''];
   desenharSequencias();
-  st.style.color = 'var(--verde-claro)'; st.textContent = '✓ Sequências salvas';
+  st.style.color = 'var(--verde-claro)'; st.textContent = '✓ Automações salvas';
 }
 function mostrarPrevia(k, nome) {
   const el = $('pv-' + k); if (!el) return;
@@ -6655,7 +6759,7 @@ Object.assign(IC, {
 });
 const MODULOS = [
   ['rastreio', 'Rastreio', 'Links rastreáveis, origem de cada cliente e vendas enviadas pra Meta'],
-  ['automacao', 'Mensagens automáticas', 'Sequências, lembrete de horário e reativação'],
+  ['automacao', 'Automações', 'Primeira mensagem, sequências, lembrete de horário e reativação'],
   ['ia', 'Atendente IA 24h', 'Responde, qualifica e passa pra sua equipe quem quer fechar'],
 ];
 const ATALHOS_PLANO = [
@@ -6806,7 +6910,7 @@ function travarAutomacoes() {
   if (ehAdmin() || acessosDe(siteAtual()).modulos.automacao) return;
   const c = $('seq-card'); if (!c) return;
   c.classList.add('area-trancada');
-  c.insertAdjacentHTML('beforeend', `<div class="cobre-trancado">${icone('cadeado', 22)}<b>Mensagens automáticas não estão no seu plano</b><button class="btn" type="button" data-liberar="automacao">${icone('subir', 16)} Pedir pra liberar</button></div>`);
+  c.insertAdjacentHTML('beforeend', `<div class="cobre-trancado">${icone('cadeado', 22)}<b>Automações não estão no seu plano</b><button class="btn" type="button" data-liberar="automacao">${icone('subir', 16)} Pedir pra liberar</button></div>`);
   ligarTrancados(c);
 }
 
@@ -7082,7 +7186,7 @@ async function telaAcessos() {
     ${sites.map((s) => { const a = acessosDe(s); const u = usos[s.id] || {}; const np = nomePlano(a);
       return `<div class="ac-linha"><span><b>${esc(s.nome)}</b><small>${a.ciclo === 'anual' ? 'Anual' : 'Mensal'}</small></span>
         <span><span class="chip ${np === 'Personalizado' ? '' : 'verde'}">${esc(np)}</span></span>
-        <span class="ac-mods">${MODULOS.map(([k, n]) => `<span class="ac-mi ${a.modulos[k] ? '' : 'off'}">${icone(a.modulos[k] ? 'ok_circ' : 'cadeado', 11)}${n === 'Mensagens automáticas' ? 'Automação' : n === 'Atendente IA 24h' ? 'IA' : n}</span>`).join('')}</span>
+        <span class="ac-mods">${MODULOS.map(([k, n]) => `<span class="ac-mi ${a.modulos[k] ? '' : 'off'}">${icone(a.modulos[k] ? 'ok_circ' : 'cadeado', 11)}${n === 'Automações' ? 'Automação' : n === 'Atendente IA 24h' ? 'IA' : n}</span>`).join('')}</span>
         <span class="ac-num">${u.numeros ?? 0} de ${a.limites.numeros}</span><span class="ac-num">${u.atendentes ?? 0} de ${a.limites.atendentes}</span>
         <span><button class="btn-sec" type="button" data-ac="${esc(s.id)}">Editar acessos</button></span></div>`; }).join('') || '<div class="card">Nenhum cliente ainda.</div>'}
   </div>`;
@@ -7161,7 +7265,7 @@ const TELAS_EQUIPE = [
   ['dashboard', 'Resultados', 'Conversas, funil e de onde vem cada cliente'],
   ['clientes', 'Retenção', 'Quem virou cliente, voltou e quanto gastou'],
   ['links', 'Links rastreáveis', 'Criar e ver os links'],
-  ['modelos', 'Mensagens', 'Modelos e mensagens automáticas'],
+  ['modelos', 'Automações', 'Automações e modelos de mensagem'],
   ['ia', 'Atendente IA 24h', 'Montar e mudar as trilhas da IA'],
 ];
 const TELAS_PADRAO = { gerente: TELAS_EQUIPE.map(([k]) => k), atendente: ['conversas', 'crm', 'rotina'] };
