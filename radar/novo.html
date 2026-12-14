@@ -7627,8 +7627,9 @@ const SCAN_INTRO = [
   { cena: 'recado', sobre: 'Recados na hora certa', titulo: 'Ele vigia o seu atendimento', texto: 'Quando alguém manda mensagem e fica sem resposta, ou some no meio da conversa sem follow-up, o Eco avisa ali no cantinho da tela, antes de o cliente esfriar.' },
   { cena: 'numeros', sobre: 'Pergunte o que quiser', titulo: 'Números de verdade, em segundos', texto: '“Como está nossa taxa de agendamento?” “De onde vieram os clientes do mês?” Ele busca no Radar e responde com o número e a porcentagem, sem você montar relatório.' },
   { cena: 'foguete', sobre: 'Acelere suas vendas', titulo: 'Ele mostra o próximo passo', texto: 'Além dos números, o Eco recomenda o que fazer pra vender mais: quem chamar hoje, qual campanha está trazendo cliente de verdade e o que está travando o seu funil.' },
-  { cena: 'ligar', sobre: 'Tudo pronto', titulo: 'Vamos ligar o seu Eco?', texto: 'Leva menos de 2 minutos. Depois disso ele já começa a cuidar da sua conta.', botao: true },
+  { cena: 'ligar', sobre: 'Tudo pronto', titulo: 'Vamos ligar o seu Eco?', texto: 'Leva menos de 2 minutos. Depois disso ele já começa a cuidar da sua conta.', botao: true, oculto: true }, // escondido a pedido do Jota (14/12); o botão de ligar passa pro último slide visível
 ];
+const scanIntroVisivel = () => SCAN_INTRO.filter((p) => !p.oculto);
 
 const chaveScanLigado = () => 'radar-scan-ligado:' + (estado.perfil?.user_id || '') + ':' + (estado.site || '');
 function scanLigado() {
@@ -7648,22 +7649,23 @@ function trocarCena(palco, nome, sentido) {
   palco.appendChild(nova); requestAnimationFrame(() => requestAnimationFrame(() => nova.classList.remove('entra-' + sentido)));
 }
 function abrirIntroScan() {
+  const partes = scanIntroVisivel();
   const dlg = document.createElement('dialog'); dlg.className = 'scan-intro';
   dlg.setAttribute('aria-label', 'Conheça o Eco, o assistente do Radar');
   dlg.innerHTML = `<button class="scan-x si-fechar" type="button" aria-label="Fechar">×</button>
     <div class="si-palco" id="si-palco" aria-hidden="true"></div>
     <div class="si-rolo" id="si-rolo" tabindex="0">
-      ${SCAN_INTRO.map((p, i) => `<section class="si-parte" data-i="${i}"><p class="si-sobre">${esc(p.sobre)}</p><h2>${esc(p.titulo)}</h2><p class="si-texto">${esc(p.texto)}</p>
-        ${p.botao ? `<button class="btn si-ligar" type="button" id="si-ligar">${icone('raio', 18)} Ligar assistente Eco</button>` : i === 0 ? '<p class="si-dica">Role pra conhecer ↓</p>' : ''}</section>`).join('')}
+      ${partes.map((p, i) => `<section class="si-parte" data-i="${i}"><p class="si-sobre">${esc(p.sobre)}</p><h2>${esc(p.titulo)}</h2><p class="si-texto">${esc(p.texto)}</p>
+        ${p.botao || (i === partes.length - 1 && !partes.some((x) => x.botao)) ? `<button class="btn si-ligar" type="button" id="si-ligar">${icone('raio', 18)} Ligar assistente Eco</button>` : i === 0 ? '<p class="si-dica">Role pra conhecer ↓</p>' : ''}</section>`).join('')}
     </div>
-    <div class="si-pontos" aria-hidden="true">${SCAN_INTRO.map((_, i) => `<i data-p="${i}"></i>`).join('')}</div>`;
+    <div class="si-pontos" aria-hidden="true">${partes.map((_, i) => `<i data-p="${i}"></i>`).join('')}</div>`;
   document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
   dlg.querySelector('.si-fechar').addEventListener('click', () => dlg.close());
   const palco = dlg.querySelector('#si-palco'); const rolo = dlg.querySelector('#si-rolo');
   let atual = -1;
   const mostrar = (i) => {
     if (i === atual) return; const sentido = i > atual ? 'baixo' : 'cima'; atual = i;
-    trocarCena(palco, SCAN_INTRO[i].cena, sentido);
+    trocarCena(palco, partes[i].cena, sentido);
     dlg.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', Number(p.dataset.p) === i));
   };
   const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.55) mostrar(Number(e.target.dataset.i)); }), { root: rolo, threshold: [0.55, 0.8] });
