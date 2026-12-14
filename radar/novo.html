@@ -903,6 +903,9 @@
   .conv:not(.aberta) .ci-linha .ci-etapa { display: none; }
   .ci-col { display: flex; flex-direction: column; gap: 3px; font-size: 12px; width: 150px; min-width: 0; }
   .ci-col.largo { width: 200px; }
+  /* lista sem conversa aberta: a última coluna (esperando/hora) tem largura fixa, pra Etapa e De onde veio ficarem na mesma posição em todas as linhas */
+  .conv:not(.aberta) .conv-item > .ci-espera, .conv:not(.aberta) .conv-item > .ci-hora { flex: 0 0 104px; width: 104px; }
+  .conv:not(.aberta) .conv-item > .ci-hora { text-align: right; }
   .ci-col b.ci-etapa-bt { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 8px; margin-left: -8px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; }
   .ci-col b.ci-etapa-bt:hover, .ci-col b.ci-etapa-bt:focus-visible, .ci-col b.ci-etapa-bt[aria-expanded="true"] { border-color: var(--verde-bd); background: var(--verde-bg); color: var(--verde-claro); outline: none; }
   .ci-col b.ci-etapa-bt svg { flex: none; opacity: .7; }
