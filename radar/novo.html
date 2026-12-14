@@ -7978,7 +7978,7 @@ function desenharChat() {
     </div>
     <form class="scan-campo" id="scan-form"><textarea rows="1" placeholder="Pergunte pro Eco…" aria-label="Pergunta pro Eco" maxlength="600" ${scanEst.enviando ? 'disabled' : ''}></textarea>
       <button class="btn" type="submit" aria-label="Enviar" ${scanEst.enviando ? 'disabled' : ''}>${icone('enviar', 16)}</button></form>
-    <p class="scan-uso">${scanEst.semIA ? 'Assistente do Radar' : (scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
+    <p class="scan-uso">${scanEst.semIA ? 'Assistente do Radar' : (scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : scanEst.usadas == null ? 'Assistente do Radar' : `${usadas} de ${lim} perguntas este mês`}</p>`;
   const lista = $('scan-msgs'); lista.scrollTop = lista.scrollHeight;
   $('scan-fechar').addEventListener('click', fecharScan);
   $('eco-rever')?.addEventListener('click', () => { fecharScan(); abrirIntroScan(); });
