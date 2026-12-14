@@ -730,7 +730,7 @@
   .seq-tit { flex:1; min-width:0; } .seq-tit h3 { margin:0; font-size:15px; } .seq-tit small { display:block; font-size:12px; color:var(--tx2); margin-top:2px; }
   .seq-linha { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
   .seq-chip { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; padding:3px 8px; border-radius:999px; border:1px solid var(--line2); color:var(--tx2); white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .seq-chip.texto, .seq-chip.botao { border-color:var(--verde-bd); color:var(--verde-claro); }
+  .seq-chip.texto, .seq-chip.botao, .seq-chip.link { border-color:var(--verde-bd); color:var(--verde-claro); }
   .seq-chip.vazio { border-style:dashed; color:var(--tx3); }
   .seq-seta { width:8px; height:1px; background:var(--line2); display:inline-block; }
   .seq-rodape { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -4109,11 +4109,12 @@ const GRUPOS_SEQ = {
   antes: { t: 'Pra quem chamou e não agendou', d: 'Recupera o lead que veio do anúncio ou do link e esfriou. Os primeiros passos saem nas 24h do WhatsApp (grátis); depois disso, só modelo aprovado.' },
   cliente: { t: 'Pra quem já é cliente e sumiu', d: 'Traz de volta quem já cortou e passou do tempo. Conta da última compra (Registrar compra ou vendas do mês). Não manda pra quem tem horário marcado.' },
 };
-const ROT_TIPO = { texto: 'Texto', botao: 'Botão', modelo: 'Modelo' };
+const ROT_TIPO = { texto: 'Texto', botao: 'Botão', link: 'Botão com link', modelo: 'Modelo' };
 function tempoCurto(min) { if (!Number(min)) return 'na hora'; const [n, u] = esperaPartes(min); return `${n}${u === 'min' ? ' min' : u === 'horas' ? 'h' : n === 1 ? ' dia' : ' dias'}`; }
 const TIPOS_PASSO = {
   texto: 'Texto livre · grátis (só até 24h da última mensagem dele)',
-  botao: 'Texto com botão "Quero agendar" · grátis (só até 24h)',
+  botao: 'Texto com botão "Quero agendar" (avisa a equipe) · grátis (só até 24h)',
+  link: 'Texto com botão que abre o link de agendamento · grátis (só até 24h)',
   modelo: 'Modelo aprovado pela Meta · cobra crédito',
 };
 function esperaPartes(min) { min = Number(min) || 0; if (min && min % 1440 === 0) return [min / 1440, 'dias']; if (min && min % 60 === 0) return [min / 60, 'horas']; return [min, 'min']; }
@@ -4200,7 +4201,7 @@ function desenharSequencias() {
   estado.seqAberto = estado.seqAberto || {};
   const card = (f, F) => {
     const fl = cfg[f]; const aberto = !!estado.seqAberto[f];
-    const linha = fl.passos.map((p) => `<span class="seq-chip ${p.tipo}${p.tipo === 'modelo' && !(p.modelos || []).length ? ' vazio' : ''}" title="${esc(ROT_TIPO[p.tipo])} · ${esc(tempoCurto(p.espera_min))}">${p.tipo === 'modelo' ? '★' : p.tipo === 'botao' ? '▣' : '✎'} ${esc(tempoCurto(p.espera_min))}</span>`).join('<i class="seq-seta"></i>');
+    const linha = fl.passos.map((p) => `<span class="seq-chip ${p.tipo}${p.tipo === 'modelo' && !(p.modelos || []).length ? ' vazio' : ''}" title="${esc(ROT_TIPO[p.tipo])} · ${esc(tempoCurto(p.espera_min))}">${p.tipo === 'modelo' ? '★' : p.tipo === 'botao' ? '▣' : p.tipo === 'link' ? '↗' : '✎'} ${esc(tempoCurto(p.espera_min))}</span>`).join('<i class="seq-seta"></i>');
     return `<div class="seq-fluxo ${fl.ligado ? 'ligado' : ''} ${aberto ? 'aberto' : ''}" data-fluxo="${f}">
       <div class="seq-topo"><span class="seq-ic">${icone(F.ic, 16)}</span><div class="seq-tit"><h3>${F.t}</h3><small>${F.d}</small></div>
         <label class="chavinha" title="Liga ou desliga"><input type="checkbox" data-seq-liga="${f}" ${fl.ligado ? 'checked' : ''}><span></span><b>${fl.ligado ? 'Ligado' : 'Desligado'}</b></label></div>
@@ -4240,6 +4241,8 @@ function passoHTML(f, p, i, total, aprovados, info, ancora) {
     <select data-p="tipo" aria-label="Tipo do passo ${i + 1}">${Object.entries(TIPOS_PASSO).map(([k, t]) => `<option value="${k}" ${p.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
     ${foraJanela ? `<div class="seq-aviso">Esse passo cai depois das 24h da última mensagem da pessoa. O WhatsApp não deixa mandar texto livre aí: ele vai ser pulado. Troque pra modelo aprovado.</div>` : ''}
     ${livre ? `${p.tipo === 'botao' ? `<div><label for="bt-${id}">Texto do botão (até 20 letras)</label><input id="bt-${id}" type="text" maxlength="20" data-p="botao" value="${esc(p.botao || 'Quero agendar')}"></div>` : ''}
+      ${p.tipo === 'link' ? `<div><label for="lk-${id}">Link de agendamento</label><input id="lk-${id}" type="url" inputmode="url" data-p="link" value="${esc(p.link || '')}" placeholder="${esc(String(estado.seq.boas_vindas?.link || '').trim() ? 'Vazio: usa o da primeira mensagem' : 'https://...')}"></div>
+      <div><label for="bt-${id}">Texto do botão (até 20 letras)</label><input id="bt-${id}" type="text" maxlength="20" data-p="botao" value="${esc(p.botao || 'Agendar agora')}"></div>` : ''}
       <div class="seq-versoes">${textos.map((t, v) => `<div class="seq-versao"><label for="tx-${id}-${v}">Versão ${v + 1}</label><textarea id="tx-${id}-${v}" rows="2" data-p="texto" data-v="${v}" placeholder="Use {nome} pro primeiro nome">${esc(t)}</textarea>${textos.length > 1 ? `<button class="link-bt" type="button" data-p-tirar-v="${v}">Tirar versão</button>` : ''}</div>`).join('')}</div>
       <button class="link-bt" type="button" data-p-add-v>+ Outra versão (sorteada)</button>`
     : `<div class="seq-modelos">${aprovados.length ? aprovados.map((m) => `<label class="seq-modelo"><input type="checkbox" data-p="modelo" value="${esc(m.nome)}" ${(p.modelos || []).includes(m.nome) ? 'checked' : ''}><span><b>${esc(m.nome)}</b> · ${m.categoria === 'MARKETING' ? '10 créditos' : '1 crédito'}${info[m.nome]?.descricao ? ' · ' + esc(info[m.nome].descricao) : ''}<small>${esc(String(m.texto || '').slice(0, 140))}${String(m.texto || '').length > 140 ? '…' : ''}</small></span></label>`).join('')
@@ -4286,6 +4289,7 @@ function ligarEventosSeq() {
     li.querySelector('[data-p="tipo"]').addEventListener('change', (e) => { p.tipo = e.target.value; if (p.tipo !== 'modelo' && !(p.textos || []).length) p.textos = ['']; if (p.tipo === 'modelo') p.modelos = p.modelos || []; desenharSequencias(); seqSujo(); });
     li.querySelectorAll('[data-p="texto"]').forEach((t) => t.addEventListener('input', () => { p.textos = p.textos && p.textos.length ? p.textos : ['']; p.textos[Number(t.dataset.v)] = t.value; seqSujo(); }));
     const bt = li.querySelector('[data-p="botao"]'); if (bt) bt.addEventListener('input', () => { p.botao = bt.value; seqSujo(); });
+    const lk = li.querySelector('[data-p="link"]'); if (lk) lk.addEventListener('input', () => { p.link = lk.value.trim(); seqSujo(); });
     li.querySelectorAll('[data-p="modelo"]').forEach((c) => c.addEventListener('change', () => {
       p.modelos = [...li.querySelectorAll('[data-p="modelo"]:checked')].map((x) => x.value); seqSujo();
     }));
@@ -4307,6 +4311,9 @@ async function salvarSequencias() {
       st.style.color = 'var(--alerta)'; st.textContent = `${F.t}: o passo ${i + 1} tem que vir depois do passo ${i}. Aumente o tempo dele.`; return; }
     const vazio = fl.passos.findIndex((p) => p.tipo !== 'modelo' && !p.textos.length);
     if (vazio >= 0) { st.style.color = 'var(--alerta)'; st.textContent = `${F.t}: escreva o texto do passo ${vazio + 1}.`; return; }
+    const linkBV = String(estado.seq.boas_vindas?.link || '').trim();
+    const semLink = fl.passos.findIndex((p) => p.tipo === 'link' && (p.link ? !linkValido(p.link) : !linkValido(linkBV)));
+    if (semLink >= 0) { st.style.color = 'var(--alerta)'; st.textContent = `${F.t}: o passo ${semLink + 1} precisa de um link que comece com https://`; return; }
   }
   const bv = cfg.boas_vindas;
   if (bv) {
