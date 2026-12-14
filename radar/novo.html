@@ -1336,6 +1336,56 @@
   @media (prefers-reduced-motion: reduce) { .eco-sonar i { animation: none; opacity: .6; } .eco-sonar i:nth-child(n+2) { display: none; } }
   .tour-card { padding-top: 46px !important; } .tour-card .tour-eco { position: absolute; top: -58px; left: 50%; width: 120px; transform: translateX(-50%); filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); animation: ecoFlutua 3.2s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .si-cena img.scan-arte, .cena-foguete img, .tour-card .tour-eco { animation: none; } }
+  /* ===== Ajuda: guia de termos, suporte e tour por tela ===== */
+  .aj { display: flex; flex-direction: column; gap: 22px; max-width: 980px; }
+  .aj h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  .aj p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--tx2); }
+  .aj-topo { display: grid; grid-template-columns: auto 1fr; gap: 14px 16px; align-items: center; }
+  .aj-topo h2 { font-size: 28px; } .aj-topo .aj-busca { grid-column: 1 / -1; }
+  .aj-busca { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; background: rgba(255,255,255,.03); color: var(--tx3); }
+  .aj-busca input { border: none; background: transparent; font-size: 17px; min-height: 54px; padding: 0; flex: 1; box-shadow: none; outline: none; color: var(--tx); }
+  .aj-busca:focus-within { border-color: var(--verde); }
+  .aj-docs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .aj-docs a, .aj-docs .aj-link { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--verde-claro); text-decoration: underline; min-height: 32px; }
+  .aj-ic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--verde-bg); color: var(--verde-claro); border: 1px solid var(--verde-bd); }
+  .aj-ic-g { width: 68px; height: 68px; border-radius: 20px; }
+  .aj-grupo { display: flex; flex-direction: column; gap: 12px; }
+  .aj-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .aj-termo { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--tx); cursor: pointer; text-decoration: none; font: inherit; transition: border-color .15s, transform .15s; }
+  .aj-termo:hover, .aj-termo:focus-visible { border-color: var(--verde-bd); transform: translateY(-1px); }
+  .aj-txt { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+  .aj-txt b { font-size: 18px; } .aj-txt small { font-size: 15px; line-height: 1.4; color: var(--tx2); }
+  .aj-seta { color: var(--tx3); flex: none; }
+  .aj-tours, .aj-suporte { display: flex; flex-direction: column; gap: 14px; }
+  .aj-tour-bts, .aj-sup-bts, .aj-det-bts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .aj-tour-bts .btn-sec { min-height: 48px; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .aj-bt-grande { min-height: 56px; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; text-decoration: none; border-radius: 14px; }
+  a.btn.aj-bt-grande { color: #04130C; }
+  .aj-vazio { font-size: 17px; }
+  .aj-voltar { align-self: flex-start; min-height: 48px; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .aj-det-card { display: flex; flex-direction: column; gap: 12px; padding: 26px; }
+  .aj-det-topo { display: flex; align-items: center; gap: 18px; margin-bottom: 6px; }
+  .aj-det-topo small { font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--verde-claro); }
+  .aj-det-topo h2 { font-size: 30px; line-height: 1.15; }
+  .aj-det h3 { margin: 8px 0 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .aj-det p { font-size: 18px; color: var(--tx); opacity: .92; }
+  .aj-exemplo { background: var(--verde-bg); border: 1px solid var(--verde-bd); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .aj-exemplo h3 { margin: 0; color: var(--verde-claro); }
+  .aj-det-bts { margin-top: 10px; }
+  .aj-rodape { text-align: center; }
+  .aj-link { background: none; border: none; padding: 0; font: inherit; color: var(--verde-claro); text-decoration: underline; cursor: pointer; }
+  @media (max-width: 620px) {
+    .aj-grade { grid-template-columns: 1fr; }
+    .aj-topo h2 { font-size: 24px; } .aj-det-topo h2 { font-size: 26px; } .aj-det-card { padding: 20px; }
+    .aj-sup-bts .aj-bt-grande, .aj-det-bts .aj-bt-grande { flex: 1 1 100%; }
+  }
+  /* tour das telas (sem o Eco) */
+  .tour-ajuda .tour-card { padding: 18px !important; gap: 8px; }
+  .tour-ajuda .tour-card small { font-size: 13px; }
+  .tour-ajuda .tour-card b { font-size: 19px; }
+  .tour-ajuda .tour-card p { font-size: 16px; }
+  .tour-ajuda .tour-card .tour-dica { font-size: 14px; color: var(--tx3); }
+  .tour-ajuda .tour-bts .btn, .tour-ajuda .tour-bts .btn-sec { min-height: 46px; font-size: 16px; padding: 0 18px; }
   @media (prefers-reduced-motion: reduce) { .scan-pensando i { animation: none; opacity: .6; } .scan-bt { transition: none; } }
   /* equipe */
   nav .menu button.sem-acesso, nav .menu .grupo.sem-acesso { display: none !important; }
@@ -1472,6 +1522,7 @@
       <button data-tela="modelos"><span class="mi" data-ic="m_mensagens"></span><span class="mt">Automações</span></button>
       <button data-tela="ajustes" id="menu-ajustes" class="oculto"><span class="mi" data-ic="m_config"></span><span class="mt">Configurações</span></button>
       <button data-tela="config" id="menu-config" class="oculto"><span class="mi" data-ic="m_config"></span><span class="mt">Configurações</span></button>
+      <button data-tela="ajuda" id="menu-ajuda"><span class="mi" data-ic="ajuda"></span><span class="mt">Ajuda</span></button>
     </div>
     <div id="saldo-creditos" class="creditos oculto" title="Créditos pra enviar mensagens pelo Radar"></div>
     <div class="rodape">
@@ -1521,6 +1572,7 @@
     <section id="tela-acessos" class="oculto"></section>
     <section id="tela-equipe" class="oculto"></section>
     <section id="tela-ajustes" class="oculto"></section>
+    <section id="tela-ajuda" class="oculto"></section>
   </main>
 </div>
 <div id="toast" class="oculto" role="status" popover="manual"></div>
@@ -1822,7 +1874,7 @@ async function iniciar() {
     $('erro-login').textContent = 'Seu usuário ainda não tem acesso ao Radar. Fale com o Jota.';
     await sb.auth.signOut(); return;
   }
-  estado.perfil = perfil;
+  estado.perfil = perfil; estado.email = session.user.email || '';
   $('quem').textContent = perfil.papel === 'admin' ? 'Administrador' : (PAPEIS[papelDe(perfil)]?.nome || 'Cliente');
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
@@ -2253,8 +2305,8 @@ function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[camp
 
 function desenhar() {
   if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); setTimeout(desenharAvisos, 0); if (desenhar._siteAvisos !== estado.site) { desenhar._siteAvisos = estado.site; setTimeout(() => atualizarAvisos(false), 0); } }
-  ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe', 'ajustes'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
-  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Automações', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
+  ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe', 'ajustes', 'ajuda'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
+  $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Automações', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações', ajuda: 'Ajuda' }[estado.tela];
   aplicarMenu();
   const comPeriodo = estado.tela === 'dashboard' || estado.tela === 'clientes';
   $('pilulas-periodo').classList.toggle('oculto', !comPeriodo);
@@ -2263,8 +2315,10 @@ function desenhar() {
   atualizarBadges();
   aplicarAcessos();
   aplicarEquipe();
+  if (estado.perfil) setTimeout(() => agendarTour(estado.tela), 0);
   if (estado.tela === 'equipe') { $('subtitulo').textContent = siteAtual()?.nome || ''; return telaEquipe(); }
   if (estado.tela === 'ajustes') { $('subtitulo').textContent = siteAtual()?.nome || ''; return telaAjustes(); }
+  if (estado.tela === 'ajuda') { $('subtitulo').textContent = siteAtual()?.nome || ''; return telaAjuda(); }
   if (estado.tela === 'acessos') { $('subtitulo').textContent = 'O que cada cliente pode usar no Radar'; return telaAcessos(); }
   const trava = telaTrancada(estado.tela);
   if (trava) { $('tela-' + estado.tela).innerHTML = blocoTrancado(trava); ligarTrancados($('tela-' + estado.tela)); return; }
@@ -7528,6 +7582,7 @@ const ehEquipe = () => ['gerente', 'atendente'].includes(papelDe(estado.perfil))
 const cuidaDaEquipe = () => ['admin', 'cliente', 'gerente'].includes(papelDe(estado.perfil));
 const telasDe = (p) => (Array.isArray(p?.telas) && p.telas.length ? p.telas : TELAS_PADRAO[papelDe(p)] || TELAS_PADRAO.atendente);
 function podeVer(tela) {
+  if (tela === 'ajuda') return true;
   if (!ehEquipe()) return true;
   if (tela === 'config' || tela === 'acessos' || tela === 'ajustes') return false;
   if (tela === 'equipe') return cuidaDaEquipe();
@@ -8162,7 +8217,322 @@ async function criarTarefasFollow(lista) {
   desenharChat();
 }
 
-function irPara(tela) { estado.tela = tela; marcarMenu(); desenhar(); window.scrollTo(0, 0); }
+// ================= AJUDA: guia de termos, mini tour por tela e suporte =================
+// Suporte: trocar aqui quando o número próprio do suporte do Radar estiver pronto.
+const SUPORTE_WHATS = '5521969584264';
+const SUPORTE_EMAIL = 'contatoradar00@gmail.com';
+// Termos e tour da IA ficam escondidos até a IA ser liberada pros clientes (trocar pra true).
+const AJUDA_MOSTRAR_IA = false;
+const NOME_TELA = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Automações', config: 'Configurações', ajustes: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajuda: 'Ajuda' };
+
+Object.assign(IC, {
+  a_radar: SV('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>'),
+  a_dinheiro: SV('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>'),
+  a_pino: SV('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
+  a_estrela: SV('<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'),
+  a_recibo: SV('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  a_volta: SV('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>'),
+  a_balao_seta: SV('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="m10 9 3 3-3 3"/>'),
+  a_robo: SV('<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5"/>'),
+  a_moeda: SV('<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2c-1 0-2-.4-2.6-1.2M12 6.5V8M12 16v1.5"/>'),
+  a_mapa: SV('<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+  a_lupa: SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  a_doc: SV('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
+  a_escudo: SV('<path d="M12 3 5 6v5c0 5 3 8.5 7 10 4-1.5 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'),
+  a_email: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'),
+});
+
+// cada termo: grupo, ícone, nome, uma linha curta, o que é, exemplo e a tela onde fica
+const AJUDA_GRUPOS = ['Começo', 'Resultados', 'Retenção', 'Atendimento', 'Ferramentas', 'Conta'];
+const AJUDA_TERMOS = [
+  { id: 'radar', g: 'Começo', ic: 'a_radar', nome: 'O que é o Radar', curto: 'O painel que mostra de onde vem cada cliente.',
+    oque: 'O Radar junta num lugar só as conversas do WhatsApp, de onde cada pessoa veio e quanto ela comprou. Assim você sabe qual anúncio traz cliente de verdade.',
+    ex: 'Uma pessoa viu seu anúncio no Instagram e chamou no WhatsApp. O Radar guarda isso. Quando ela compra, você vê que aquele anúncio deu resultado.', tela: 'dashboard' },
+  { id: 'periodo', g: 'Começo', ic: 'relogio', nome: 'Período', curto: 'Hoje, Ontem, 7 dias, Mês ou as datas que você quiser.',
+    oque: 'Fica no alto das telas Resultados e Retenção. Os números mostram só o que aconteceu dentro do período escolhido.',
+    ex: 'Escolha Mês pra ver quantas pessoas chamaram neste mês. Escolha Hoje pra ver só o dia de hoje.', tela: 'dashboard' },
+  { id: 'cadeado', g: 'Começo', ic: 'cadeado', nome: 'Cadeado no menu', curto: 'Uma parte que ainda não está no seu plano.',
+    oque: 'Quando uma tela aparece com cadeado, ela não está liberada no seu plano. Toque em Liberar pra pedir à Jota Ads.',
+    ex: 'Links rastreáveis com cadeado: a tela existe, mas ainda não foi ligada pra você.' },
+
+  { id: 'conversas-novas', g: 'Resultados', ic: 'm_conversas', nome: 'Conversas novas', curto: 'Quantas pessoas chamaram no WhatsApp no período.',
+    oque: 'Conta cada pessoa que mandou mensagem pro WhatsApp do negócio no período escolhido. A setinha ao lado compara com o período anterior.',
+    ex: 'Se aparece 40, quer dizer que 40 pessoas diferentes chamaram no período.', tela: 'dashboard' },
+  { id: 'faturamento', g: 'Resultados', ic: 'a_dinheiro', nome: 'Faturamento', curto: 'A soma das compras registradas no período.',
+    oque: 'É o total das compras registradas no Radar: pelo funil, pelo botão Registrar compra ou importando as vendas. Compra que não foi registrada não entra aqui.',
+    ex: 'Três cortes de R$ 50 registrados no mês dão R$ 150 de faturamento.', tela: 'dashboard' },
+  { id: 'origem', g: 'Resultados', ic: 'a_pino', nome: 'De onde vieram', curto: 'Se a pessoa veio da Meta, do Google, de um link ou de indicação.',
+    oque: 'Cada conversa ganha uma origem: anúncio da Meta (Instagram e Facebook), Google Ads, link rastreável, site ou indicação. Quando a pessoa chama direto, sem passar por nada rastreado, aparece como Não rastreada.',
+    ex: 'Se de 40 conversas, 25 vieram da Meta (62%), o anúncio do Instagram é quem mais traz gente.', tela: 'dashboard' },
+  { id: 'funil', g: 'Resultados', ic: 'm_funil', nome: 'Funil e etapas', curto: 'Os passos do atendimento, do primeiro oi até a compra.',
+    oque: 'Cada etapa é um passo do atendimento, por exemplo: chamou, agendou, compareceu. O funil mostra quantas pessoas chegaram em cada passo.',
+    ex: 'Se 40 chamaram e 12 agendaram, o funil mostra 12 de 40 (30%) na etapa de agendamento.', tela: 'crm' },
+  { id: 'tempo-resposta', g: 'Resultados', ic: 'relogio', nome: 'Tempo médio de resposta', curto: 'Quanto tempo a equipe leva pra responder.',
+    oque: 'É o tempo médio entre a pessoa mandar mensagem e alguém do negócio responder. Quanto mais rápido, maior a chance de fechar.',
+    ex: 'Responder em 5 minutos fecha muito mais do que responder no dia seguinte.', tela: 'dashboard' },
+
+  { id: 'qualidade', g: 'Retenção', ic: 'a_estrela', nome: 'Qualidade por fonte', curto: 'De cada 10 pessoas novas, quantas compraram e quantas voltaram.',
+    oque: 'Conta só quem chamou pela primeira vez no período. Viraram clientes são os que compraram pelo menos uma vez. Voltaram são os que compraram duas vezes ou mais.',
+    ex: '3 de 10 no Google quer dizer: de cada 10 pessoas novas que vieram do Google, 3 compraram.', tela: 'clientes' },
+  { id: 'ltv', g: 'Retenção', ic: 'a_moeda', nome: 'LTV (valor do cliente)', curto: 'Quanto, em média, cada cliente já gastou com você.',
+    oque: 'LTV é o total vendido dividido pelo número de clientes que compraram. Mostra quanto um cliente vale pro negócio, somando todas as vezes que ele voltou.',
+    ex: 'R$ 600 vendidos pra 4 clientes dão um LTV de R$ 150 por cliente.', tela: 'clientes' },
+  { id: 'ticket', g: 'Retenção', ic: 'a_recibo', nome: 'Ticket médio', curto: 'O valor médio de cada compra.',
+    oque: 'É o total vendido dividido pelo número de compras.',
+    ex: '10 compras que somam R$ 500 dão um ticket médio de R$ 50.', tela: 'clientes' },
+  { id: 'registrar-compra', g: 'Retenção', ic: 'check', nome: 'Registrar compra', curto: 'Como contar uma venda no Radar.',
+    oque: 'Abra a conversa da pessoa e toque em Registrar compra, com o valor. É isso que alimenta o Faturamento, o LTV e a Qualidade por fonte. Também dá pra importar as vendas do mês em Retenção.',
+    ex: 'O cliente cortou o cabelo e pagou R$ 50: abra a conversa dele e registre R$ 50.', tela: 'conversas' },
+
+  { id: 'conversas', g: 'Atendimento', ic: 'm_conversas', nome: 'Conversas', curto: 'Todas as conversas do WhatsApp num lugar só.',
+    oque: 'Aqui você lê as mensagens do WhatsApp do negócio, vê de onde a pessoa veio e muda a etapa dela. A aba Sem resposta mostra quem está esperando você.',
+    ex: 'Abriu o Radar de manhã? Comece pela aba Sem resposta.', tela: 'conversas' },
+  { id: 'etapa', g: 'Atendimento', ic: 'a_balao_seta', nome: 'Mudar a etapa', curto: 'Dizer em que passo a pessoa está.',
+    oque: 'Na lista de Conversas, toque na etapa ao lado do nome pra trocar. Ou, na tela Funil, arraste o cartão da pessoa pra outra coluna.',
+    ex: 'A pessoa marcou horário? Mude a etapa dela pra agendou.', tela: 'conversas' },
+  { id: 'etiquetas', g: 'Atendimento', ic: 'etiqueta', nome: 'Etiquetas', curto: 'Marcas pra separar as pessoas do seu jeito.',
+    oque: 'Dentro da conversa, toque em + Etiqueta. Depois dá pra filtrar as conversas e o funil por etiqueta.',
+    ex: 'Etiqueta Barba pra quem só faz barba, ou VIP pra quem vem toda semana.', tela: 'conversas' },
+  { id: 'sem-resposta', g: 'Atendimento', ic: 'relogio', nome: 'Esperando resposta', curto: 'Quem mandou mensagem e ainda não teve resposta.',
+    oque: 'Aparece em Conversas, na aba Sem resposta, e em Tarefas. Responda essas pessoas primeiro: quem espera muito costuma desistir.',
+    ex: 'Uma pessoa perguntou o preço às 9h e ninguém respondeu: ela aparece aqui.', tela: 'conversas' },
+  { id: 'follow-up', g: 'Atendimento', ic: 'a_volta', nome: 'Follow-up', curto: 'Voltar a falar com quem parou de responder.',
+    oque: 'É a mensagem pra puxar a conversa de novo quando a pessoa sumiu sem agendar. O follow-up aparece como tarefa em Tarefas e também pode ir sozinho pelas Automações.',
+    ex: 'Oi, João! Ainda quer garantir seu horário de sábado?', tela: 'rotina' },
+  { id: 'tarefas', g: 'Atendimento', ic: 'm_tarefas', nome: 'Tarefas e Meta do dia', curto: 'A lista do que fazer hoje.',
+    oque: 'Em Tarefas ficam os retornos marcados, quem está esperando resposta e os agendados do dia. A Meta do dia mostra quantas tarefas você já resolveu.',
+    ex: '8 de 10 tarefas resolvidas (80%): faltam 2 pra fechar o dia.', tela: 'rotina' },
+  { id: 'atendente-ia', g: 'Atendimento', ic: 'a_robo', ia: true, nome: 'Atendente IA 24h', curto: 'Uma atendente que responde no WhatsApp a qualquer hora.',
+    oque: 'Ela responde as dúvidas, apresenta os serviços e passa a conversa pra equipe quando a pessoa quer agendar. Você escolhe como ela fala e até onde ela vai.',
+    ex: 'Alguém pergunta o preço do corte às 23h: a IA responde na hora.', tela: 'ia' },
+
+  { id: 'links', g: 'Ferramentas', ic: 'm_links', nome: 'Links rastreáveis', curto: 'Um link de WhatsApp que conta de onde a pessoa veio.',
+    oque: 'Você cria o link e coloca na bio do Instagram, no story, no Linktree ou num QR code. Quem clica cai no seu WhatsApp com a mensagem pronta, e o Radar já sabe de onde ela veio.',
+    ex: 'Um link só pra bio e outro só pro QR code do balcão: você vê qual traz mais gente.', tela: 'links' },
+  { id: 'botao-site', g: 'Ferramentas', ic: 'site', nome: 'Botão do site', curto: 'Um botão de WhatsApp pro seu site.',
+    oque: 'Além da origem, ele guarda de qual campanha e anúncio a pessoa veio antes de chamar. É um por negócio.',
+    ex: 'A pessoa clicou no anúncio do Google, entrou no site e tocou no botão: o Radar sabe qual anúncio foi.', tela: 'links' },
+  { id: 'automacoes', g: 'Ferramentas', ic: 'm_mensagens', nome: 'Automações', curto: 'Mensagens que o Radar manda sozinho.',
+    oque: 'Ligada, o Radar manda a mensagem sozinho na hora certa. Ela para quando a pessoa responde, agenda ou pede pra sair.',
+    ex: 'Quem chamou e não agendou recebe um lembrete no dia seguinte, sem você precisar lembrar.', tela: 'modelos' },
+  { id: 'modelos', g: 'Ferramentas', ic: 'a_doc', nome: 'Modelos de mensagem', curto: 'Mensagens prontas que a Meta aprova antes.',
+    oque: 'Pra falar com quem não te chamou nas últimas 24 horas, o WhatsApp só deixa mandar uma mensagem modelo aprovada pela Meta. Você cria o modelo em Automações e a Meta analisa.',
+    ex: 'Um modelo de lembrete: Oi, {nome}! Faz um mês do seu último corte. Bora marcar?', tela: 'modelos' },
+  { id: 'pixel', g: 'Ferramentas', ic: 'meta', nome: 'Pixel e API de Conversões', curto: 'Como o Radar avisa a Meta que o anúncio deu certo.',
+    oque: 'Quando a pessoa avança no funil ou compra, o Radar manda esse aviso pra conta de anúncios do negócio na Meta. Assim a Meta aprende quem é o cliente certo e mostra o anúncio pra gente parecida.',
+    ex: 'Uma venda registrada no Radar chega na Meta como compra daquele anúncio.', tela: 'config' },
+  { id: 'google-ads', g: 'Ferramentas', ic: 'google', nome: 'Google Ads conectado', curto: 'Contar no Google as vendas que vieram do Google.',
+    oque: 'Com a conta do Google Ads conectada, as compras de quem chegou por um anúncio do Google voltam pro Google como conversão. O Radar não mexe nas campanhas.',
+    ex: 'Uma pessoa clicou no anúncio do Google e comprou R$ 80: o Google fica sabendo.', tela: 'config' },
+
+  { id: 'equipe', g: 'Conta', ic: 'equipe', nome: 'Equipe e acessos', curto: 'Quem mais usa o Radar no seu negócio.',
+    oque: 'O dono convida gerentes e atendentes e escolhe o que cada um pode ver. Cada pessoa entra com o próprio e-mail e senha.',
+    ex: 'A recepcionista vê só Conversas e Tarefas. O dono vê tudo.', tela: 'equipe' },
+  { id: 'perfil', g: 'Conta', ic: 'chaves', nome: 'Perfil e senha', curto: 'Mudar sua foto, seu nome ou sua senha.',
+    oque: 'Toque no seu nome no alto do menu e abra Perfil. Pra trocar a senha, chega um código no seu e-mail.',
+    ex: 'Esqueceu a senha? Na tela de entrar, toque em Esqueci a senha.' },
+];
+
+const ajudaVisivel = (t) => !t.ia || AJUDA_MOSTRAR_IA;
+// a tela existe no menu desta pessoa (não está escondida nem sem acesso)
+function telaDisponivel(tela) {
+  if (!tela) return false;
+  if (tela === 'equipe') return podeVer('equipe');
+  const b = document.querySelector(`nav .menu button[data-tela="${tela}"]`);
+  return !!b && !b.classList.contains('oculto') && !b.classList.contains('sem-acesso');
+}
+
+function linkSuporteWhats() {
+  const de = NOME_TELA[estado.telaAntesAjuda] || 'Ajuda';
+  const txt = `Oi! Preciso de ajuda no Radar.\nConta: ${estado.email || '-'}\nNegócio: ${siteAtual()?.nome || '-'}\nTela: ${de}`;
+  return `https://wa.me/${SUPORTE_WHATS}?text=${encodeURIComponent(txt)}`;
+}
+function linkSuporteEmail() {
+  const de = NOME_TELA[estado.telaAntesAjuda] || 'Ajuda';
+  const corpo = `Oi! Preciso de ajuda no Radar.\n\nConta: ${estado.email || '-'}\nNegócio: ${siteAtual()?.nome || '-'}\nTela: ${de}\n\nMinha dúvida:\n`;
+  return `mailto:${SUPORTE_EMAIL}?subject=${encodeURIComponent('Ajuda no Radar')}&body=${encodeURIComponent(corpo)}`;
+}
+
+// no celular o menu fica em cima: sobe até o título da tela, não até o topo da página
+function subirAjuda() { document.querySelector('main .topo')?.scrollIntoView({ block: 'start' }); }
+function telaAjuda() {
+  const box = $('tela-ajuda');
+  const termo = telaAjuda._termo && AJUDA_TERMOS.find((t) => t.id === telaAjuda._termo);
+  if (termo) return detalheAjuda(box, termo);
+  const busca = (telaAjuda._busca || '').trim().toLowerCase();
+  const visiveis = AJUDA_TERMOS.filter(ajudaVisivel).filter((t) => !busca || (t.nome + ' ' + t.curto + ' ' + t.oque).toLowerCase().includes(busca));
+  const grupos = AJUDA_GRUPOS.map((g) => {
+    const ts = visiveis.filter((t) => t.g === g); if (!ts.length) return '';
+    return `<section class="aj-grupo"><h2>${esc(g)}</h2><div class="aj-grade">${ts.map((t) => `<button type="button" class="aj-termo" data-termo="${t.id}">
+      <span class="aj-ic">${icone(t.ic, 26)}</span><span class="aj-txt"><b>${esc(t.nome)}</b><small>${esc(t.curto)}</small></span><span class="aj-seta">${icone('seta', 18)}</span></button>`).join('')}</div></section>`;
+  }).join('');
+  const telasTour = Object.keys(TOURS).filter((k) => k !== 'ajuda' && telaDisponivel(k) && (k !== 'ia' || AJUDA_MOSTRAR_IA));
+  box.innerHTML = `<div class="aj">
+    <div class="card aj-topo">
+      <span class="aj-ic aj-ic-g">${icone('ajuda', 34)}</span>
+      <div><h2>Guia do Radar</h2><p>Toque num termo pra ver o que ele quer dizer, com exemplo e onde fica.</p></div>
+      <label for="aj-busca" class="oculto">Buscar um termo</label>
+      <div class="aj-busca">${icone('a_lupa', 20)}<input id="aj-busca" type="search" placeholder="Buscar um termo (ex.: LTV, funil, etiqueta)" value="${esc(telaAjuda._busca || '')}" autocomplete="off"></div>
+      <div class="aj-docs"><a href="termos.html" target="_blank" rel="noopener">${icone('a_doc', 16)} Termos de uso</a><a href="privacidade.html" target="_blank" rel="noopener">${icone('a_escudo', 16)} Política de privacidade</a><button type="button" class="aj-link" id="aj-ir-sup">${icone('whatsapp', 16)} Falar com o suporte</button></div>
+    </div>
+    ${grupos || `<div class="card vazio aj-vazio">Nenhum termo com “${esc(telaAjuda._busca)}”. Fale com o suporte aqui embaixo.</div>`}
+    <section class="aj-grupo"><h2>Rever os tours</h2>
+      <div class="card aj-tours"><p>O tour mostra cada parte da tela, passo a passo. Escolha a tela:</p>
+        <div class="aj-tour-bts">${telasTour.map((k) => `<button type="button" class="btn-sec" data-tour-tela="${k}">${icone('play', 16)} ${esc(NOME_TELA[k])}</button>`).join('')}</div></div></section>
+    <section class="aj-grupo"><h2>Falar com o suporte</h2>
+      <div class="card aj-suporte"><p>Não achou o que procurava? Chame a gente. A mensagem já vai com o seu e-mail e a tela de onde você veio.</p>
+        <div class="aj-sup-bts"><a class="btn aj-bt-grande" id="aj-whats" href="${esc(linkSuporteWhats())}" target="_blank" rel="noopener">${icone('whatsapp', 22)} Falar no WhatsApp</a>
+          <a class="btn-sec aj-bt-grande" id="aj-email" href="${esc(linkSuporteEmail())}">${icone('a_email', 22)} Mandar e-mail</a></div></div></section>
+    <section class="aj-grupo"><h2>Termos e privacidade</h2>
+      <div class="aj-grade">
+        <a class="aj-termo" href="termos.html" target="_blank" rel="noopener"><span class="aj-ic">${icone('a_doc', 26)}</span><span class="aj-txt"><b>Termos de uso</b><small>As regras pra usar o Radar.</small></span><span class="aj-seta">${icone('seta', 18)}</span></a>
+        <a class="aj-termo" href="privacidade.html" target="_blank" rel="noopener"><span class="aj-ic">${icone('a_escudo', 26)}</span><span class="aj-txt"><b>Política de privacidade</b><small>Quais dados o Radar usa e como você pode pedir pra apagar.</small></span><span class="aj-seta">${icone('seta', 18)}</span></a>
+      </div></section>
+  </div>`;
+  box.querySelectorAll('[data-termo]').forEach((b) => b.addEventListener('click', () => { telaAjuda._termo = b.dataset.termo; telaAjuda(); subirAjuda(); }));
+  box.querySelectorAll('[data-tour-tela]').forEach((b) => b.addEventListener('click', () => verTour(b.dataset.tourTela)));
+  $('aj-ir-sup').addEventListener('click', () => $('aj-whats')?.scrollIntoView({ block: 'center' }));
+  const inp = $('aj-busca');
+  inp.addEventListener('input', () => { telaAjuda._busca = inp.value; const pos = inp.selectionStart; telaAjuda(); const n = $('aj-busca'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} });
+}
+
+function detalheAjuda(box, t) {
+  const irLa = t.tela && telaDisponivel(t.tela) ? t.tela : null;
+  const temTour = irLa && TOURS[irLa];
+  box.innerHTML = `<div class="aj aj-det">
+    <button type="button" class="btn-sec aj-voltar" id="aj-voltar">${icone('voltar', 18)} Voltar pra Ajuda</button>
+    <article class="card aj-det-card">
+      <div class="aj-det-topo"><span class="aj-ic aj-ic-g">${icone(t.ic, 40)}</span><div><small>${esc(t.g)}</small><h2>${esc(t.nome)}</h2></div></div>
+      <h3>O que é</h3><p>${esc(t.oque)}</p>
+      <div class="aj-exemplo"><h3>${icone('a_estrela', 18)} Exemplo</h3><p>${esc(t.ex)}</p></div>
+      ${irLa ? `<h3>Onde fica</h3><p>No menu, em <b>${esc(NOME_TELA[irLa])}</b>.</p>` : ''}
+      <div class="aj-det-bts">
+        ${irLa ? `<button type="button" class="btn aj-bt-grande" id="aj-ir">${icone('a_mapa', 20)} Me leva lá</button>` : ''}
+        ${temTour ? `<button type="button" class="btn-sec aj-bt-grande" id="aj-tour">${icone('play', 18)} Ver o tour desta tela</button>` : ''}
+      </div>
+    </article>
+    <p class="aj-rodape">Ainda com dúvida? <button type="button" class="aj-link" id="aj-sup">Falar com o suporte</button></p>
+  </div>`;
+  $('aj-voltar').addEventListener('click', () => { telaAjuda._termo = null; telaAjuda(); subirAjuda(); });
+  $('aj-ir')?.addEventListener('click', () => { telaAjuda._termo = null; irPara(irLa); });
+  $('aj-tour')?.addEventListener('click', () => { telaAjuda._termo = null; verTour(irLa); });
+  $('aj-sup').addEventListener('click', () => { telaAjuda._termo = null; telaAjuda(); setTimeout(() => $('aj-whats')?.scrollIntoView({ block: 'center' }), 50); });
+}
+
+// ---------- mini tour por tela: aparece só na 1ª vez; dá pra rever em Ajuda ----------
+// alvo: seletor CSS, ou { h2: 'texto' } pra achar o card pelo título (começa com o texto)
+const TOURS = {
+  dashboard: [
+    { alvo: '#pilulas-periodo', titulo: 'Escolha o período', texto: 'Hoje, 7 dias, o mês ou as datas que você quiser. Todos os números da tela mudam juntos.' },
+    { alvo: '#tela-dashboard .kpis', titulo: 'Os números principais', texto: 'Quantas pessoas chamaram, quantas avançaram no funil e quanto foi vendido. A setinha compara com o período anterior.' },
+    { alvo: { h2: 'De onde vieram' }, titulo: 'De onde vieram', texto: 'Quantas conversas vieram de cada lugar: anúncio da Meta, Google, link, site ou indicação.' },
+    { alvo: { h2: 'Funil' }, titulo: 'O funil', texto: 'Cada faixa é um passo do atendimento. Toque numa faixa pra ver quem está nela.' },
+  ],
+  clientes: [
+    { alvo: { h2: 'Qualidade por fonte' }, titulo: 'Qualidade por fonte', texto: 'De cada 10 pessoas novas de cada lugar, quantas viraram clientes e quantas voltaram a comprar.' },
+    { alvo: { h2: 'Compras e LTV' }, titulo: 'Compras e LTV', texto: 'Quantos compraram, quantos voltaram e quanto cada cliente gasta em média.' },
+    { alvo: '#card-vendas', titulo: 'Vendas', texto: 'As compras registradas. Venda que não foi registrada não entra nos números.' },
+    { alvo: { h2: 'LTV por' }, titulo: 'Qual fonte traz cliente que fica', texto: 'Compara quanto vale o cliente de cada origem ou campanha.' },
+  ],
+  rotina: [
+    { alvo: '#tela-rotina [aria-label="Ver tarefas de"]', titulo: 'Hoje ou Semana', texto: 'Veja só as tarefas de hoje ou a semana inteira.' },
+    { alvo: { h2: 'Meta do dia' }, titulo: 'Meta do dia', texto: 'Quantas tarefas de hoje você já resolveu. A ideia é chegar em 100%.' },
+    { alvo: { h2: 'Esperando resposta' }, titulo: 'Esperando resposta', texto: 'Quem mandou mensagem e ainda não teve resposta. Comece por aqui.' },
+    { alvo: { h2: 'Nova tarefa' }, titulo: 'Nova tarefa', texto: 'Crie um lembrete, como ligar pra um cliente na sexta.' },
+  ],
+  conversas: [
+    { alvo: '#tela-conversas .cv-abas', titulo: 'Todas ou Sem resposta', texto: 'Em Sem resposta ficam só as pessoas esperando você.' },
+    { alvo: '#busca', titulo: 'Buscar', texto: 'Ache uma pessoa pelo nome ou pelo telefone.' },
+    { alvo: '#cv-bt-filtros', titulo: 'Filtros', texto: 'Mostre só as conversas de uma origem, campanha, etapa ou etiqueta.' },
+    { alvo: '#tela-conversas .conv-item', titulo: 'Cada conversa', texto: 'Toque na pessoa pra abrir a conversa. A etapa aparece ao lado e dá pra trocar ali mesmo.' },
+  ],
+  crm: [
+    { alvo: '#crm', titulo: 'O funil em colunas', texto: 'Cada coluna é uma etapa. Arraste o cartão da pessoa pra outra coluna quando ela avançar.' },
+    { alvo: '#crm-etiq', titulo: 'Filtrar por etiqueta', texto: 'Mostre só as pessoas com uma etiqueta.' },
+  ],
+  ia: [
+    { alvo: '#tela-ia .card', titulo: 'Atendente IA 24h', texto: 'Aqui você liga a atendente e escolhe como ela fala e até onde ela vai.' },
+  ],
+  links: [
+    { alvo: { h2: 'Criar link' }, titulo: 'Criar link', texto: 'Crie um link de WhatsApp pra bio, story ou QR code. O Radar conta quem chegou por ele.' },
+    { alvo: { h2: 'Links do cliente' }, titulo: 'Seus links', texto: 'Aqui ficam os links que você já criou.' },
+  ],
+  modelos: [
+    { alvo: '#seq-card', titulo: 'Automações', texto: 'Ligada, o Radar manda a mensagem sozinho. Ela para quando a pessoa responde, agenda ou pede pra sair.' },
+    { alvo: { h2: 'Seus modelos' }, titulo: 'Seus modelos', texto: 'Mensagens prontas aprovadas pela Meta, pra falar com quem não te chamou nas últimas 24 horas.' },
+    { alvo: { h2: 'Criar modelo' }, titulo: 'Criar modelo', texto: 'Escreva uma mensagem nova e mande pra Meta aprovar.' },
+  ],
+  config: [
+    { alvo: '#tela-config .abas', titulo: 'Seções', texto: 'As configurações ficam separadas por assunto. Toque numa aba pra trocar.' },
+    { alvo: '#bt-salvar-tudo', titulo: 'Salvar', texto: 'Depois de mudar alguma coisa, toque aqui pra salvar.' },
+  ],
+  ajuda: [
+    { alvo: '#aj-busca', titulo: 'Busque um termo', texto: 'Não entendeu uma palavra do Radar? Digite aqui.' },
+    { alvo: '#tela-ajuda .aj-grupo .aj-termo', titulo: 'Toque num termo', texto: 'Abre a explicação com exemplo e um botão que leva até a tela.' },
+    { alvo: '#aj-whats', titulo: 'Suporte', texto: 'Ficou com dúvida? Fale com a gente pelo WhatsApp ou por e-mail.' },
+  ],
+};
+const TOUR_CHAVE = 'radar-tours-vistos';
+function toursVistos() { try { return JSON.parse(localStorage.getItem(TOUR_CHAVE) || '[]'); } catch (_) { return []; } }
+function marcarTourVisto(tela) { try { const v = toursVistos(); if (!v.includes(tela)) { v.push(tela); localStorage.setItem(TOUR_CHAVE, JSON.stringify(v)); } } catch (_) {} }
+function acharAlvo(alvo, tela) {
+  const sec = $('tela-' + tela);
+  let el = null;
+  if (typeof alvo === 'string') el = document.querySelector(alvo);
+  else if (alvo?.h2 && sec) { const h = [...sec.querySelectorAll('h2')].find((x) => x.textContent.trim().startsWith(alvo.h2)); el = h ? (h.closest('.card') || h) : null; }
+  if (!el || !el.getClientRects().length) return null;
+  if (el.closest('.oculto, [hidden]')) return null;
+  return el;
+}
+// chamado ao abrir qualquer tela: espera ela desenhar e mostra o tour se for a 1ª vez
+function agendarTour(tela, forcar = false) {
+  if (!TOURS[tela] || (tela === 'ia' && !AJUDA_MOSTRAR_IA)) return;
+  if (!forcar && (toursVistos().includes(tela) || agendarTour._rodando || agendarTour._esperando === tela)) return;
+  agendarTour._esperando = tela;
+  let tentativas = 0;
+  const tentar = () => {
+    if (estado.tela !== tela) { agendarTour._esperando = null; return; }
+    const ocupado = document.querySelector('dialog[open], .tour') || !$('login')?.classList.contains('oculto');
+    const passos = TOURS[tela].filter((p) => acharAlvo(p.alvo, tela));
+    // espera a tela desenhar tudo; se alguma parte não aparecer (ex.: sem etiquetas), roda com o que tem
+    if (!ocupado && passos.length && (passos.length === TOURS[tela].length || tentativas >= 4)) { agendarTour._esperando = null; return rodarTour(tela, passos); }
+    if (++tentativas < 24) setTimeout(tentar, 250); else agendarTour._esperando = null;
+  };
+  setTimeout(tentar, 400);
+}
+function verTour(tela) { if (estado.tela !== tela) irPara(tela); else window.scrollTo(0, 0); agendarTour(tela, true); }
+function rodarTour(tela, passos) {
+  agendarTour._rodando = true;
+  let i = 0;
+  const camada = document.createElement('div'); camada.className = 'tour tour-ajuda'; camada.setAttribute('role', 'dialog'); camada.setAttribute('aria-modal', 'true'); camada.setAttribute('aria-label', 'Tour: ' + (NOME_TELA[tela] || ''));
+  document.body.appendChild(camada);
+  const fim = () => { marcarTourVisto(tela); agendarTour._rodando = false; camada.remove(); window.removeEventListener('resize', pintar); document.removeEventListener('keydown', tecla); };
+  const tecla = (ev) => { if (ev.key === 'Escape') fim(); };
+  function pintar() {
+    const p = passos[i]; const el = acharAlvo(p.alvo, tela); if (!el) { i++; return i >= passos.length ? fim() : pintar(); }
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const r = el.getBoundingClientRect(); const m = 8; const H = window.innerHeight; const W = window.innerWidth;
+    const top = Math.max(6, r.top - m), bottom = Math.min(H - 6, r.bottom + m);
+    const larg = Math.min(360, W - 24);
+    const x = Math.min(Math.max(12, r.left + r.width / 2 - larg / 2), W - larg - 12);
+    const cabe = 250;
+    const pos = H - bottom >= cabe ? `top:${bottom + 10}px` : top >= cabe ? `bottom:${H - top + 10}px` : 'bottom:12px';
+    const ultimo = i === passos.length - 1;
+    camada.innerHTML = `<div class="tour-furo" style="left:${Math.max(4, r.left - m)}px; top:${top}px; width:${Math.min(W - 8, r.width + m * 2)}px; height:${bottom - top}px"></div>
+      <div class="tour-card" style="left:${x}px; ${pos}; width:${larg}px">
+        <small>${esc(NOME_TELA[tela] || '')} · ${i + 1} de ${passos.length}</small><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p>
+        ${ultimo ? '<p class="tour-dica">Pra ver de novo, abra Ajuda no menu.</p>' : ''}
+        <div class="tour-bts">${ultimo ? '' : '<button class="btn-sec" type="button" data-pular>Pular</button>'}<button class="btn" type="button" data-prox>${ultimo ? 'Entendi' : 'Próximo'}</button></div></div>`;
+    camada.querySelector('[data-prox]').addEventListener('click', () => { i++; if (i >= passos.length) fim(); else pintar(); });
+    camada.querySelector('[data-pular]')?.addEventListener('click', fim);
+    camada.querySelector('[data-prox]').focus({ preventScroll: true });
+  }
+  window.addEventListener('resize', pintar);
+  document.addEventListener('keydown', tecla);
+  pintar();
+}
+
+function irPara(tela) { if (tela === 'ajuda' && estado.tela !== 'ajuda') estado.telaAntesAjuda = estado.tela; estado.tela = tela; marcarMenu(); desenhar(); window.scrollTo(0, 0); }
 
 function montarScan() {
   if ($('scan')) return;
@@ -8268,6 +8638,7 @@ async function perguntarScan(texto) {
 
 // ================= NAVEGAÇÃO =================
 document.querySelectorAll('[data-tela]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.tela === 'ajuda') { if (estado.tela !== 'ajuda') estado.telaAntesAjuda = estado.tela; telaAjuda._termo = null; }
   estado.tela = b.dataset.tela;
   if (estado.novoCliente) { estado.novoCliente = false; carregar(); }
   document.querySelectorAll('[data-tela]').forEach((x) => x.classList.toggle('ativo', x === b));
@@ -8307,7 +8678,7 @@ $('quem-arq').addEventListener('change', async (ev) => {
 $('bt-atualizar').addEventListener('click', carregar);
 // não atualiza enquanto a pessoa digita ou edita uma trilha (senão a tela é redesenhada e apaga o que ela está escrevendo)
 const digitando = () => { const a = document.activeElement; return !!a && (a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select, [contenteditable=""], [contenteditable="true"]')); };
-setInterval(() => { if (!document.hidden && estado.perfil && !['config', 'links', 'conversas', 'modelos', 'rotina'].includes(estado.tela) && !(estado.tela === 'ia' && telaIA._ed) && !document.querySelector('dialog[open]') && !digitando()) carregar(); }, 30000);
+setInterval(() => { if (!document.hidden && estado.perfil && !['config', 'links', 'conversas', 'modelos', 'rotina', 'ajuda'].includes(estado.tela) && !(estado.tela === 'ia' && telaIA._ed) && !document.querySelector('dialog[open]') && !digitando()) carregar(); }, 30000);
 
 const tokenConvite = (location.hash.match(/convite=([A-Za-z0-9_-]{20,})/) || [])[1];
 if (tokenConvite) telaAceitarConvite(tokenConvite); else iniciar();
