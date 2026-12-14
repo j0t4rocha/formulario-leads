@@ -903,6 +903,26 @@
   .conv:not(.aberta) .ci-linha .ci-etapa { display: none; }
   .ci-col { display: flex; flex-direction: column; gap: 3px; font-size: 12px; width: 150px; min-width: 0; }
   .ci-col.largo { width: 200px; }
+  /* lista sem conversa aberta: a última coluna (esperando/hora) tem largura fixa, pra Etapa e De onde veio ficarem na mesma posição em todas as linhas */
+  .conv:not(.aberta) .conv-item > .ci-espera, .conv:not(.aberta) .conv-item > .ci-hora { flex: 0 0 104px; width: 104px; }
+  .conv:not(.aberta) .conv-item > .ci-hora { text-align: right; }
+  .ci-col b.ci-etapa-bt { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 8px; margin-left: -8px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; }
+  .ci-col b.ci-etapa-bt:hover, .ci-col b.ci-etapa-bt:focus-visible, .ci-col b.ci-etapa-bt[aria-expanded="true"] { border-color: var(--verde-bd); background: var(--verde-bg); color: var(--verde-claro); outline: none; }
+  .ci-col b.ci-etapa-bt svg { flex: none; opacity: .7; }
+  .menu-etapa { position: fixed; z-index: 1000; min-width: 210px; max-width: 280px; padding: 6px; border-radius: 12px; background: var(--card-solido); border: 1px solid var(--line); box-shadow: 0 18px 48px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 2px; }
+  .menu-etapa small { padding: 6px 10px 4px; color: var(--tx3); font-size: 12px; }
+  .menu-etapa button { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; background: none; border: none; color: var(--tx); padding: 9px 10px; border-radius: 8px; font-size: 14px; cursor: pointer; min-height: 38px; }
+  .menu-etapa button:hover, .menu-etapa button:focus-visible { background: var(--verde-bg); outline: none; }
+  .menu-etapa button[aria-checked="true"] { color: var(--verde-claro); font-weight: 700; }
+  .menu-etapa button .ev { font-size: 11px; color: var(--tx3); font-weight: 500; }
+  .revisao-lista { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
+  .revisao-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .revisao-item .rv-cab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .revisao-item .rv-cab b { font-size: 15px; } .revisao-item .rv-cab small { color: var(--tx3); font-size: 12px; }
+  .revisao-item blockquote { margin: 0; padding: 8px 10px; border-left: 3px solid var(--verde); background: var(--campo); border-radius: 0 8px 8px 0; font-size: 14px; color: var(--tx); white-space: pre-wrap; }
+  .revisao-item .rv-quem { font-size: 12px; color: var(--tx2); }
+  .revisao-item .rv-bts { display: flex; gap: 8px; flex-wrap: wrap; } .revisao-item .rv-bts .btn, .revisao-item .rv-bts .btn-sec { min-height: 36px; padding: 0 12px; font-size: 13px; }
+  .revisao-item .rv-bts .link { background: none; border: none; color: var(--verde-claro); cursor: pointer; font-weight: 600; font-size: 13px; padding: 0 6px; }
   .ci-col small { color: var(--tx3); } .ci-col b { font-weight: 600; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bt-voltar-conv { width: 36px; height: 36px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .bt-olho { position: relative; width: 36px; height: 36px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--tx2); }
@@ -2747,7 +2767,7 @@ function itemConversa(c) {
       <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${chipsEtiquetas(c, 2)}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
       ${c.ia_estado === 'passou' && c.ia_motivo ? `<span class="ci-motivo">${esc(c.ia_motivo)}</span>` : ''}
     </span>
-    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b>${esc(etapaDe(c)?.nome || '—')}</b></span><span class="ci-col largo"><small>De onde veio</small><b>${esc(c.anuncio_titulo || c.campanha || origemTxt || '—')}</b></span></span>
+    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b>${esc(c.anuncio_titulo || c.campanha || origemTxt || '—')}</b></span></span>
     ${tempo}
   </button>`;
 }
@@ -3373,11 +3393,109 @@ async function atualizarRecados() {
 }
 setInterval(atualizarRecados, 60000);
 
+// ---------- Etapa direto da lista de conversas (sem abrir a conversa) ----------
+function fecharMenuEtapa() {
+  const m = document.querySelector('.menu-etapa'); if (!m) return;
+  document.querySelector(`[data-etapa-de="${m.dataset.de}"]`)?.setAttribute('aria-expanded', 'false');
+  m.remove();
+}
+function abrirMenuEtapa(bt) {
+  const id = Number(bt.dataset.etapaDe); const c = contatoPorId(id); if (!c) return;
+  const ja = document.querySelector('.menu-etapa'); fecharMenuEtapa(); if (ja && ja.dataset.de === String(id)) return;
+  const ets = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem);
+  const m = document.createElement('div'); m.className = 'menu-etapa'; m.dataset.de = id; m.setAttribute('role', 'menu');
+  m.innerHTML = `<small>Mudar a etapa de ${esc(c.nome || telefoneBonito(c.telefone))}</small>` + ets.map((e) => `<button type="button" role="menuitemradio" aria-checked="${e.id === c.etapa_id}" data-para="${e.id}"><span>${esc(e.nome)}</span>${e.evento_meta ? `<span class="ev">manda ${esc(e.evento_meta)} pra Meta</span>` : ''}</button>`).join('');
+  document.body.appendChild(m);
+  const r = bt.getBoundingClientRect(); const h = m.offsetHeight; const w = m.offsetWidth;
+  m.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+  bt.setAttribute('aria-expanded', 'true');
+  m.querySelectorAll('[data-para]').forEach((b) => b.addEventListener('click', () => {
+    const para = Number(b.dataset.para); fecharMenuEtapa();
+    if (para === c.etapa_id) return;
+    const nomeNovo = estado.etapas.find((e) => e.id === para)?.nome; if (nomeNovo) bt.firstChild.textContent = nomeNovo;
+    moverEtapa(id, para);
+  }));
+  (m.querySelector('[aria-checked="true"]') || m.querySelector('button'))?.focus();
+  m.addEventListener('keydown', (ev) => {
+    const bs = [...m.querySelectorAll('button')]; const i = bs.indexOf(document.activeElement);
+    if (ev.key === 'Escape') { ev.preventDefault(); fecharMenuEtapa(); bt.focus(); }
+    else if (ev.key === 'ArrowDown') { ev.preventDefault(); bs[(i + 1) % bs.length].focus(); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
+  });
+}
+// captura antes do clique da linha (que abriria a conversa)
+document.addEventListener('click', (ev) => {
+  const bt = ev.target.closest?.('[data-etapa-de]');
+  if (bt) { ev.preventDefault(); ev.stopPropagation(); abrirMenuEtapa(bt); return; }
+  if (!ev.target.closest?.('.menu-etapa')) fecharMenuEtapa();
+}, true);
+document.addEventListener('keydown', (ev) => {
+  const bt = ev.target.closest?.('[data-etapa-de]');
+  if (bt && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); abrirMenuEtapa(bt); }
+}, true);
+window.addEventListener('scroll', fecharMenuEtapa, true);
+window.addEventListener('resize', fecharMenuEtapa);
+
 // ================= Faixa de avisos no topo (todas as abas) =================
 // Mesmos disparos que o Eco fazia (sem resposta e sem follow-up) + falha no envio de eventos pra Meta.
 // Pra tirar o aviso da Meta: AVISO_META = false.
 const AVISO_META = true;
-const avisosEst = { metaFalhas: null, followAbertos: new Set(), mostrarTodos: false };
+const avisosEst = { metaFalhas: null, followAbertos: new Set(), mostrarTodos: false, sinais: [], sinaisEm: 0 };
+// Possíveis agendamentos: dia + horário, ou horário + confirmação, numa mensagem dos últimos 14 dias.
+// Não move sozinho: aparece na faixa pra alguém conferir e aprovar. Pra tirar: AVISO_AGENDOU = false.
+const AVISO_AGENDOU = true;
+const normAg = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const AG_HORA = /\b(?:as\s*)?([01]?\d|2[0-3])\s*(?:h(?:rs?|oras?)?\b|:[0-5]\d)|\b(?:meio[- ]dia|[01]?\d\s*da\s*(?:manha|tarde|noite))\b/;
+const AG_DIA = /\b(?:segunda|terca|quarta|quinta|sexta|sabado|domingo|amanha|hoje|dia\s*\d{1,2}|\d{1,2}\s*\/\s*\d{1,2})\b/;
+const AG_CONF = /\b(?:pode ser|fechado|combinado|beleza|blz|perfeito|confirm\w*|marc\w*|agend\w*|reserv\w*|te espero|ate la|nos vemos|ta certo|tudo certo|certinho|anotado)\b/;
+function sinalAgendamento(texto) {
+  const n = normAg(texto);
+  if (!n || n.length > 400 || /mensagem automatica/.test(n)) return false;
+  return AG_HORA.test(n) && (AG_DIA.test(n) || AG_CONF.test(n));
+}
+const etapaAgendou = () => { const ets = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem); return ets.find((e) => e.evento_meta === 'Schedule') || ets[1] || null; };
+const chaveRevisados = () => 'radar-agendou-revisado:' + (estado.site || '');
+function revisados() { try { return JSON.parse(localStorage.getItem(chaveRevisados()) || '{}'); } catch (_) { return {}; } }
+function marcarRevisado(contatoId, msgId) { const r = revisados(); r[contatoId] = msgId; try { localStorage.setItem(chaveRevisados(), JSON.stringify(r)); } catch (_) {} }
+function possiveisAgendamentos() {
+  const alvo = etapaAgendou(); if (!alvo) return [];
+  const rv = revisados(); const porContato = new Map();
+  for (const m of avisosEst.sinais) {
+    const c = contatoPorId(m.contato_id); if (!c) continue;
+    const ord = (estado.etapas || []).find((e) => e.id === c.etapa_id)?.ordem ?? 0;
+    if (ord >= alvo.ordem) continue;
+    if (rv[m.contato_id] && Number(rv[m.contato_id]) >= Number(m.id)) continue;
+    const ja = porContato.get(m.contato_id); if (!ja || Number(m.id) > Number(ja.msg.id)) porContato.set(m.contato_id, { c, msg: m });
+  }
+  return [...porContato.values()].sort((a, b) => new Date(b.msg.criado_em) - new Date(a.msg.criado_em));
+}
+function abrirRevisaoAgendamentos() {
+  const alvo = etapaAgendou(); if (!alvo) return;
+  const dlg = document.createElement('dialog'); dlg.className = 'modal'; dlg.style.width = 'min(620px, 94vw)';
+  const desenharLista = () => {
+    const lista = possiveisAgendamentos();
+    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('relogio', 22)}</div><div><h2>Conversas que parecem ter agendado</h2><p>A conversa tem dia e horário combinados, mas a etapa não mudou. Se agendou, aprove: a etapa vira “${esc(alvo.nome)}”${alvo.evento_meta ? ` e o evento ${esc(alvo.evento_meta)} vai pra Meta` : ''}.</p></div></div>
+      <div class="pl-corpo">${lista.length ? `<div class="revisao-lista">${lista.map(({ c, msg }) => `<div class="revisao-item">
+          <div class="rv-cab"><b>${esc(c.nome || telefoneBonito(c.telefone))}</b><small>agora em “${esc(etapaDe(c)?.nome || 'sem etapa')}”</small></div>
+          <span class="rv-quem">${msg.direcao === 'entrada' ? 'A pessoa escreveu' : 'Você escreveu'} ${esc(quando(msg.criado_em))}:</span>
+          <blockquote>${esc(String(msg.texto).slice(0, 280))}</blockquote>
+          <div class="rv-bts"><button class="btn" type="button" data-rv-sim="${c.id}">Agendou</button><button class="btn-sec" type="button" data-rv-nao="${c.id}" data-msg="${msg.id}">Não agendou</button><button class="link" type="button" data-rv-ver="${c.id}">Ver conversa</button></div>
+        </div>`).join('')}</div>` : '<p style="margin:0; color:var(--tx2)">Nada pra revisar agora.</p>'}
+        <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button></div></div>`;
+    dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+    dlg.querySelectorAll('[data-rv-sim]').forEach((b) => b.addEventListener('click', async () => {
+      b.disabled = true; const id = Number(b.dataset.rvSim);
+      await moverEtapa(id, alvo.id);
+      const c = contatoPorId(id); if (c && c.etapa_id !== alvo.id) c.etapa_id = alvo.id;
+      desenharLista(); desenharAvisos();
+    }));
+    dlg.querySelectorAll('[data-rv-nao]').forEach((b) => b.addEventListener('click', () => { marcarRevisado(b.dataset.rvNao, b.dataset.msg); desenharLista(); desenharAvisos(); }));
+    dlg.querySelectorAll('[data-rv-ver]').forEach((b) => b.addEventListener('click', () => { const id = Number(b.dataset.rvVer); dlg.close(); irPara('conversas'); setTimeout(() => abrirConversa(id), 60); }));
+  };
+  desenharLista();
+  document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove()); dlg.showModal();
+}
 const chaveAvisosFechados = () => 'radar-avisos-fechados:' + (estado.perfil?.user_id || '') + ':' + (estado.site || '');
 function avisosFechados() { try { return JSON.parse(localStorage.getItem(chaveAvisosFechados()) || '{}'); } catch (_) { return {}; } }
 function fecharAviso(tipo, id) { const f = avisosFechados(); f[tipo] = id; try { localStorage.setItem(chaveAvisosFechados(), JSON.stringify(f)); } catch (_) {} desenharAvisos(); }
@@ -3402,16 +3520,25 @@ function listaAvisos() {
       texto: 'Responderam, pararam de falar e ninguém chamou de novo. Uma mensagem curta costuma trazer parte delas de volta.',
       bt: `Criar ${semFollow.length === 1 ? 'tarefa' : 'tarefas'} de follow-up`, acao: (bt) => criarTarefasFollowAviso(semFollow, bt) });
   }
+  if (AVISO_AGENDOU && podeVerConversasAviso()) {
+    const pa = possiveisAgendamentos();
+    if (pa.length) r.push({ tipo: 'agendou', id: 'agendou-' + pa.map((x) => x.msg.id).sort().join('.'), ic: 'relogio', n: pa.length,
+      titulo: pa.length === 1 ? 'conversa parece ter agendado' : 'conversas parecem ter agendado',
+      texto: 'Tem dia e horário combinados, mas a etapa não mudou. Confira e aprove pra mandar o evento pra Meta.', bt: 'Revisar',
+      acao: () => abrirRevisaoAgendamentos() });
+  }
   const mf = avisosEst.metaFalhas;
   if (AVISO_META && ehAdmin() && mf && mf.falhas > 0) {
     const desde = mf.desde ? new Date(mf.desde).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
     const motivo = String(mf.codigo) === '190'
       ? 'O token da API de Conversões está vazio ou inválido, então agendamentos e clientes não chegam na Meta.'
       : `A Meta recusou os eventos${mf.codigo ? ` (código ${mf.codigo})` : ''}. Confira o token e o ID do pixel.`;
-    r.splice(r[0]?.tipo === 'sem-resposta' ? 1 : 0, 0, { tipo: 'meta', id: 'meta-' + mf.falhas, urgente: true, ic: 'meta', n: mf.falhas,
+    r.push({ tipo: 'meta', id: 'meta-' + mf.falhas, urgente: true, ic: 'meta', n: mf.falhas,
       titulo: mf.falhas === 1 ? 'evento recusado pela Meta' : 'eventos recusados pela Meta',
       texto: `${motivo}${desde ? ` Desde ${desde}.` : ''}`, bt: 'Trocar o token', acao: () => irParaTokenMeta() });
   }
+  const ORDEM_AVISOS = ['sem-resposta', 'meta', 'agendou', 'follow'];
+  r.sort((a, b) => ORDEM_AVISOS.indexOf(a.tipo) - ORDEM_AVISOS.indexOf(b.tipo));
   const fechados = avisosFechados();
   return r.filter((a) => fechados[a.tipo] !== a.id);
 }
@@ -3458,7 +3585,11 @@ async function atualizarAvisos(buscarContatos = true) {
   const meta = AVISO_META && ehAdmin() ? sb.rpc('meta_falhas', { p_site: site }) : Promise.resolve({ data: null });
   const contatos = buscarContatos && estado.tela !== 'conversas'
     ? sb.from('contatos').select('*').eq('site_id', site).order('atualizado_em', { ascending: false }).limit(1000) : Promise.resolve({ data: null });
-  const [t, m, c] = await Promise.all([tarefas, meta, contatos].map((p) => Promise.resolve(p).catch(() => ({ data: null }))));
+  const buscarSinais = AVISO_AGENDOU && podeVerConversasAviso() && (avisosEst.sinaisSite !== site || Date.now() - avisosEst.sinaisEm > 5 * 60e3);
+  const msgs = buscarSinais ? sb.from('mensagens').select('id, contato_id, direcao, texto, criado_em, automatico').eq('site_id', site).not('texto', 'is', null)
+    .gte('criado_em', new Date(Date.now() - 14 * 864e5).toISOString()).order('criado_em', { ascending: false }).limit(3000) : Promise.resolve({ data: null });
+  const [t, m, c, ms] = await Promise.all([tarefas, meta, contatos, msgs].map((p) => Promise.resolve(p).catch(() => ({ data: null }))));
+  if (ms?.data) { avisosEst.sinais = ms.data.filter((x) => !x.automatico && sinalAgendamento(x.texto)); avisosEst.sinaisEm = Date.now(); avisosEst.sinaisSite = site; }
   if (estado.site !== site) return;
   if (t?.data) avisosEst.followAbertos = new Set(t.data.map((x) => x.contato_id));
   avisosEst.metaFalhas = m?.data || null;
