@@ -1417,7 +1417,7 @@
     <button type="button" class="eu-topo" id="bt-eu" aria-haspopup="menu" aria-expanded="false"><span class="eu-topo-av" id="eu-topo-av" aria-hidden="true"></span><span class="eu-topo-txt"><b id="eu-topo-nome"></b><small id="eu-topo-plano"></small></span><span class="eu-topo-seta" data-ic="seta_baixo"></span></button>
     <div class="menu-eu oculto" id="menu-eu" role="menu"></div>
     <div class="menu">
-      <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Eco, sua IA assistente"><span class="mi scan-nav-av"></span><span class="mt"><b>Eco</b><small>sua IA assistente</small></span></button>
+      <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Eco, assistente do Radar"><span class="mi scan-nav-av"></span><span class="mt"><b>Eco</b><small>assistente do Radar</small></span></button>
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
       <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Retenção</span></button>
@@ -7895,7 +7895,7 @@ async function scanBasico(pergunta) {
     const r = await agendamentosScan(P).catch(() => null); const f = fatur(lista, P);
     return { rosto: semResp.length ? 'surpreso' : 'feliz', texto: `${P.nome[0].toUpperCase() + P.nome.slice(1)}:\n• **${total}** ${total === 1 ? 'conversa nova' : 'conversas novas'}${variacaoScan(total, listaAnt?.length ?? null)}\n${r ? `• **${r.agendaram}** ${r.agendaram === 1 ? 'agendou' : 'agendaram'} (${r.agendaram} de ${r.de}, ${pctTxt(r.agendaram, r.de)})\n` : ''}• **${brl(f.soma)}** faturados em ${f.n} ${f.n === 1 ? 'compra' : 'compras'}\n• **${semResp.length}** esperando resposta agora\n• **${semFollow.length}** sem follow-up\n• **${estado.tarefasAbertas || 0}** ${estado.tarefasAbertas === 1 ? 'tarefa' : 'tarefas'} pra hoje\n\n${semResp.length ? 'Minha dica: responda primeiro quem está esperando.' : semFollow.length ? 'Minha dica: chame de novo quem parou de responder.' : 'Tudo em dia por aqui!'}${filtro}` };
   }
-  return { rosto: 'pensando', texto: 'Estou no **modo básico**: respondo com os números do Radar quando a pergunta tem palavras como agendamento, faturamento, funil, clientes, campanha, origem, tempo de resposta, retenção, follow-up ou sem resposta. Dá pra dizer o período: hoje, ontem, semana, semana passada, mês, mês passado ou “30 dias”. Pra eu entender qualquer pergunta, falta ligar a IA do Eco.', sugs: SCAN_BASICO_PERGUNTAS };
+  return { rosto: 'pensando', texto: 'Não entendi essa pergunta. Eu respondo com os números do Radar quando a pergunta fala de agendamento, faturamento, funil, clientes, campanha, origem, tempo de resposta, retenção, follow-up ou quem está sem resposta. Dá pra dizer o período: hoje, ontem, semana, semana passada, mês, mês passado ou “30 dias”. Ou toque numa das perguntas abaixo:', sugs: SCAN_BASICO_PERGUNTAS };
 }
 async function criarTarefasFollow(lista) {
   const hoje = new Date().toLocaleDateString('en-CA');
@@ -7978,7 +7978,7 @@ function desenharChat() {
     </div>
     <form class="scan-campo" id="scan-form"><textarea rows="1" placeholder="Pergunte pro Eco…" aria-label="Pergunta pro Eco" maxlength="600" ${scanEst.enviando ? 'disabled' : ''}></textarea>
       <button class="btn" type="submit" aria-label="Enviar" ${scanEst.enviando ? 'disabled' : ''}>${icone('enviar', 16)}</button></form>
-    <p class="scan-uso">${scanEst.semIA ? 'Modo básico · sem IA' : (scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
+    <p class="scan-uso">${scanEst.semIA ? 'Assistente do Radar' : (scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
   const lista = $('scan-msgs'); lista.scrollTop = lista.scrollHeight;
   $('scan-fechar').addEventListener('click', fecharScan);
   $('eco-rever')?.addEventListener('click', () => { fecharScan(); abrirIntroScan(); });
