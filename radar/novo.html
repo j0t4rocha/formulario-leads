@@ -1240,6 +1240,26 @@
   .scan-plano { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border: 1px solid var(--verde-bd); border-radius: 12px; background: var(--verde-bg); }
   .scan-plano > span:first-child { color: var(--verde-claro); } .scan-plano b { display: block; font-size: 13px; } .scan-plano small { font-size: 12px; color: var(--tx2); }
   .scan-plano .btn { margin-left: auto; min-height: 34px; padding: 6px 10px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; flex: none; text-decoration: none; }
+  /* faixa de avisos no topo do painel (todas as abas) */
+  .avisos-topo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .avisos-topo[hidden] { display: none; }
+  .aviso-topo { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 16px; border-radius: 14px; background: linear-gradient(90deg, rgba(16,185,129,.20), rgba(16,185,129,.07)); border: 1px solid var(--verde-bd); }
+  .aviso-topo.urgente { background: linear-gradient(90deg, rgba(245,158,11,.20), rgba(245,158,11,.06)); border-color: rgba(245,158,11,.55); }
+  .aviso-topo .aviso-ic { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--verde-bg); color: var(--verde-claro); }
+  .aviso-topo.urgente .aviso-ic { background: rgba(245,158,11,.16); color: #F59E0B; }
+  .aviso-topo .aviso-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .aviso-topo .aviso-tx b { font-size: 15px; color: var(--tx); }
+  .aviso-topo .aviso-tx b .aviso-n { color: var(--verde-claro); font-size: 17px; }
+  .aviso-topo.urgente .aviso-tx b .aviso-n { color: #F59E0B; }
+  .aviso-topo .aviso-tx span { font-size: 13px; color: var(--tx2); }
+  .aviso-topo .aviso-bts { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+  .aviso-topo .aviso-bts .btn { min-height: 38px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+  .aviso-topo .aviso-mais { background: none; border: none; color: var(--verde-claro); font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px 4px; white-space: nowrap; }
+  .aviso-topo .aviso-x { background: none; border: none; color: var(--tx2); cursor: pointer; width: 32px; height: 32px; border-radius: 8px; font-size: 20px; line-height: 1; }
+  .aviso-topo .aviso-x:hover { background: var(--campo); color: var(--tx); }
+  @media (max-width: 720px) { .aviso-topo { flex-wrap: wrap; } .aviso-topo .aviso-tx { flex-basis: calc(100% - 60px); } .aviso-topo .aviso-bts { width: 100%; justify-content: flex-end; } }
+  html[data-tema="claro"] .aviso-topo .aviso-tx b .aviso-n { color: var(--verde); }
+  html[data-tema="claro"] .aviso-topo.urgente .aviso-tx b .aviso-n, html[data-tema="claro"] .aviso-topo.urgente .aviso-ic { color: #B45309; }
   .scan-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .scan-acoes .btn-sec { min-height: 34px; padding: 6px 10px; font-size: 13px; }
   .scan-pensando { display: flex; gap: 4px; } .scan-pensando i { width: 7px; height: 7px; border-radius: 50%; background: var(--tx3); animation: scanPisca 1.2s infinite; }
   .scan-pensando i:nth-child(2) { animation-delay: .2s; } .scan-pensando i:nth-child(3) { animation-delay: .4s; }
@@ -1444,6 +1464,7 @@
   </nav>
 
   <main>
+    <div class="avisos-topo" id="avisos-topo" role="region" aria-label="Avisos importantes" hidden></div>
     <div class="topo">
       <div class="topo-tit"><span class="logo-av" id="topo-logo" aria-hidden="true"></span><div><h1 id="titulo">Resultados</h1><p id="subtitulo"></p></div></div>
       <div class="topo-acoes">
@@ -2211,7 +2232,7 @@ function abrirArvoreCampanhas(bt, redesenhar) {
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
 function desenhar() {
-  if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); }
+  if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); setTimeout(desenharAvisos, 0); if (desenhar._siteAvisos !== estado.site) { desenhar._siteAvisos = estado.site; setTimeout(() => atualizarAvisos(false), 0); } }
   ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe', 'ajustes'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
   $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Automações', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
   aplicarMenu();
@@ -3336,7 +3357,7 @@ async function atualizarListaConversas() {
   const { data } = await sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000);
   if (!data) return;
   definirContatos(data);
-  atualizarBadges(); atualizarScan();
+  atualizarBadges(); atualizarScan(); desenharAvisos();
   const lista = listaConversas(estado.contatos);
   const itens = document.querySelector('.conv-lista .itens'); if (!itens) return;
   itens.innerHTML = lista.map(itemConversa).join('') || '<div class="vazio" style="padding:16px">Nenhuma conversa ainda.</div>';
@@ -3351,6 +3372,100 @@ async function atualizarRecados() {
   definirContatos(data); atualizarBadges(); atualizarScan();
 }
 setInterval(atualizarRecados, 60000);
+
+// ================= Faixa de avisos no topo (todas as abas) =================
+// Mesmos disparos que o Eco fazia (sem resposta e sem follow-up) + falha no envio de eventos pra Meta.
+// Pra tirar o aviso da Meta: AVISO_META = false.
+const AVISO_META = true;
+const avisosEst = { metaFalhas: null, followAbertos: new Set(), mostrarTodos: false };
+const chaveAvisosFechados = () => 'radar-avisos-fechados:' + (estado.perfil?.user_id || '') + ':' + (estado.site || '');
+function avisosFechados() { try { return JSON.parse(localStorage.getItem(chaveAvisosFechados()) || '{}'); } catch (_) { return {}; } }
+function fecharAviso(tipo, id) { const f = avisosFechados(); f[tipo] = id; try { localStorage.setItem(chaveAvisosFechados(), JSON.stringify(f)); } catch (_) {} desenharAvisos(); }
+const podeVerConversasAviso = () => ehAdmin() || acessosDe(siteAtual()).conversas !== 'off';
+function listaAvisos() {
+  if (!estado.site || !estado.perfil || estado.novoCliente) return [];
+  const r = [];
+  if (podeVerConversasAviso()) {
+    const cs = (estado.contatos || []).filter((c) => !c.importado);
+    const agora = Date.now();
+    const quandoC = (c) => new Date(c.ultima_msg_em || c.atualizado_em).getTime();
+    const primeira = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem)[0]?.id;
+    const semResp = cs.filter((c) => c.ultima_direcao === 'entrada' && agora - quandoC(c) > 30 * 60e3);
+    const semFollow = cs.filter((c) => c.ultima_direcao === 'saida' && (!c.etapa_id || c.etapa_id === primeira) && !c.auto_pausado
+      && agora - quandoC(c) > 864e5 && agora - quandoC(c) < 7 * 864e5 && !avisosEst.followAbertos.has(c.id));
+    if (semResp.length) r.push({ tipo: 'sem-resposta', id: 'sem-resposta-' + semResp.length, urgente: true, ic: 'm_conversas', n: semResp.length,
+      titulo: semResp.length === 1 ? 'pessoa mandou mensagem e ninguém respondeu' : 'pessoas mandaram mensagem e ninguém respondeu',
+      texto: 'Quanto mais demora, menos agenda. Responder agora ainda dá tempo.', bt: 'Ver conversas',
+      acao: () => { telaConversas._aba = 'sem'; irPara('conversas'); } });
+    if (semFollow.length) r.push({ tipo: 'follow', id: 'follow-' + semFollow.length, ic: 'm_tarefas', n: semFollow.length,
+      titulo: semFollow.length === 1 ? 'pessoa está sem follow-up' : 'pessoas estão sem follow-up',
+      texto: 'Responderam, pararam de falar e ninguém chamou de novo. Uma mensagem curta costuma trazer parte delas de volta.',
+      bt: `Criar ${semFollow.length === 1 ? 'tarefa' : 'tarefas'} de follow-up`, acao: (bt) => criarTarefasFollowAviso(semFollow, bt) });
+  }
+  const mf = avisosEst.metaFalhas;
+  if (AVISO_META && ehAdmin() && mf && mf.falhas > 0) {
+    const desde = mf.desde ? new Date(mf.desde).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+    const motivo = String(mf.codigo) === '190'
+      ? 'O token da API de Conversões está vazio ou inválido, então agendamentos e clientes não chegam na Meta.'
+      : `A Meta recusou os eventos${mf.codigo ? ` (código ${mf.codigo})` : ''}. Confira o token e o ID do pixel.`;
+    r.splice(r[0]?.tipo === 'sem-resposta' ? 1 : 0, 0, { tipo: 'meta', id: 'meta-' + mf.falhas, urgente: true, ic: 'meta', n: mf.falhas,
+      titulo: mf.falhas === 1 ? 'evento recusado pela Meta' : 'eventos recusados pela Meta',
+      texto: `${motivo}${desde ? ` Desde ${desde}.` : ''}`, bt: 'Trocar o token', acao: () => irParaTokenMeta() });
+  }
+  const fechados = avisosFechados();
+  return r.filter((a) => fechados[a.tipo] !== a.id);
+}
+function desenharAvisos() {
+  const box = $('avisos-topo'); if (!box) return;
+  const lista = listaAvisos();
+  if (!lista.length) { box.hidden = true; box.innerHTML = ''; avisosEst.mostrarTodos = false; return; }
+  const vis = avisosEst.mostrarTodos ? lista : lista.slice(0, 1);
+  const resto = lista.length - vis.length;
+  box.innerHTML = vis.map((a, i) => `<div class="aviso-topo${a.urgente ? ' urgente' : ''}" data-aviso="${a.tipo}">
+      <div class="aviso-ic">${icone(a.ic, 18)}</div>
+      <div class="aviso-tx"><b><span class="aviso-n">${a.n}</span> ${esc(a.titulo)}</b><span>${esc(a.texto)}</span></div>
+      <div class="aviso-bts">${i === 0 && resto ? `<button class="aviso-mais" type="button" data-aviso-mais>+${resto} ${resto === 1 ? 'aviso' : 'avisos'}</button>` : ''}
+        <button class="btn" type="button" data-aviso-bt="${a.tipo}">${esc(a.bt)}</button>
+        <button class="aviso-x" type="button" data-aviso-x="${a.tipo}" aria-label="Esconder este aviso" title="Esconder até o número mudar">×</button></div>
+    </div>`).join('');
+  box.hidden = false;
+  box.querySelectorAll('[data-aviso-bt]').forEach((b) => b.addEventListener('click', () => lista.find((a) => a.tipo === b.dataset.avisoBt)?.acao(b)));
+  box.querySelectorAll('[data-aviso-x]').forEach((b) => b.addEventListener('click', () => { const a = lista.find((x) => x.tipo === b.dataset.avisoX); if (a) fecharAviso(a.tipo, a.id); }));
+  box.querySelector('[data-aviso-mais]')?.addEventListener('click', () => { avisosEst.mostrarTodos = true; desenharAvisos(); });
+}
+async function criarTarefasFollowAviso(lista, bt) {
+  if (bt) bt.disabled = true;
+  const hoje = new Date().toLocaleDateString('en-CA');
+  const linhas = lista.slice(0, 50).map((c) => ({ site_id: estado.site, contato_id: c.id, tipo: 'manual', titulo: `Follow-up: ${c.nome || telefoneBonito(c.telefone)}`.slice(0, 120), vence_em: hoje, nota: 'Criada pelo aviso de follow-up' }));
+  const { error } = await sb.from('tarefas').insert(linhas);
+  if (bt) bt.disabled = false;
+  if (error) return toast('Não consegui criar as tarefas: ' + error.message, true);
+  linhas.forEach((l) => avisosEst.followAbertos.add(l.contato_id));
+  estado.tarefasAbertas = (estado.tarefasAbertas || 0) + linhas.length; atualizarBadges();
+  toast(`${linhas.length} ${linhas.length === 1 ? 'tarefa criada' : 'tarefas criadas'} pra hoje`);
+  irPara('rotina');
+}
+function irParaTokenMeta() {
+  irPara('config');
+  let n = 0;
+  const achar = () => { const t = $('cf-token'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); return; } if (++n < 30) setTimeout(achar, 150); };
+  setTimeout(achar, 150);
+}
+async function atualizarAvisos(buscarContatos = true) {
+  if (document.hidden || !estado.site || !estado.perfil) return;
+  const site = estado.site;
+  const tarefas = sb.from('tarefas').select('contato_id').eq('site_id', site).eq('status', 'aberta').like('titulo', 'Follow-up:%').limit(1000);
+  const meta = AVISO_META && ehAdmin() ? sb.rpc('meta_falhas', { p_site: site }) : Promise.resolve({ data: null });
+  const contatos = buscarContatos && estado.tela !== 'conversas'
+    ? sb.from('contatos').select('*').eq('site_id', site).order('atualizado_em', { ascending: false }).limit(1000) : Promise.resolve({ data: null });
+  const [t, m, c] = await Promise.all([tarefas, meta, contatos].map((p) => Promise.resolve(p).catch(() => ({ data: null }))));
+  if (estado.site !== site) return;
+  if (t?.data) avisosEst.followAbertos = new Set(t.data.map((x) => x.contato_id));
+  avisosEst.metaFalhas = m?.data || null;
+  if (c?.data) { definirContatos(c.data); atualizarBadges(); }
+  desenharAvisos();
+}
+setInterval(() => atualizarAvisos(true), 60000);
 
 // ================= CRM =================
 function cardCRM(c, etapas, e) {
