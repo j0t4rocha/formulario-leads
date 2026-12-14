@@ -1054,7 +1054,7 @@
   .menu-eu .eu-olho { width: auto; flex: none; color: var(--tx3); padding: 7px; }
   .menu-eu .eu-olho:hover { color: var(--verde-claro); }
   .menu-eu .eu-criar { color: var(--verde-claro); font-size: 13.5px; padding: 8px; }
-  #app.menu-mini nav .eu-topo { justify-content: center; padding: 6px 0; } #app.menu-mini nav .eu-topo-txt, #app.menu-mini nav .eu-topo-seta { display: none; }
+  #app.menu-mini nav .eu-topo { justify-content: center; padding: 6px 0; } #app.menu-mini nav .eu-topo .eu-topo-txt, #app.menu-mini nav .eu-topo-seta { display: none; } /* o nome some só no botão do menu recolhido, não no menu da conta */
   #app.menu-mini .menu-eu { left: 10px; right: auto; width: 220px; }
   nav .menu button.trancado-menu .mt, nav .menu button.trancado-menu .mi { opacity: .6; }
   .tranca { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--tx3); }
@@ -1200,6 +1200,7 @@
 
   .scan-nav { display: flex !important; align-items: center; gap: 12px !important; padding: 10px 12px !important; margin-bottom: 6px; border: 1px solid var(--verde-bd) !important; background: var(--verde-bg) !important; color: var(--tx) !important; border-radius: 14px !important; min-height: 52px !important; }
   .scan-nav:hover { border-color: var(--verde) !important; }
+  .scan-nav.oculto { display: none !important; } /* Eco pausado: o atalho some do menu */
   .scan-nav .scan-nav-av { width: 34px; height: 34px; border-radius: 10px; background: #10B981; display: grid !important; place-items: center; flex: none; opacity: 1 !important; }
   .scan-nav .scan-nav-av .scan-rosto { width: 28px; height: 21px; }
   .scan-nav .mt { display: flex; flex-direction: column; line-height: 1.2; } .scan-nav .mt b { font-size: 14px; } .scan-nav .mt small { font-size: 12px; color: var(--verde-claro); font-weight: 500; }
@@ -1239,6 +1240,26 @@
   .scan-plano { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border: 1px solid var(--verde-bd); border-radius: 12px; background: var(--verde-bg); }
   .scan-plano > span:first-child { color: var(--verde-claro); } .scan-plano b { display: block; font-size: 13px; } .scan-plano small { font-size: 12px; color: var(--tx2); }
   .scan-plano .btn { margin-left: auto; min-height: 34px; padding: 6px 10px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; flex: none; text-decoration: none; }
+  /* faixa de avisos no topo do painel (todas as abas) */
+  .avisos-topo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .avisos-topo[hidden] { display: none; }
+  .aviso-topo { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 16px; border-radius: 14px; background: linear-gradient(90deg, rgba(16,185,129,.20), rgba(16,185,129,.07)); border: 1px solid var(--verde-bd); }
+  .aviso-topo.urgente { background: linear-gradient(90deg, rgba(245,158,11,.20), rgba(245,158,11,.06)); border-color: rgba(245,158,11,.55); }
+  .aviso-topo .aviso-ic { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--verde-bg); color: var(--verde-claro); }
+  .aviso-topo.urgente .aviso-ic { background: rgba(245,158,11,.16); color: #F59E0B; }
+  .aviso-topo .aviso-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .aviso-topo .aviso-tx b { font-size: 15px; color: var(--tx); }
+  .aviso-topo .aviso-tx b .aviso-n { color: var(--verde-claro); font-size: 17px; }
+  .aviso-topo.urgente .aviso-tx b .aviso-n { color: #F59E0B; }
+  .aviso-topo .aviso-tx span { font-size: 13px; color: var(--tx2); }
+  .aviso-topo .aviso-bts { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+  .aviso-topo .aviso-bts .btn { min-height: 38px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+  .aviso-topo .aviso-mais { background: none; border: none; color: var(--verde-claro); font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px 4px; white-space: nowrap; }
+  .aviso-topo .aviso-x { background: none; border: none; color: var(--tx2); cursor: pointer; width: 32px; height: 32px; border-radius: 8px; font-size: 20px; line-height: 1; }
+  .aviso-topo .aviso-x:hover { background: var(--campo); color: var(--tx); }
+  @media (max-width: 720px) { .aviso-topo { flex-wrap: wrap; } .aviso-topo .aviso-tx { flex-basis: calc(100% - 60px); } .aviso-topo .aviso-bts { width: 100%; justify-content: flex-end; } }
+  html[data-tema="claro"] .aviso-topo .aviso-tx b .aviso-n { color: var(--verde); }
+  html[data-tema="claro"] .aviso-topo.urgente .aviso-tx b .aviso-n, html[data-tema="claro"] .aviso-topo.urgente .aviso-ic { color: #B45309; }
   .scan-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .scan-acoes .btn-sec { min-height: 34px; padding: 6px 10px; font-size: 13px; }
   .scan-pensando { display: flex; gap: 4px; } .scan-pensando i { width: 7px; height: 7px; border-radius: 50%; background: var(--tx3); animation: scanPisca 1.2s infinite; }
   .scan-pensando i:nth-child(2) { animation-delay: .2s; } .scan-pensando i:nth-child(3) { animation-delay: .4s; }
@@ -1417,7 +1438,7 @@
     <button type="button" class="eu-topo" id="bt-eu" aria-haspopup="menu" aria-expanded="false"><span class="eu-topo-av" id="eu-topo-av" aria-hidden="true"></span><span class="eu-topo-txt"><b id="eu-topo-nome"></b><small id="eu-topo-plano"></small></span><span class="eu-topo-seta" data-ic="seta_baixo"></span></button>
     <div class="menu-eu oculto" id="menu-eu" role="menu"></div>
     <div class="menu">
-      <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Eco, sua IA assistente"><span class="mi scan-nav-av"></span><span class="mt"><b>Eco</b><small>sua IA assistente</small></span></button>
+      <button type="button" class="scan-nav" id="menu-scan" aria-label="Abrir o Eco, assistente do Radar"><span class="mi scan-nav-av"></span><span class="mt"><b>Eco</b><small>assistente do Radar</small></span></button>
       <div class="grupo">Visão geral</div>
       <button data-tela="dashboard" class="ativo"><span class="mi" data-ic="m_resultados"></span><span class="mt">Resultados</span></button>
       <button data-tela="clientes"><span class="mi" data-ic="m_clientes"></span><span class="mt">Retenção</span></button>
@@ -1443,6 +1464,7 @@
   </nav>
 
   <main>
+    <div class="avisos-topo" id="avisos-topo" role="region" aria-label="Avisos importantes" hidden></div>
     <div class="topo">
       <div class="topo-tit"><span class="logo-av" id="topo-logo" aria-hidden="true"></span><div><h1 id="titulo">Resultados</h1><p id="subtitulo"></p></div></div>
       <div class="topo-acoes">
@@ -2210,7 +2232,7 @@ function abrirArvoreCampanhas(bt, redesenhar) {
 function valoresDe(campo) { return [...new Set(estado.contatos.map((c) => c[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')); }
 
 function desenhar() {
-  if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); }
+  if (estado.perfil) { aplicarEquipe(); setTimeout(atualizarScan, 0); setTimeout(desenharAvisos, 0); if (desenhar._siteAvisos !== estado.site) { desenhar._siteAvisos = estado.site; setTimeout(() => atualizarAvisos(false), 0); } }
   ['dashboard', 'clientes', 'rotina', 'conversas', 'crm', 'ia', 'links', 'modelos', 'config', 'acessos', 'equipe', 'ajustes'].forEach((t) => $('tela-' + t).classList.toggle('oculto', t !== estado.tela));
   $('titulo').textContent = { dashboard: 'Resultados', clientes: 'Retenção', rotina: 'Tarefas', conversas: 'Conversas', crm: 'Funil', ia: 'Atendente IA 24h', links: 'Links rastreáveis', modelos: 'Automações', config: 'Configurações', acessos: 'Acessos dos clientes', equipe: 'Equipe', ajustes: 'Configurações' }[estado.tela];
   aplicarMenu();
@@ -3335,7 +3357,7 @@ async function atualizarListaConversas() {
   const { data } = await sb.from('contatos').select('*').eq('site_id', estado.site).order('atualizado_em', { ascending: false }).limit(1000);
   if (!data) return;
   definirContatos(data);
-  atualizarBadges(); atualizarScan();
+  atualizarBadges(); atualizarScan(); desenharAvisos();
   const lista = listaConversas(estado.contatos);
   const itens = document.querySelector('.conv-lista .itens'); if (!itens) return;
   itens.innerHTML = lista.map(itemConversa).join('') || '<div class="vazio" style="padding:16px">Nenhuma conversa ainda.</div>';
@@ -3350,6 +3372,100 @@ async function atualizarRecados() {
   definirContatos(data); atualizarBadges(); atualizarScan();
 }
 setInterval(atualizarRecados, 60000);
+
+// ================= Faixa de avisos no topo (todas as abas) =================
+// Mesmos disparos que o Eco fazia (sem resposta e sem follow-up) + falha no envio de eventos pra Meta.
+// Pra tirar o aviso da Meta: AVISO_META = false.
+const AVISO_META = true;
+const avisosEst = { metaFalhas: null, followAbertos: new Set(), mostrarTodos: false };
+const chaveAvisosFechados = () => 'radar-avisos-fechados:' + (estado.perfil?.user_id || '') + ':' + (estado.site || '');
+function avisosFechados() { try { return JSON.parse(localStorage.getItem(chaveAvisosFechados()) || '{}'); } catch (_) { return {}; } }
+function fecharAviso(tipo, id) { const f = avisosFechados(); f[tipo] = id; try { localStorage.setItem(chaveAvisosFechados(), JSON.stringify(f)); } catch (_) {} desenharAvisos(); }
+const podeVerConversasAviso = () => ehAdmin() || acessosDe(siteAtual()).conversas !== 'off';
+function listaAvisos() {
+  if (!estado.site || !estado.perfil || estado.novoCliente) return [];
+  const r = [];
+  if (podeVerConversasAviso()) {
+    const cs = (estado.contatos || []).filter((c) => !c.importado);
+    const agora = Date.now();
+    const quandoC = (c) => new Date(c.ultima_msg_em || c.atualizado_em).getTime();
+    const primeira = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem)[0]?.id;
+    const semResp = cs.filter((c) => c.ultima_direcao === 'entrada' && agora - quandoC(c) > 30 * 60e3);
+    const semFollow = cs.filter((c) => c.ultima_direcao === 'saida' && (!c.etapa_id || c.etapa_id === primeira) && !c.auto_pausado
+      && agora - quandoC(c) > 864e5 && agora - quandoC(c) < 7 * 864e5 && !avisosEst.followAbertos.has(c.id));
+    if (semResp.length) r.push({ tipo: 'sem-resposta', id: 'sem-resposta-' + semResp.length, urgente: true, ic: 'm_conversas', n: semResp.length,
+      titulo: semResp.length === 1 ? 'pessoa mandou mensagem e ninguém respondeu' : 'pessoas mandaram mensagem e ninguém respondeu',
+      texto: 'Quanto mais demora, menos agenda. Responder agora ainda dá tempo.', bt: 'Ver conversas',
+      acao: () => { telaConversas._aba = 'sem'; irPara('conversas'); } });
+    if (semFollow.length) r.push({ tipo: 'follow', id: 'follow-' + semFollow.length, ic: 'm_tarefas', n: semFollow.length,
+      titulo: semFollow.length === 1 ? 'pessoa está sem follow-up' : 'pessoas estão sem follow-up',
+      texto: 'Responderam, pararam de falar e ninguém chamou de novo. Uma mensagem curta costuma trazer parte delas de volta.',
+      bt: `Criar ${semFollow.length === 1 ? 'tarefa' : 'tarefas'} de follow-up`, acao: (bt) => criarTarefasFollowAviso(semFollow, bt) });
+  }
+  const mf = avisosEst.metaFalhas;
+  if (AVISO_META && ehAdmin() && mf && mf.falhas > 0) {
+    const desde = mf.desde ? new Date(mf.desde).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+    const motivo = String(mf.codigo) === '190'
+      ? 'O token da API de Conversões está vazio ou inválido, então agendamentos e clientes não chegam na Meta.'
+      : `A Meta recusou os eventos${mf.codigo ? ` (código ${mf.codigo})` : ''}. Confira o token e o ID do pixel.`;
+    r.splice(r[0]?.tipo === 'sem-resposta' ? 1 : 0, 0, { tipo: 'meta', id: 'meta-' + mf.falhas, urgente: true, ic: 'meta', n: mf.falhas,
+      titulo: mf.falhas === 1 ? 'evento recusado pela Meta' : 'eventos recusados pela Meta',
+      texto: `${motivo}${desde ? ` Desde ${desde}.` : ''}`, bt: 'Trocar o token', acao: () => irParaTokenMeta() });
+  }
+  const fechados = avisosFechados();
+  return r.filter((a) => fechados[a.tipo] !== a.id);
+}
+function desenharAvisos() {
+  const box = $('avisos-topo'); if (!box) return;
+  const lista = listaAvisos();
+  if (!lista.length) { box.hidden = true; box.innerHTML = ''; avisosEst.mostrarTodos = false; return; }
+  const vis = avisosEst.mostrarTodos ? lista : lista.slice(0, 1);
+  const resto = lista.length - vis.length;
+  box.innerHTML = vis.map((a, i) => `<div class="aviso-topo${a.urgente ? ' urgente' : ''}" data-aviso="${a.tipo}">
+      <div class="aviso-ic">${icone(a.ic, 18)}</div>
+      <div class="aviso-tx"><b><span class="aviso-n">${a.n}</span> ${esc(a.titulo)}</b><span>${esc(a.texto)}</span></div>
+      <div class="aviso-bts">${i === 0 && resto ? `<button class="aviso-mais" type="button" data-aviso-mais>+${resto} ${resto === 1 ? 'aviso' : 'avisos'}</button>` : ''}
+        <button class="btn" type="button" data-aviso-bt="${a.tipo}">${esc(a.bt)}</button>
+        <button class="aviso-x" type="button" data-aviso-x="${a.tipo}" aria-label="Esconder este aviso" title="Esconder até o número mudar">×</button></div>
+    </div>`).join('');
+  box.hidden = false;
+  box.querySelectorAll('[data-aviso-bt]').forEach((b) => b.addEventListener('click', () => lista.find((a) => a.tipo === b.dataset.avisoBt)?.acao(b)));
+  box.querySelectorAll('[data-aviso-x]').forEach((b) => b.addEventListener('click', () => { const a = lista.find((x) => x.tipo === b.dataset.avisoX); if (a) fecharAviso(a.tipo, a.id); }));
+  box.querySelector('[data-aviso-mais]')?.addEventListener('click', () => { avisosEst.mostrarTodos = true; desenharAvisos(); });
+}
+async function criarTarefasFollowAviso(lista, bt) {
+  if (bt) bt.disabled = true;
+  const hoje = new Date().toLocaleDateString('en-CA');
+  const linhas = lista.slice(0, 50).map((c) => ({ site_id: estado.site, contato_id: c.id, tipo: 'manual', titulo: `Follow-up: ${c.nome || telefoneBonito(c.telefone)}`.slice(0, 120), vence_em: hoje, nota: 'Criada pelo aviso de follow-up' }));
+  const { error } = await sb.from('tarefas').insert(linhas);
+  if (bt) bt.disabled = false;
+  if (error) return toast('Não consegui criar as tarefas: ' + error.message, true);
+  linhas.forEach((l) => avisosEst.followAbertos.add(l.contato_id));
+  estado.tarefasAbertas = (estado.tarefasAbertas || 0) + linhas.length; atualizarBadges();
+  toast(`${linhas.length} ${linhas.length === 1 ? 'tarefa criada' : 'tarefas criadas'} pra hoje`);
+  irPara('rotina');
+}
+function irParaTokenMeta() {
+  irPara('config');
+  let n = 0;
+  const achar = () => { const t = $('cf-token'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); return; } if (++n < 30) setTimeout(achar, 150); };
+  setTimeout(achar, 150);
+}
+async function atualizarAvisos(buscarContatos = true) {
+  if (document.hidden || !estado.site || !estado.perfil) return;
+  const site = estado.site;
+  const tarefas = sb.from('tarefas').select('contato_id').eq('site_id', site).eq('status', 'aberta').like('titulo', 'Follow-up:%').limit(1000);
+  const meta = AVISO_META && ehAdmin() ? sb.rpc('meta_falhas', { p_site: site }) : Promise.resolve({ data: null });
+  const contatos = buscarContatos && estado.tela !== 'conversas'
+    ? sb.from('contatos').select('*').eq('site_id', site).order('atualizado_em', { ascending: false }).limit(1000) : Promise.resolve({ data: null });
+  const [t, m, c] = await Promise.all([tarefas, meta, contatos].map((p) => Promise.resolve(p).catch(() => ({ data: null }))));
+  if (estado.site !== site) return;
+  if (t?.data) avisosEst.followAbertos = new Set(t.data.map((x) => x.contato_id));
+  avisosEst.metaFalhas = m?.data || null;
+  if (c?.data) { definirContatos(c.data); atualizarBadges(); }
+  desenharAvisos();
+}
+setInterval(() => atualizarAvisos(true), 60000);
 
 // ================= CRM =================
 function cardCRM(c, etapas, e) {
@@ -6938,7 +7054,7 @@ async function abrirSeuPlano() {
           ${lim('Números de WhatsApp', uso.numeros, a.limites.numeros, uso.numeros >= a.limites.numeros ? 'Precisa de outra unidade? Peça pra liberar mais um número.' : '')}
           ${lim('Atendentes', uso.atendentes, a.limites.atendentes, uso.atendentes < a.limites.atendentes ? `Você pode ter mais ${a.limites.atendentes - uso.atendentes} ${a.limites.atendentes - uso.atendentes === 1 ? 'pessoa' : 'pessoas'}.` : 'Chegou no limite de atendentes.')}
           ${a.modulos.ia ? lim('Conversas da IA neste mês', uso.ia_conversas, a.limites.ia_conversas, '') : ''}
-          ${lim('Perguntas pro Eco neste mês', uso.scan_perguntas ?? 0, a.limites.scan_perguntas, '')}
+          ${ECO_PAUSADO ? '' : lim('Perguntas pro Eco neste mês', uso.scan_perguntas ?? 0, a.limites.scan_perguntas, '')}
         </div>` : '<p class="ajuda" style="margin:0">Carregando o uso…</p>'}
         <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button>
           ${ehAdmin() ? `<button class="btn" type="button" data-editar>${icone('chaves', 16)} Editar acessos</button>` : `<a class="btn" href="${esc(linkLiberar('mais recursos'))}" target="_blank" rel="noopener">${icone('subir', 16)} Quero mais recursos</a>`}</div>
@@ -7627,11 +7743,16 @@ const SCAN_INTRO = [
   { cena: 'recado', sobre: 'Recados na hora certa', titulo: 'Ele vigia o seu atendimento', texto: 'Quando alguém manda mensagem e fica sem resposta, ou some no meio da conversa sem follow-up, o Eco avisa ali no cantinho da tela, antes de o cliente esfriar.' },
   { cena: 'numeros', sobre: 'Pergunte o que quiser', titulo: 'Números de verdade, em segundos', texto: '“Como está nossa taxa de agendamento?” “De onde vieram os clientes do mês?” Ele busca no Radar e responde com o número e a porcentagem, sem você montar relatório.' },
   { cena: 'foguete', sobre: 'Acelere suas vendas', titulo: 'Ele mostra o próximo passo', texto: 'Além dos números, o Eco recomenda o que fazer pra vender mais: quem chamar hoje, qual campanha está trazendo cliente de verdade e o que está travando o seu funil.' },
-  { cena: 'ligar', sobre: 'Tudo pronto', titulo: 'Vamos ligar o seu Eco?', texto: 'Leva menos de 2 minutos. Depois disso ele já começa a cuidar da sua conta.', botao: true },
+  { cena: 'ligar', sobre: 'Tudo pronto', titulo: 'Vamos ligar o seu Eco?', texto: 'Leva menos de 2 minutos. Depois disso ele já começa a cuidar da sua conta.', botao: true, oculto: true }, // escondido a pedido do Jota (14/12); o botão de ligar passa pro último slide visível
 ];
+const scanIntroVisivel = () => SCAN_INTRO.filter((p) => !p.oculto);
 
 const chaveScanLigado = () => 'radar-scan-ligado:' + (estado.perfil?.user_id || '') + ':' + (estado.site || '');
+// Eco pausado a pedido do Jota (14/12): sem botão no canto, sem recados e sem atalho no menu. Pra voltar, troque para false.
+const ECO_PAUSADO = true;
+if (ECO_PAUSADO) document.getElementById('menu-scan')?.classList.add('oculto');
 function scanLigado() {
+  if (ECO_PAUSADO) return false;
   let marcado = false; try { marcado = localStorage.getItem(chaveScanLigado()) === '1'; } catch (_) { marcado = !!scanEst.ligadoMem; }
   if (acessosDe(siteAtual()).ia_chave_propria) return !!estado.iaChave?.tem && (marcado || !!scanEst.ligadoMem);
   return marcado || !!scanEst.ligadoMem;
@@ -7648,22 +7769,24 @@ function trocarCena(palco, nome, sentido) {
   palco.appendChild(nova); requestAnimationFrame(() => requestAnimationFrame(() => nova.classList.remove('entra-' + sentido)));
 }
 function abrirIntroScan() {
+  if (ECO_PAUSADO) return;
+  const partes = scanIntroVisivel();
   const dlg = document.createElement('dialog'); dlg.className = 'scan-intro';
   dlg.setAttribute('aria-label', 'Conheça o Eco, o assistente do Radar');
   dlg.innerHTML = `<button class="scan-x si-fechar" type="button" aria-label="Fechar">×</button>
     <div class="si-palco" id="si-palco" aria-hidden="true"></div>
     <div class="si-rolo" id="si-rolo" tabindex="0">
-      ${SCAN_INTRO.map((p, i) => `<section class="si-parte" data-i="${i}"><p class="si-sobre">${esc(p.sobre)}</p><h2>${esc(p.titulo)}</h2><p class="si-texto">${esc(p.texto)}</p>
-        ${p.botao ? `<button class="btn si-ligar" type="button" id="si-ligar">${icone('raio', 18)} Ligar assistente Eco</button>` : i === 0 ? '<p class="si-dica">Role pra conhecer ↓</p>' : ''}</section>`).join('')}
+      ${partes.map((p, i) => `<section class="si-parte" data-i="${i}"><p class="si-sobre">${esc(p.sobre)}</p><h2>${esc(p.titulo)}</h2><p class="si-texto">${esc(p.texto)}</p>
+        ${p.botao || (i === partes.length - 1 && !partes.some((x) => x.botao)) ? `<button class="btn si-ligar" type="button" id="si-ligar">${icone('raio', 18)} Ligar assistente Eco</button>` : i === 0 ? '<p class="si-dica">Role pra conhecer ↓</p>' : ''}</section>`).join('')}
     </div>
-    <div class="si-pontos" aria-hidden="true">${SCAN_INTRO.map((_, i) => `<i data-p="${i}"></i>`).join('')}</div>`;
+    <div class="si-pontos" aria-hidden="true">${partes.map((_, i) => `<i data-p="${i}"></i>`).join('')}</div>`;
   document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove());
   dlg.querySelector('.si-fechar').addEventListener('click', () => dlg.close());
   const palco = dlg.querySelector('#si-palco'); const rolo = dlg.querySelector('#si-rolo');
   let atual = -1;
   const mostrar = (i) => {
     if (i === atual) return; const sentido = i > atual ? 'baixo' : 'cima'; atual = i;
-    trocarCena(palco, SCAN_INTRO[i].cena, sentido);
+    trocarCena(palco, partes[i].cena, sentido);
     dlg.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', Number(p.dataset.p) === i));
   };
   const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.55) mostrar(Number(e.target.dataset.i)); }), { root: rolo, threshold: [0.55, 0.8] });
@@ -7705,6 +7828,7 @@ function abrirPassoChave() {
 
 // mini tour depois de ligar
 function iniciarTourScan() {
+  if (ECO_PAUSADO) return;
   const passos = [
     { alvo: () => $('scan-bt'), titulo: 'Esse é o Eco', texto: 'Ele fica aqui no canto. Toque nele pra conversar quando quiser.' },
     { alvo: () => (recadosScan().length ? $('scan-recado') : null), titulo: 'Recados', texto: 'Quando tiver gente esperando resposta ou sem follow-up, o recado aparece aqui do lado.' },
@@ -7762,38 +7886,140 @@ const pctTxt = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '0%');
 const nomeC = (c) => c.nome || c.telefone || 'Sem nome';
 const haQuantoScan = (iso) => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60e3); return m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} ${Math.round(m / 1440) === 1 ? 'dia' : 'dias'}`; };
 const semAcento = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-function scanBasico(pergunta) {
-  const q = semAcento(pergunta); const { cs, semResp, semFollow } = listasScan();
-  const ini = (d) => { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - d); return x.getTime(); };
-  const desde = (d) => cs.filter((c) => new Date(c.criado_em).getTime() >= ini(d));
-  const lista = (arr, fn) => arr.slice(0, 8).map((c) => `• ${nomeC(c)}${fn ? ' · ' + fn(c) : ''}`).join('\n') + (arr.length > 8 ? `\n• e mais ${arr.length - 8}` : '');
+// período da pergunta: hoje, ontem, esta semana (domingo a sábado), semana passada, este mês, mês passado, N dias.
+// Sem período na pergunta, vale o período escolhido lá em cima no painel.
+function periodoScan(q) {
+  const h = new Date(); h.setHours(0, 0, 0, 0);
+  const dia = (base, n) => { const x = new Date(base); x.setDate(x.getDate() + n); return x; };
+  const fim = (x) => { const y = new Date(x); y.setHours(23, 59, 59, 999); return y; };
+  if (/semana passada|ultima semana/.test(q)) { const dom = dia(h, -h.getDay() - 7); return { de: dom, ate: fim(dia(dom, 6)), nome: 'na semana passada (domingo a sábado)' }; }
+  if (/semana/.test(q)) return { de: dia(h, -h.getDay()), ate: null, nome: 'nesta semana (desde domingo)' };
+  if (/ontem/.test(q)) return { de: dia(h, -1), ate: fim(dia(h, -1)), nome: 'ontem' };
+  if (/hoje/.test(q)) return { de: h, ate: null, nome: 'hoje' };
+  if (/mes passado|ultimo mes/.test(q)) { const ini = new Date(h.getFullYear(), h.getMonth() - 1, 1); return { de: ini, ate: fim(new Date(h.getFullYear(), h.getMonth(), 0)), nome: 'no mês passado' }; }
+  if (/(este|esse|neste|nesse|do) mes|no mes|o mes/.test(q)) return { de: new Date(h.getFullYear(), h.getMonth(), 1), ate: null, nome: 'neste mês' };
+  const n = q.match(/(\d{1,3})\s*dias/); if (n) return { de: dia(h, -(Number(n[1]) - 1)), ate: null, nome: `nos últimos ${n[1]} dias` };
+  const [de, ate] = intervaloPeriodo();
+  return { de, ate, nome: `no período do painel (${textoPeriodo()})` };
+}
+const dentroScan = (iso, P) => { if (!iso) return false; const t = new Date(iso).getTime(); return (!P.de || t >= P.de.getTime()) && (!P.ate || t <= P.ate.getTime()); };
+function anteriorScan(P) {
+  if (!P.de) return null; const fimT = P.ate ? P.ate.getTime() : Date.now(); const dur = fimT - P.de.getTime(); if (dur <= 0) return null;
+  return { de: new Date(P.de.getTime() - dur), ate: new Date(P.de.getTime() - 1) };
+}
+// conversas do período pela regra do painel: quem chamou pela 1ª vez no período (inclui histórico importado), com os filtros do painel
+const conversasScan = (P) => comFiltro((estado.contatos || []).filter((c) => dentroScan(c.criado_em, P)));
+const variacaoScan = (agora, antes) => antes == null ? '' : !antes ? (agora ? ' (no período anterior: 0)' : '') : ` (${agora >= antes ? '↑' : '↓'} ${Math.abs(Math.round(((agora - antes) / antes) * 100))}% vs ${antes} no período anterior)`;
+async function todosScan(qb) {
+  const out = [];
+  for (let i = 0; i < 20000; i += 1000) { const { data, error } = await qb().range(i, i + 999); if (error) throw error; out.push(...(data || [])); if (!data || data.length < 1000) break; }
+  return out;
+}
+// agendamentos pelo dia em que a pessoa marcou: entrou na etapa de agendamento (ou passou dela) pela 1ª vez no período,
+// inclusive quem veio do histórico importado. Base: quem mandou mensagem no período ou agendou nele. Mesma conta do Eco com IA.
+async function agendamentosScan(P) {
+  const ets = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem);
+  const etAg = ets.find((e) => e.evento_meta === 'Schedule') || ets.find((e) => e.ordem === 2) || ets[1];
+  if (!etAg) return null;
+  const alvo = ets.filter((e) => e.ordem >= etAg.ordem).map((e) => e.id);
+  const fimISO = (P.ate || new Date()).toISOString();
+  const hs = await todosScan(() => sb.from('historico_etapas').select('id, contato_id, criado_em').in('etapa_id', alvo).lte('criado_em', fimISO).order('id'));
+  const primeira = new Map();
+  hs.forEach((x) => { const t = new Date(x.criado_em).getTime(); const j = primeira.get(x.contato_id); if (j === undefined || t < j) primeira.set(x.contato_id, t); });
+  const agendaram = [...primeira].filter(([, t]) => dentroScan(new Date(t).toISOString(), P)).map(([id]) => id);
+  const ms = await todosScan(() => { const qm = sb.from('mensagens').select('id, contato_id').eq('site_id', estado.site).eq('direcao', 'entrada').or('historico.is.null,historico.eq.false').lte('criado_em', fimISO); return (P.de ? qm.gte('criado_em', P.de.toISOString()) : qm).order('id'); });
+  const base = new Set(ms.map((m) => m.contato_id).filter(Boolean)); agendaram.forEach((id) => base.add(id));
+  const porId = new Map((estado.contatos || []).map((c) => [c.id, c]));
+  return { etapa: etAg.nome, ordem: etAg.ordem, agendaram: agendaram.length, de: base.size, quem: agendaram.map((id) => porId.get(id)).filter(Boolean) };
+}
+// tempo médio até a 1ª resposta (mesma conta do cartão de Resultados)
+async function tempoRespostaScan(lista) {
+  const ids = lista.map((c) => c.id); if (!ids.length) return null;
+  const msgs = [];
+  for (let i = 0; i < ids.length; i += 150) { const { data } = await sb.from('mensagens').select('contato_id, direcao, criado_em').in('contato_id', ids.slice(i, i + 150)).order('criado_em').limit(5000); msgs.push(...(data || [])); }
+  const por = {}; msgs.forEach((m) => { (por[m.contato_id] = por[m.contato_id] || []).push(m); });
+  const tempos = [];
+  Object.values(por).forEach((ms) => { const i0 = ms.findIndex((m) => m.direcao === 'entrada'); if (i0 < 0) return; const r = ms.slice(i0 + 1).find((m) => m.direcao === 'saida'); if (r) tempos.push(new Date(r.criado_em) - new Date(ms[i0].criado_em)); });
+  return tempos.length ? { media: tempos.reduce((a, b) => a + b, 0) / tempos.length, n: tempos.length } : null;
+}
+const SCAN_BASICO_PERGUNTAS = ['Como estão as conversas hoje?', 'Qual a taxa de agendamento da semana?', 'Quanto faturei este mês?', 'Quantos viraram clientes este mês?', 'Como está o funil?', 'Qual o tempo médio de resposta?', 'De onde vieram meus clientes esse mês?', 'Quais campanhas trazem mais clientes?', 'Como está a retenção (LTV e ticket)?', 'Quem está sem follow-up?', 'Quem está sem resposta?'];
+
+const scanBasicoSeguro = (t) => scanBasico(t).catch(() => ({ rosto: 'surpreso', texto: 'Não consegui buscar os números agora. Tente de novo.' }));
+async function scanBasico(pergunta) {
+  const q = semAcento(pergunta); const { semResp, semFollow } = listasScan();
+  const P = periodoScan(q); const A = anteriorScan(P);
+  const lista = conversasScan(P); const total = lista.length;
+  const listaAnt = A ? conversasScan(A) : null;
+  const ets = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem);
+  const ord = (c) => etapaDe(c)?.ordem ?? 0;
+  const ev = etapaVenda();
+  const filtro = estado.filtro?.origem || (estado.filtro?.anuncios && estado.filtro.anuncios.size) ? '\n\n_Com os filtros de origem/campanha que estão marcados no painel._' : '';
+  const nomeB = (c) => c.nome || (typeof telefoneBonito === 'function' ? telefoneBonito(c.telefone) : c.telefone) || 'Sem nome';
+  const lst = (arr, fn) => arr.slice(0, 8).map((c) => `• ${nomeB(c)}${fn ? ' · ' + fn(c) : ''}`).join('\n') + (arr.length > 8 ? `\n• e mais ${arr.length - 8}` : '');
+  const fatur = (l, p) => faturamento(l, [p.de, p.ate]);
+
   if (/follow|sumi|parou de responder|chamar de novo/.test(q)) {
     if (!semFollow.length) return { rosto: 'comemorando', texto: 'Ninguém está sem follow-up agora. Todo mundo que parou de responder já foi chamado de novo.' };
-    return { rosto: 'pensando', texto: `**${semFollow.length}** ${semFollow.length === 1 ? 'pessoa parou' : 'pessoas pararam'} de responder e ninguém chamou de novo:\n${lista(semFollow, (c) => `parou há ${haQuantoScan(c.ultima_msg_em || c.atualizado_em)}`)}\n\nMinha dica: mande uma mensagem curta pra cada uma. Posso criar as tarefas pra você não esquecer.`,
+    return { rosto: 'pensando', texto: `**${semFollow.length}** ${semFollow.length === 1 ? 'pessoa parou' : 'pessoas pararam'} de responder e ninguém chamou de novo:\n${lst(semFollow, (c) => `parou há ${haQuantoScan(c.ultima_msg_em || c.atualizado_em)}`)}\n\nMinha dica: mande uma mensagem curta pra cada uma. Posso criar as tarefas pra você não esquecer.`,
       acoes: [{ rot: `Criar ${semFollow.length} ${semFollow.length === 1 ? 'tarefa' : 'tarefas'} de follow-up`, fazer: () => criarTarefasFollow(semFollow) }] };
   }
   if (/sem resposta|esperando|nao respond|ninguem respond/.test(q)) {
     if (!semResp.length) return { rosto: 'comemorando', texto: 'Ninguém esperando resposta agora. Atendimento em dia!' };
-    return { rosto: 'surpreso', texto: `**${semResp.length}** ${semResp.length === 1 ? 'pessoa mandou' : 'pessoas mandaram'} mensagem e ainda não tiveram resposta:\n${lista(semResp, (c) => `esperando há ${haQuantoScan(c.ultima_msg_em || c.atualizado_em)}`)}\n\nComece pela de cima, que está esperando há mais tempo.`,
+    return { rosto: 'surpreso', texto: `**${semResp.length}** ${semResp.length === 1 ? 'pessoa mandou' : 'pessoas mandaram'} mensagem e ainda não tiveram resposta:\n${lst(semResp, (c) => `esperando há ${haQuantoScan(c.ultima_msg_em || c.atualizado_em)}`)}\n\nComece pela de cima, que está esperando há mais tempo.`,
       acoes: [{ rot: 'Abrir Conversas', fazer: () => { fecharScan(); irPara('conversas'); } }] };
   }
-  if (/agend|taxa|convers(ao|oes)/.test(q) && !/hoje/.test(q)) {
-    const lista7 = desde(6); const ag = lista7.filter((c) => (etapaDe(c)?.ordem ?? 0) >= 2).length;
-    const e2 = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem)[1]?.nome || 'Agendou';
-    return { rosto: ag ? 'feliz' : 'pensando', texto: `Nos últimos 7 dias chegaram **${lista7.length}** conversas novas e **${ag}** chegaram em “${e2}” ou depois: **${ag} de ${lista7.length} (${pctTxt(ag, lista7.length)})**.\n\n${semFollow.length ? `Tem ${semFollow.length} ${semFollow.length === 1 ? 'pessoa' : 'pessoas'} sem follow-up que ainda podem agendar. Vale chamar de novo.` : 'Pra subir essa taxa, responda rápido quem chega: quanto mais demora, menos agenda.'}` };
+  if (/tempo (medio|de resposta)|demor|quanto tempo .*respond|velocidade/.test(q)) {
+    const t = await tempoRespostaScan(lista);
+    if (!t) return { rosto: 'pensando', texto: `Ainda não tem conversa respondida ${P.nome} pra calcular o tempo de resposta.` };
+    return { rosto: t.media > 30 * 60e3 ? 'surpreso' : 'feliz', texto: `Tempo médio até a 1ª resposta ${P.nome}: **${duracao(t.media)}**, olhando **${t.n}** ${t.n === 1 ? 'conversa respondida' : 'conversas respondidas'}.\n\n${t.media > 30 * 60e3 ? 'Quanto mais demora, menos agenda. Tente responder em até 5 minutos.' : 'Bom ritmo. Responder rápido é o que mais segura o agendamento.'}${filtro}` };
   }
-  if (/onde vier|origem|de onde|anuncio|campanha/.test(q)) {
-    const mes = cs.filter((c) => { const d = new Date(c.criado_em); const h = new Date(); return d.getMonth() === h.getMonth() && d.getFullYear() === h.getFullYear(); });
-    const g = {}; mes.forEach((c) => { const n = (ORIGEM[c.origem] || ORIGEM.outro || { nome: 'Outro' }).nome; g[n] = (g[n] || 0) + 1; });
-    const linhas = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, v]) => `• ${n}: **${v}** de ${mes.length} (${pctTxt(v, mes.length)})`).join('\n');
-    return { rosto: 'feliz', texto: mes.length ? `Este mês chegaram **${mes.length}** conversas novas:\n${linhas}\n\nPra ver quem virou cliente de cada origem, abra a aba Retenção.` : 'Ainda não chegou conversa nova este mês.',
-      acoes: mes.length ? [{ rot: 'Abrir Retenção', fazer: () => { fecharScan(); irPara('clientes'); } }] : null };
+  if (/agend|marc(ou|aram|ar)|taxa/.test(q)) {
+    const r = await agendamentosScan(P);
+    if (!r) return { rosto: 'pensando', texto: 'Não achei a etapa de agendamento no funil. Confira as etapas no CRM.' };
+    const noCartao = lista.filter((c) => ord(c) >= r.ordem).length;
+    return { rosto: r.agendaram ? 'feliz' : 'pensando', texto: `${P.nome[0].toUpperCase() + P.nome.slice(1)}, **${r.agendaram}** ${r.agendaram === 1 ? 'pessoa marcou' : 'pessoas marcaram'} (“${r.etapa}”) de **${r.de}** que conversaram: **${r.agendaram} de ${r.de} (${pctTxt(r.agendaram, r.de)})**.${r.quem.length ? `\n${lst(r.quem)}` : ''}\n\nConto pelo dia em que a pessoa marcou, inclusive quem veio do histórico importado.\nNo cartão de Resultados, que conta pelo dia em que a pessoa chamou: ${noCartao} de ${total}.\n\n${semFollow.length ? `Tem ${semFollow.length} ${semFollow.length === 1 ? 'pessoa' : 'pessoas'} sem follow-up que ainda podem agendar. Vale chamar de novo.` : 'Pra subir essa taxa, responda rápido quem chega: quanto mais demora, menos agenda.'}` };
   }
-  if (/hoje|como est|resumo|conversas/.test(q)) {
-    const hoje = desde(0).length; const sete = desde(6).length;
-    return { rosto: semResp.length ? 'surpreso' : 'feliz', texto: `Hoje chegaram **${hoje}** ${hoje === 1 ? 'conversa nova' : 'conversas novas'} (**${sete}** nos últimos 7 dias).\n• **${semResp.length}** esperando resposta\n• **${semFollow.length}** sem follow-up\n• **${estado.tarefasAbertas || 0}** ${estado.tarefasAbertas === 1 ? 'tarefa' : 'tarefas'} pra hoje\n\n${semResp.length ? 'Minha dica: responda primeiro quem está esperando.' : semFollow.length ? 'Minha dica: chame de novo quem parou de responder.' : 'Tudo em dia. Bom trabalho!'}` };
+  if (/fatur|receita|quanto (eu )?(ganhei|vendi|entrou)|dinheiro|valor (vendido|total)/.test(q)) {
+    const f = fatur(lista, P); const fa = A && listaAnt ? fatur(comFiltro(estado.contatos || []), A) : null;
+    const varF = !fa ? '' : !fa.soma ? (f.soma ? ' (no período anterior: R$ 0,00)' : '') : ` (${f.soma >= fa.soma ? '↑' : '↓'} ${Math.abs(Math.round(((f.soma - fa.soma) / fa.soma) * 100))}% vs ${brl(fa.soma)} no período anterior)`;
+    return { rosto: f.soma ? 'comemorando' : 'pensando', texto: `Faturamento ${P.nome}: **${brl(f.soma)}** em **${f.n}** ${f.n === 1 ? 'compra registrada' : 'compras registradas'}${varF}.\n\nConta as compras com status “veio” de quem chamou ${P.nome}, como no cartão Faturamento.${f.n ? '' : ' Se as vendas não estão no Radar, importe a lista na aba Retenção.'}${filtro}` };
   }
-  return { rosto: 'pensando', texto: 'Por enquanto estou no **modo básico**: respondo as perguntas abaixo com os números do Radar. Pra eu responder qualquer pergunta, falta ligar a IA do Eco.', sugs: SCAN_SUGESTOES };
+  if (/funil|etapas?\b/.test(q)) {
+    if (!ets.length) return { rosto: 'pensando', texto: 'Nenhuma etapa configurada no funil ainda.' };
+    const ch = ets.map((e) => lista.filter((c) => ord(c) >= e.ordem).length);
+    const linhas = ets.map((e, i) => `• ${e.nome}: **${ch[i]}**${i ? ` · ${ch[i]} de ${ch[i - 1]} avançaram (${pctTxt(ch[i], ch[i - 1])})` : ''}`).join('\n');
+    return { rosto: 'feliz', texto: `Funil ${P.nome}: **${total}** ${total === 1 ? 'conversa nova' : 'conversas novas'}\n${linhas}\n\nComo no funil de Resultados: conta quem chamou no período e já chegou em cada etapa.${filtro}`, acoes: [{ rot: 'Abrir Resultados', fazer: () => { fecharScan(); irPara('dashboard'); } }] };
+  }
+  if (/virou cliente|viraram cliente|vend(a|as|eu)|fech(ou|aram)|compareceu|comprou|compraram/.test(q) || (ev && q.includes(semAcento(ev.nome)))) {
+    if (!ev) return { rosto: 'pensando', texto: 'Não achei a etapa de venda no funil. Confira as etapas no CRM.' };
+    const n = lista.filter((c) => ord(c) >= ev.ordem).length; const na = listaAnt ? listaAnt.filter((c) => ord(c) >= ev.ordem).length : null;
+    const quem = lista.filter((c) => ord(c) >= ev.ordem);
+    return { rosto: n ? 'comemorando' : 'pensando', texto: `${P.nome[0].toUpperCase() + P.nome.slice(1)}, **${n}** de **${total}** conversas novas chegaram em “${ev.nome}”: **${n} de ${total} (${pctTxt(n, total)})**${variacaoScan(n, na)}.${quem.length ? `\n${lst(quem)}` : ''}${filtro}` };
+  }
+  if (/campanha|anuncio/.test(q)) {
+    const comprasDe = comprasPorContato(); const g = {};
+    lista.forEach((c) => { const k = c.campanha || 'Sem campanha'; (g[k] = g[k] || []).push(c); });
+    const linhas = Object.entries(g).map(([nome, cs]) => ({ nome, cs, ag: cs.filter((c) => ord(c) >= 2).length, r: resumoLTV(cs, comprasDe) }))
+      .sort((a, b) => b.r.receita - a.r.receita || b.cs.length - a.cs.length).slice(0, 8)
+      .map((x) => `• ${x.nome}: **${x.cs.length}** conversas · ${x.ag} avançaram · ${x.r.compraram} compraram${x.r.receita ? ` · ${brl(x.r.receita)}` : ''}`).join('\n');
+    return { rosto: 'feliz', texto: total ? `Campanhas ${P.nome}:\n${linhas}\n\n“Avançaram” = passaram da 1ª etapa do funil. Compras contam a partir do dia em que a pessoa chamou.${filtro}` : `Nenhuma conversa nova ${P.nome}.` };
+  }
+  if (/de onde|origem|vieram|fonte/.test(q)) {
+    const [de, ate] = [P.de, P.ate]; const ativas = comFiltro((estado.contatos || []).filter((c) => ativoEntre(c, de, ate))); const tot = ativas.length;
+    const linhas = GRUPOS.map((gr) => ({ gr, n: ativas.filter((c) => grupoDe(c) === gr).length })).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => `• ${x.gr.nome}: **${x.n}** de ${tot} (${pctTxt(x.n, tot)})`).join('\n');
+    return { rosto: 'feliz', texto: tot ? `${P.nome[0].toUpperCase() + P.nome.slice(1)}, **${tot}** ${tot === 1 ? 'pessoa conversou' : 'pessoas conversaram'} (novas e antigas):\n${linhas}\n\nIgual ao cartão “De onde vieram”. Pra ver quem virou cliente de cada origem, abra a aba Retenção.${filtro}` : `Ninguém conversou ${P.nome}.`,
+      acoes: tot ? [{ rot: 'Abrir Retenção', fazer: () => { fecharScan(); irPara('clientes'); } }] : null };
+  }
+  if (/retenc|ltv|ticket|voltou|voltaram|recompr|de novo|fideliz/.test(q)) {
+    const r = resumoLTV(lista, comprasPorContato());
+    return { rosto: r.compraram ? 'feliz' : 'pensando', texto: `Das **${r.conversas}** conversas novas ${P.nome}:\n• **${r.compraram}** compraram: ${r.compraram} de ${r.conversas} (${pctTxt(r.compraram, r.conversas)})\n• **${r.recompraram}** compraram de novo: ${r.recompraram} de ${r.compraram} (${pctTxt(r.recompraram, r.compraram)})\n• LTV médio: **${brl(r.ltv)}** (${brl(r.receita)} ÷ ${r.compraram})\n• Ticket médio: **${brl(r.ticket)}** em ${r.compras} ${r.compras === 1 ? 'compra' : 'compras'}\n• Até comprar de novo: **${r.dias === null ? '—' : r.dias + (r.dias === 1 ? ' dia' : ' dias')}**\n\nIgual ao cartão “Compras e LTV” da aba Retenção.${filtro}`,
+      acoes: [{ rot: 'Abrir Retenção', fazer: () => { fecharScan(); irPara('clientes'); } }] };
+  }
+  if (/conversa|resumo|como est|hoje|novos?|chegaram|quantas|quantos/.test(q)) {
+    const r = await agendamentosScan(P).catch(() => null); const f = fatur(lista, P);
+    return { rosto: semResp.length ? 'surpreso' : 'feliz', texto: `${P.nome[0].toUpperCase() + P.nome.slice(1)}:\n• **${total}** ${total === 1 ? 'conversa nova' : 'conversas novas'}${variacaoScan(total, listaAnt?.length ?? null)}\n${r ? `• **${r.agendaram}** ${r.agendaram === 1 ? 'agendou' : 'agendaram'} (${r.agendaram} de ${r.de}, ${pctTxt(r.agendaram, r.de)})\n` : ''}• **${brl(f.soma)}** faturados em ${f.n} ${f.n === 1 ? 'compra' : 'compras'}\n• **${semResp.length}** esperando resposta agora\n• **${semFollow.length}** sem follow-up\n• **${estado.tarefasAbertas || 0}** ${estado.tarefasAbertas === 1 ? 'tarefa' : 'tarefas'} pra hoje\n\n${semResp.length ? 'Minha dica: responda primeiro quem está esperando.' : semFollow.length ? 'Minha dica: chame de novo quem parou de responder.' : 'Tudo em dia por aqui!'}${filtro}` };
+  }
+  return { rosto: 'pensando', texto: 'Não entendi essa pergunta. Eu respondo com os números do Radar quando a pergunta fala de agendamento, faturamento, funil, clientes, campanha, origem, tempo de resposta, retenção, follow-up ou quem está sem resposta. Dá pra dizer o período: hoje, ontem, semana, semana passada, mês, mês passado ou “30 dias”. Ou toque numa das perguntas abaixo:', sugs: SCAN_BASICO_PERGUNTAS };
 }
 async function criarTarefasFollow(lista) {
   const hoje = new Date().toLocaleDateString('en-CA');
@@ -7830,6 +8056,7 @@ function recolherEco(on) {
 }
 function atualizarScan() {
   montarScan();
+  $('menu-scan')?.classList.toggle('oculto', ECO_PAUSADO);
   $('scan').classList.toggle('desligado', !scanLigado());
   if (!scanLigado()) { if (scanEst.aberto) fecharScan(); return; }
   const r = recadosScan().filter((x) => !scanEst.recadoFechado[x.id]);
@@ -7846,6 +8073,7 @@ function atualizarScan() {
   rec.querySelector('[data-rec-mais]')?.addEventListener('click', () => { scanEst.recadoFechado[x.id] = true; atualizarScan(); });
 }
 function abrirScan(pergunta) {
+  if (ECO_PAUSADO) return;
   montarScan(); if (ecoRecolhido()) recolherEco(false); scanEst.aberto = true;
   $('scan-recado').hidden = true; $('scan-bt').setAttribute('aria-expanded', 'true');
   const ch = $('scan-chat'); ch.hidden = false; desenharChat();
@@ -7876,7 +8104,7 @@ function desenharChat() {
     </div>
     <form class="scan-campo" id="scan-form"><textarea rows="1" placeholder="Pergunte pro Eco…" aria-label="Pergunta pro Eco" maxlength="600" ${scanEst.enviando ? 'disabled' : ''}></textarea>
       <button class="btn" type="submit" aria-label="Enviar" ${scanEst.enviando ? 'disabled' : ''}>${icone('enviar', 16)}</button></form>
-    <p class="scan-uso">${scanEst.semIA ? 'Modo básico · sem IA' : (scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : `${usadas} de ${lim} perguntas este mês`}</p>`;
+    <p class="scan-uso">${scanEst.semIA ? 'Assistente do Radar' : (scanEst.propria ?? acessosDe(siteAtual()).ia_chave_propria) ? 'Chave própria · sem limite' : scanEst.usadas == null ? 'Assistente do Radar' : `${usadas} de ${lim} perguntas este mês`}</p>`;
   const lista = $('scan-msgs'); lista.scrollTop = lista.scrollHeight;
   $('scan-fechar').addEventListener('click', fecharScan);
   $('eco-rever')?.addEventListener('click', () => { fecharScan(); abrirIntroScan(); });
@@ -7889,7 +8117,7 @@ function desenharChat() {
 async function perguntarScan(texto) {
   if (scanEst.enviando) return;
   scanEst.msgs.push({ de: 'eu', texto }); scanEst.enviando = true; desenharChat();
-  if (scanEst.semIA) { await new Promise((ok) => setTimeout(ok, 500)); scanEst.enviando = false; scanEst.msgs.push({ de: 'scan', ...scanBasico(texto) }); desenharChat(); return; }
+  if (scanEst.semIA) { const rb = await Promise.all([scanBasicoSeguro(texto), new Promise((ok) => setTimeout(ok, 500))]); scanEst.enviando = false; scanEst.msgs.push({ de: 'scan', ...rb[0] }); desenharChat(); return; }
   let r;
   try {
     const { data: { session } } = await sb.auth.getSession();
@@ -7898,7 +8126,7 @@ async function perguntarScan(texto) {
     r = await res.json().catch(() => ({ erro: 'Resposta inválida.' }));
   } catch (_) { r = { erro: 'Sem conexão. Tente de novo.' }; }
   scanEst.enviando = false;
-  if (r.sem_chave && !acessosDe(siteAtual()).ia_chave_propria) { scanEst.semIA = true; scanEst.msgs.push({ de: 'scan', ...scanBasico(texto) }); desenharChat(); return; }
+  if (r.sem_chave && !acessosDe(siteAtual()).ia_chave_propria) { scanEst.semIA = true; scanEst.enviando = true; desenharChat(); const rb = await scanBasicoSeguro(texto); scanEst.enviando = false; scanEst.msgs.push({ de: 'scan', ...rb }); desenharChat(); return; }
   if (r.usadas != null) scanEst.usadas = r.usadas;
   if (r.propria != null) scanEst.propria = r.propria;
   scanEst.msgs.push(r.ok ? { de: 'scan', texto: r.texto, rosto: r.rosto, plano: r.plano }
