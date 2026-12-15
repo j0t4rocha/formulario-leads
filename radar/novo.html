@@ -2609,8 +2609,10 @@ async function abrirImportar() {
   dlg.innerHTML = `<div class="corpo" style="display:flex; flex-direction:column; gap:12px; max-width:760px">
     <h2 id="imp-titulo" style="margin:0">Importar vendas e origens</h2>
     <p style="margin:0; color:var(--tx2); font-size:14px">Dois tipos de arquivo: a <b>exportação da Tintim</b>, que diz de onde cada conversa veio e até que etapa chegou, e o <b>relatório de vendas do seu cliente</b> (sistema da barbearia, planilha dele), que diz quem pagou e quanto. O RADAX cruza os dois pelo telefone; sem telefone, pelo nome e pela data.</p>
-    <div><label for="imp-arq">Arquivo (Excel ou CSV)</label><input id="imp-arq" type="file" accept=".csv,.txt,.xlsx,.xls"></div>
+    <div><label for="imp-arq">Arquivos (Excel ou CSV). Pode escolher ou arrastar vários de uma vez</label><input id="imp-arq" type="file" multiple accept=".csv,.txt,.xlsx,.xls"></div>
     <div><label for="imp-txt">Ou cole a lista aqui</label><textarea id="imp-txt" rows="4" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:10px; font:inherit; color:var(--tx)" placeholder="Nome;Telefone;Data;Valor;Origem&#10;João;21999998888;03/11/2026;45,00;Instagram"></textarea></div>
+    <div id="imp-fila"></div>
+    <div id="imp-feito" style="display:flex; flex-direction:column; gap:10px"></div>
     <div id="imp-modo"></div>
     <div id="imp-mapa"></div>
     <div id="imp-casar"></div>
@@ -2622,6 +2624,10 @@ async function abrirImportar() {
   dlg.showModal();
   let tabela = null; let brutas = null; let modo = 'vendas'; let casamento = null;
   const trocas = {}; const trocasEt = {};
+  // vários arquivos: arquivos com as mesmas colunas viram um grupo; a Tintim entra antes do relatório do cliente
+  let lotes = []; let loteAtual = -1; const datasVendas = [];
+  const arquivosFaltando = () => lotes.filter((l) => l.estado !== 'feito').reduce((a, l) => a + l.arquivos.length, 0);
+  const rotuloOk = () => { const f = arquivosFaltando(); $('imp-ok').textContent = f > 1 ? `Importar tudo (${f} arquivos)` : (modo === 'origem' ? 'Guardar origens' : 'Importar'); };
   const col = (k) => Number($('mp-' + k)?.value ?? -1);
   const ehDataDeVenda = () => col('data') >= 0 && /venda|compra|pagament|atendiment|realizad/.test(normCab(tabela.cab[col('data')]));
   const temTel = (v) => String(v ?? '').replace(/\D/g, '').length >= 8;
@@ -2736,8 +2742,8 @@ async function abrirImportar() {
         <div class="linha">${sel('telefone', 'Telefone', 0)}${sel('data', 'Data da venda', 0)}${sel('valor', 'Valor', 0)}${sel('nome', 'Nome', 0)}${sel('servico', 'Serviço', 0)}${sel('origem', 'Origem', 0)}</div>
         <div id="imp-sem-data" class="linha" style="margin-top:6px"><div style="flex:0 1 220px"><label for="imp-data-unica">Sem coluna de data? Use este dia pra todos</label><input id="imp-data-unica" type="date" value="${hojeISO()}"></div>${ddd}</div>
         <div style="font-size:12px; color:var(--tx3); margin-top:6px">O RADAX reconhece o número com ou sem 9, com ou sem +55, com espaço, traço ou parênteses. Linha sem telefone é cruzada pelo nome e pela data, e você confirma os casos duvidosos. Se a mesma compra já estava registrada sem valor, a lista completa o valor.</div>${tabelaAmostra}`;
-    $('imp-mapa').querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { casamento = null; $('imp-casar').innerHTML = ''; $('imp-ok').textContent = modo === 'origem' ? 'Guardar origens' : 'Importar'; desenharOrigens(); }));
-    $('imp-ok').textContent = modo === 'origem' ? 'Guardar origens' : 'Importar';
+    $('imp-mapa').querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { casamento = null; $('imp-casar').innerHTML = ''; rotuloOk(); desenharOrigens(); }));
+    rotuloOk();
     desenharOrigens();
     $('imp-ok').disabled = false;
   };
@@ -2772,25 +2778,77 @@ async function abrirImportar() {
     </div>`;
   };
   $('imp-fechar').addEventListener('click', () => dlg.close());
-  $('imp-txt').addEventListener('input', () => mostrarMapa(lerCSV($('imp-txt').value)));
-  $('imp-arq').addEventListener('change', async (ev) => {
-    const f = ev.target.files[0]; if (!f) return; $('imp-status').textContent = 'Lendo…';
-    try {
-      if (/\.xlsx?$/i.test(f.name)) {
-        await carregarSheetJS();
-        const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const linhas = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, dateNF: 'dd/mm/yyyy', defval: '' });
-        mostrarMapa(linhas.filter((l) => l.some((x) => String(x).trim())));
-      } else mostrarMapa(lerCSV(await f.text()));
-      $('imp-status').textContent = '';
-    } catch (_) { $('imp-status').textContent = 'Não consegui ler esse arquivo.'; }
-  });
+  $('imp-txt').addEventListener('input', () => { lotes = []; $('imp-fila').innerHTML = ''; $('imp-feito').innerHTML = ''; datasVendas.length = 0; mostrarMapa(lerCSV($('imp-txt').value)); });
+  const lerArquivo = async (f) => {
+    if (/\.xlsx?$/i.test(f.name)) {
+      await carregarSheetJS();
+      const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      return XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, dateNF: 'dd/mm/yyyy', defval: '' }).filter((l) => l.some((x) => String(x).trim()));
+    }
+    return lerCSV(await f.text());
+  };
+  const temCabecalho = (l0) => l0.some((x) => /[a-zA-Z]{3,}/.test(String(x))) && !l0.some((x) => String(x).replace(/\D/g, '').length >= 10);
+  const montarLotes = (lidos) => {
+    const grupos = [];
+    for (const a of lidos) {
+      const comCab = temCabecalho(a.linhas[0]);
+      const ass = comCab ? a.linhas[0].map((h) => normCab(String(h).replace(/\\_/g, '_'))).join('|') : null;
+      const g = ass && grupos.find((x) => x.ass === ass);
+      if (g) { g.linhas.push(...a.linhas.slice(1)); g.arquivos.push(a.nome); continue; }
+      grupos.push({ ass, arquivos: [a.nome], linhas: [...a.linhas], comCab });
+    }
+    for (const g of grupos) {
+      const cab = g.comCab ? g.linhas[0].map((h) => String(h).replace(/\\_/g, '_').trim()) : g.linhas[0].map((_, i) => `Coluna ${i + 1}`);
+      const dados = g.comCab ? g.linhas.slice(1) : g.linhas;
+      g.tipo = cab.some((h) => /etapa da jornada/.test(normCab(h))) && cab.some((h) => /whatsapp do contato/.test(normCab(h))) ? 'tintim' : 'vendas';
+      g.n = dados.length; g.estado = 'fila';
+      const chute = adivinharColunas(cab, dados);
+      const ach = (re) => cab.findIndex((h) => re.test(normCab(h)));
+      if (g.tipo === 'tintim') {
+        const iq = ach(/quantidade de vendas/); const idv = ach(/data da ultima venda/);
+        g.comVenda = dados.filter((l) => idv >= 0 && String(l[idv] ?? '').trim() && (iq < 0 || (Number(String(l[iq] ?? '').replace(',', '.')) || 0) > 0)).length;
+        g.colunas = [['telefone', chute.telefone], ['etapa', ach(/etapa da jornada|^etapa$|etapa do funil|^status$|estagio|^fase$/)], ['origem', chute.origem]];
+      } else g.colunas = [['telefone', chute.telefone], ['nome', chute.nome], ['data da venda', chute.data], ['valor', chute.valor]];
+      g.colunas = g.colunas.map(([k, i]) => `${k}: ${i >= 0 && cab[i] ? esc(cab[i]) : '<i>não achei</i>'}`).join(' · ');
+    }
+    return [...grupos.filter((g) => g.tipo === 'tintim'), ...grupos.filter((g) => g.tipo === 'vendas')];
+  };
+  const desenharFila = () => {
+    const box = $('imp-fila'); const nArq = lotes.reduce((a, l) => a + l.arquivos.length, 0);
+    if (nArq < 2) { box.innerHTML = ''; return; }
+    const est = { fila: 'na fila', importando: 'importando…', feito: '✓ importado', revisar: 'confira abaixo', erro: 'parou, confira abaixo' };
+    box.innerHTML = `<div class="card" style="padding:12px">
+      <b style="display:block; margin-bottom:4px">${nArq} arquivos, importados nesta ordem</b>
+      <div style="font-size:12px; color:var(--tx3); margin-bottom:6px">${lotes.some((l) => l.tipo === 'tintim') && lotes.some((l) => l.tipo === 'vendas') ? 'A Tintim entra primeiro e o relatório do cliente depois, pra o relatório substituir as compras marcadas na Tintim. ' : ''}Arquivos com as mesmas colunas entram juntos. O RADAX para e pede sua conferência quando tem linha sem telefone pra confirmar ou coluna que não achou.</div>
+      ${lotes.map((l, i) => `<div style="display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px solid var(--line2); ${i === loteAtual && l.estado !== 'feito' ? 'font-weight:600' : ''}">
+        <span style="width:22px; color:var(--tx3)">${i + 1}.</span>
+        <span style="flex:1">${l.tipo === 'tintim' ? `Tintim: ${l.n} ${l.n === 1 ? 'conversa' : 'conversas'} (${l.comVenda} com venda marcada)` : `Relatório de vendas: ${l.n} ${l.n === 1 ? 'linha' : 'linhas'}`}
+          <small style="display:block; font-weight:400; color:var(--tx3)">${l.arquivos.map(esc).join(', ')}</small>
+          <small style="display:block; font-weight:400; color:var(--tx3)">${l.colunas}</small></span>
+        <small style="white-space:nowrap; color:${l.estado === 'feito' ? 'var(--verde-claro)' : l.estado === 'fila' ? 'var(--tx3)' : 'var(--alerta)'}">${est[l.estado]}</small></div>`).join('')}
+    </div>`;
+  };
+  const abrirLote = (i) => { loteAtual = i; mostrarMapa(lotes[i].linhas); rotuloOk(); desenharFila(); };
+  const receberArquivos = async (lista) => {
+    const fs = [...(lista || [])].filter((f) => /\.(csv|txt|xlsx?)$/i.test(f.name)); if (!fs.length) return;
+    $('imp-status').style.color = 'var(--tx2)'; $('imp-status').textContent = fs.length > 1 ? `Lendo ${fs.length} arquivos…` : 'Lendo…';
+    const lidos = []; const falhou = [];
+    for (const f of fs) { try { const l = await lerArquivo(f); if (l.length) lidos.push({ nome: f.name, linhas: l }); else falhou.push(f.name); } catch (_) { falhou.push(f.name); } }
+    $('imp-feito').innerHTML = ''; $('imp-cruz').innerHTML = ''; datasVendas.length = 0;
+    lotes = montarLotes(lidos);
+    if (!lotes.length) { $('imp-fila').innerHTML = ''; mostrarMapa([]); $('imp-status').textContent = falhou.length > 1 ? 'Não consegui ler esses arquivos.' : 'Não consegui ler esse arquivo.'; return; }
+    abrirLote(0);
+    $('imp-status').textContent = falhou.length ? `Não consegui ler: ${falhou.join(', ')}` : '';
+  };
+  $('imp-arq').addEventListener('change', (ev) => { const l = [...ev.target.files]; ev.target.value = ''; receberArquivos(l); });
+  dlg.ondragover = (e) => { e.preventDefault(); }; // o modal é reaproveitado: atribuir, não somar ouvintes
+  dlg.ondrop = (e) => { e.preventDefault(); receberArquivos(e.dataTransfer?.files); };
   // manda em partes, soma as respostas
   const mandarEmPartes = async (linhas, extra, campos, parte) => {
     const r = { ok: true, por_origem: {}, por_etapa: {} }; campos.forEach((k) => { r[k] = 0; });
     for (let i = 0; i < linhas.length; i += parte) {
-      $('imp-status').textContent = `Importando ${Math.min(i + parte, linhas.length)} de ${linhas.length} linhas…`;
+      $('imp-status').textContent = `${lotes.length > 1 ? `Arquivo ${loteAtual + 1} de ${lotes.length}: i` : 'I'}mportando ${Math.min(i + parte, linhas.length)} de ${linhas.length} linhas…`;
       const p = await chamarVisitas({ acao: 'importar', site_id: estado.site, ddd: ($('imp-ddd')?.value || '').replace(/\D/g, ''), linhas: linhas.slice(i, i + parte), ...extra });
       if (!p.ok) { r.ok = false; r.erro = `${p.erro || 'Erro ao importar.'} Parou na linha ${i + 1} de ${linhas.length}${r.importadas ? `; ${r.importadas} compras já tinham entrado` : ''}.`; break; }
       campos.forEach((k) => { r[k] += Number(p[k]) || 0; });
@@ -2801,7 +2859,7 @@ async function abrirImportar() {
   };
   const caixaOrigens = (po, titulo, extra) => { const totO = Object.values(po).reduce((a, b) => a + b, 0);
     return totO ? `<div class="card" style="padding:12px"><b style="display:block; margin-bottom:4px">${titulo}</b>${Object.entries(po).sort((a, b) => b[1] - a[1]).map(([k, q]) => linhaConta(esc(nomeOrigImp(k)), q, totO)).join('')}${extra || ''}</div>` : ''; };
-  $('imp-ok').addEventListener('click', async () => {
+  const importarAtual = async () => {
     if (!tabela) return;
     $('imp-status').style.color = 'var(--tx2)';
     const ci = col('origem');
@@ -2832,7 +2890,7 @@ async function abrirImportar() {
         <div><b>${r.sem_contato}</b><span>números que não estão no RADAX</span><small>${r.repetidas + r.invalidas} ignoradas (repetidas ou sem telefone)</small></div></div>`;
       $('imp-modo').innerHTML = '';
       $('imp-status').style.color = 'var(--verde-claro)'; $('imp-status').textContent = '✓ Origens, etapas e compras da Tintim guardadas. Nada foi enviado pra Meta.';
-      await carregar(); return;
+      return 'ok';
     }
     if (col('telefone') < 0 && col('nome') < 0) return aviso('Escolha a coluna do telefone ou do nome.');
     const cabData = col('data') >= 0 ? normCab(tabela.cab[col('data')]) : '';
@@ -2853,7 +2911,7 @@ async function abrirImportar() {
       casamento = {}; resp.forEach((r) => { casamento[r.i] = r.contato_id; });
       mostrarCasamento(ok, semTel, resp);
       $('imp-ok').textContent = 'Confirmar e importar';
-      $('imp-status').textContent = 'Confira as linhas sem telefone e clique em Confirmar e importar.'; return;
+      $('imp-status').textContent = 'Confira as linhas sem telefone e clique em Confirmar e importar.'; return 'revisar';
     }
     const linhas = ok.map((l, i) => ({
       telefone: col('telefone') >= 0 ? String(l[col('telefone')] ?? '') : '', data: dataDe(l), contato_id: casamento ? (casamento[i] || null) : null,
@@ -2875,10 +2933,39 @@ async function abrirImportar() {
       <div><b>${r.valores_completados || 0}</b><span>valores completados</span><small>compras que estavam sem valor</small></div>
       <div><b>${r.repetidas + r.invalidas}</b><span>ignoradas</span><small>${r.repetidas} repetidas · ${r.invalidas} sem telefone/data</small></div></div>
       ${r.conversas_pendentes ? `<div style="font-size:12px; color:var(--tx3); margin-top:6px">${r.conversas_pendentes} conversas ainda vão mudar de etapa no funil na próxima atualização.</div>` : ''}`;
-    const datas = linhas.map((l) => dataISOPainel(l.data)).filter(Boolean).sort();
-    if (datas.length) await mostrarCruzamento(datas[0], datas[datas.length - 1]);
-    $('imp-status').style.color = 'var(--verde-claro)'; $('imp-status').textContent = '✓ Lista importada';
+    linhas.forEach((l) => { const d = dataISOPainel(l.data); if (d) datasVendas.push(d); });
+    return 'ok';
+  };
+  // guarda o resultado do arquivo importado e limpa a área pro próximo
+  const guardarFeito = (l) => {
+    const d = document.createElement('div');
+    d.style.cssText = 'border:1px solid var(--line2); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px';
+    d.innerHTML = `<b>✓ ${l.tipo === 'tintim' ? 'Tintim' : 'Relatório de vendas'}: ${l.arquivos.map(esc).join(', ')}</b>${$('imp-orig').innerHTML}${$('imp-mapa').innerHTML}`;
+    $('imp-feito').appendChild(d);
+    ['imp-orig', 'imp-mapa', 'imp-modo', 'imp-casar'].forEach((id) => { $(id).innerHTML = ''; });
+  };
+  const terminar = async () => {
+    if (datasVendas.length) { const d = [...datasVendas].sort(); await mostrarCruzamento(d[0], d[d.length - 1]); }
+    $('imp-status').style.color = 'var(--verde-claro)';
+    $('imp-status').textContent = lotes.length > 1 ? '✓ Todos os arquivos importados. Nada da Tintim foi enviado pra Meta.' : (modo === 'origem' ? '✓ Origens, etapas e compras da Tintim guardadas. Nada foi enviado pra Meta.' : '✓ Lista importada');
+    $('imp-ok').disabled = true; $('imp-ok').textContent = 'Importado';
+    tabela = null;
     await carregar();
+  };
+  $('imp-ok').addEventListener('click', async () => {
+    if (!tabela) return;
+    if (!lotes.length) { if (await importarAtual() === 'ok') await terminar(); return; } // lista colada
+    for (;;) {
+      const l = lotes[loteAtual]; l.estado = 'importando'; desenharFila();
+      const r = await importarAtual();
+      if (r !== 'ok') { l.estado = r === 'revisar' ? 'revisar' : 'erro'; desenharFila(); return; }
+      l.estado = 'feito'; guardarFeito(l);
+      const prox = lotes.findIndex((x) => x.estado !== 'feito');
+      if (prox < 0) break;
+      abrirLote(prox);
+    }
+    desenharFila();
+    await terminar();
   });
 }
 // data da planilha (dd/mm/aaaa ou aaaa-mm-dd) -> aaaa-mm-dd
