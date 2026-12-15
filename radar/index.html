@@ -7112,6 +7112,7 @@ function htmlLiberar(a) {
     <div class="ac-tog"><span><b>Conversas</b><small>${CONV_DESC[a.conversas]}</small></span><div class="ac-seg" role="group" aria-label="Conversas">${[['off', 'Desligado'], ['ver', 'Só ver'], ['responder', 'Responder']].map(([k, n]) => `<button type="button" data-lb-conv="${k}" aria-pressed="${a.conversas === k}">${n}</button>`).join('')}</div></div>
     ${tog('automacao', 'Automação', 'Follow-up, lembrete, reativação e modelos')}
     ${tog('ia', 'IA', 'Atendente 24h e Eco')}
+    <div class="ac-tog"><span><b>Cliente conecta o WhatsApp</b><small>Mostra em Configurações do cliente o botão Conectar WhatsApp</small></span><label class="chave"><input type="checkbox" data-lb-wacli ${a.whatsapp_cliente ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">Cliente conecta o WhatsApp</span></label></div>
     ${[['atendentes', 'Atendentes'], ['numeros', 'Números de WhatsApp']].map(([k, n]) => `<div class="ac-step"><span><b>${n}</b></span><span class="ac-ctl"><button type="button" data-lb-menos="${k}" aria-label="Menos ${n}">−</button><input type="number" data-lb-lim="${k}" min="1" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-lb-mais="${k}" aria-label="Mais ${n}">+</button></span></div>`).join('')}`;
 }
 function pintarLiberar(box, a) {
@@ -7119,6 +7120,7 @@ function pintarLiberar(box, a) {
   const de = () => pintarLiberar(box, a);
   box.querySelectorAll('[data-lb-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.lbMod] = i.checked; if (i.dataset.lbMod === 'ia' && i.checked && !a.limites.ia_conversas) a.limites.ia_conversas = 300; de(); }));
   box.querySelectorAll('[data-lb-conv]').forEach((b) => b.addEventListener('click', () => { a.conversas = b.dataset.lbConv; de(); }));
+  box.querySelector('[data-lb-wacli]')?.addEventListener('change', (ev) => { a.whatsapp_cliente = ev.target.checked; de(); });
   box.querySelectorAll('[data-lb-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lbLim] = Math.max(1, Math.round(Number(i.value) || 1)); de(); }));
   box.querySelectorAll('[data-lb-menos]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.lbMenos; a.limites[k] = Math.max(1, a.limites[k] - 1); de(); }));
   box.querySelectorAll('[data-lb-mais]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.lbMais; a.limites[k] = a.limites[k] + 1; de(); }));
