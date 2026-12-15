@@ -4744,7 +4744,7 @@ async function conectarWhatsapp(siteId) {
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
     const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
     estado.sites = sites || [];
-    telaConfig();
+    if (estado.tela === 'ajustes') telaAjustes(); else telaConfig();
   })(); }, {
     config_id: META_CONFIG_ID,
     response_type: 'code',
@@ -7083,7 +7083,7 @@ const WHATS_JOTA = '5521969584264';
 function acessosDe(site) {
   const a = site?.acessos || {};
   const m = a.modulos || {}; const l = a.limites || {};
-  return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal', ia_chave_propria: !!a.ia_chave_propria,
+  return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal', ia_chave_propria: !!a.ia_chave_propria, whatsapp_cliente: !!a.whatsapp_cliente,
     conversas: ['off', 'ver', 'responder'].includes(a.conversas) ? a.conversas : 'responder',
     modulos: { rastreio: m.rastreio !== false, automacao: m.automacao !== false, ia: m.ia !== false },
     limites: { numeros: Number(l.numeros ?? 1), atendentes: Number(l.atendentes ?? 3), ia_conversas: Number(l.ia_conversas ?? 300), scan_perguntas: Number(l.scan_perguntas ?? 200) } };
@@ -7519,6 +7519,7 @@ function editarAcessos(site) {
             <div class="ac-tog"><span><b>Plataforma</b><small>Sempre inclusa: funil, tarefas, resultados</small></span><label class="chave"><input type="checkbox" checked disabled><span class="trilho" aria-hidden="true"></span><span class="oculto">Plataforma</span></label></div>
             <div class="ac-tog"><span><b>Conversas</b><small>${CONV_DESC[a.conversas]}</small></span><div class="ac-seg" role="group" aria-label="Conversas">${[['off', 'Desligado'], ['ver', 'Só ver'], ['responder', 'Responder']].map(([k, n]) => `<button type="button" data-conv="${k}" aria-pressed="${a.conversas === k}">${n}</button>`).join('')}</div></div>
             ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}
+            <div class="ac-tog"><span><b>Cliente conecta o WhatsApp</b><small>Mostra em Configurações do cliente o botão Conectar WhatsApp, pra ele fazer a conexão da Meta no aparelho dele.</small></span><label class="chave"><input type="checkbox" data-wacli ${a.whatsapp_cliente ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">Cliente conecta o WhatsApp</span></label></div>
             <div class="ac-tog"><span><b>IA com chave própria</b><small>Pra gestor: ele cola a chave da Anthropic dele em Configurações. Atendente IA e Eco sem limite e sem custo de IA pra você.</small></span><label class="chave"><input type="checkbox" data-propria ${a.ia_chave_propria ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">IA com chave própria</span></label></div></div>
           <div class="ac-card"><h3>Limites</h3><p>O cliente não passa disso. Pedido a mais chega pra você.</p>
             ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100], ['scan_perguntas', 'Perguntas pro Eco por mês', 0, 50]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}${(k === 'ia_conversas' || k === 'scan_perguntas') && a.ia_chave_propria ? '<small>Sem limite: chave própria</small>' : ''}</span>
@@ -7533,6 +7534,7 @@ function editarAcessos(site) {
     dlg.querySelectorAll('[data-ciclo]').forEach((b) => b.addEventListener('click', () => { a.ciclo = b.dataset.ciclo; desenhar(); }));
     dlg.querySelectorAll('[data-conv]').forEach((b) => b.addEventListener('click', () => { a.conversas = b.dataset.conv; desenhar(); }));
     dlg.querySelector('[data-propria]')?.addEventListener('change', (ev) => { a.ia_chave_propria = ev.target.checked; desenhar(); });
+    dlg.querySelector('[data-wacli]')?.addEventListener('change', (ev) => { a.whatsapp_cliente = ev.target.checked; desenhar(); });
     dlg.querySelectorAll('[data-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.mod] = i.checked; a.plano = 'personalizado'; desenhar(); }));
     dlg.querySelectorAll('[data-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lim] = Math.max(Number(i.min) || 0, Math.round(Number(i.value) || 0)); desenhar(); }));
     dlg.querySelectorAll('[data-menos]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.menos; a.limites[k] = Math.max(Number(b.dataset.min), a.limites[k] - Number(b.dataset.passo)); desenhar(); }));
@@ -7599,7 +7601,9 @@ function numerosDoSite(site) {
 const nomeNumero = (site, id) => numerosDoSite(site).find((n) => n.id === id)?.nome || 'Número';
 // esconde do menu o que a pessoa da equipe não vê
 function aplicarEquipe() {
-  const mA = $('menu-ajustes'); if (mA) mA.classList.toggle('oculto', !(papelDe(estado.perfil) === 'cliente' && acessosDe(siteAtual()).ia_chave_propria));
+  // Configurações do dono: aparece quando o admin liberou conectar o WhatsApp ou o plano usa chave própria da IA
+  const acM = acessosDe(siteAtual());
+  const mA = $('menu-ajustes'); if (mA) mA.classList.toggle('oculto', !(papelDe(estado.perfil) === 'cliente' && (acM.ia_chave_propria || acM.whatsapp_cliente)));
   document.querySelectorAll('nav .menu button[data-tela]').forEach((b) => { if (ehEquipe()) b.classList.toggle('sem-acesso', !podeVer(b.dataset.tela)); else b.classList.remove('sem-acesso'); });
   document.querySelectorAll('nav .menu .grupo').forEach((g) => {
     let n = g.nextElementSibling, algum = false;
@@ -7867,15 +7871,37 @@ async function chamarScanFn(corpo) {
     return await r.json().catch(() => ({ erro: 'Resposta inválida.' }));
   } catch (_) { return { erro: 'Sem conexão. Tente de novo.' }; }
 }
+// cartão do WhatsApp na tela de Configurações do dono (cliente): status + botão do Cadastro incorporado da Meta
+function waCardCliente() {
+  const site = siteAtual() || {};
+  const ligado = !!site.whatsapp_conectado_em;
+  const quandoLigou = ligado ? new Date(site.whatsapp_conectado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  return `<section class="card vidro" style="display:flex; flex-direction:column; gap:14px">
+    <div class="wa-topo"><span class="wa-logo">${icone('whatsapp', 28)}</span>
+      <div style="flex:1; min-width:200px"><h2 style="margin:0">WhatsApp da barbearia</h2><span style="font-size:13px; color:var(--tx2)">${ligado ? 'Conectado em ' + esc(quandoLigou) : 'Nenhum número conectado'}</span></div>
+      ${ligado ? '<span class="wa-st ok"><span></span>Conectado</span>' : '<span class="wa-st"><span></span>Desconectado</span>'}</div>
+    <p style="margin:0; font-size:14px; color:var(--tx2)">As conversas chegam no Radar e no celular ao mesmo tempo. O WhatsApp Business do celular continua funcionando igual.</p>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+      <button class="btn" id="wa-conectar" type="button">${ligado ? 'Reconectar WhatsApp' : 'Conectar WhatsApp'}</button>
+      <span id="wa-status" role="status" style="font-size:13px; color:var(--tx2)"></span>
+    </div>
+    <p style="margin:0; font-size:13px; color:var(--tx3)">Faça neste aparelho, até o fim: abre a janela da Meta, você entra com o Facebook, escolhe conectar o app WhatsApp Business, digita o número e escaneia o QR code que aparece no celular. Melhor no computador, com o celular da barbearia na mão.</p>
+  </section>`;
+}
+
 async function telaAjustes() {
   const el = $('tela-ajustes');
   el.innerHTML = '<div class="card vazio">Carregando…</div>';
   const { data: st, error } = await sb.rpc('ia_chave_status', { p_site: estado.site });
-  if (error) { el.innerHTML = `<div class="card">Não consegui carregar: ${esc(error.message)}</div>`; return; }
-  if (!st?.propria) { el.innerHTML = `<div class="card chave-ia"><h2 style="margin:0">IA do Radar</h2><p class="ajuda" style="margin:0">A Atendente IA e o Eco do seu plano já usam a IA do Radar. Não precisa configurar nada.</p></div>`; return; }
+  const wa = acessosDe(siteAtual()).whatsapp_cliente ? waCardCliente() : '';
+  const ligarWa = () => $('wa-conectar')?.addEventListener('click', () => conectarWhatsapp(estado.site));
+  if (error || !st?.propria) {
+    el.innerHTML = `<div style="display:flex; flex-direction:column; gap:16px">${wa}${!error && acessosDe(siteAtual())?.modulos?.ia ? `<div class="card chave-ia"><h2 style="margin:0">IA do Radar</h2><p class="ajuda" style="margin:0">A Atendente IA e o Eco do seu plano já usam a IA do Radar. Não precisa configurar nada.</p></div>` : ''}</div>`;
+    ligarWa(); return;
+  }
   const info = st.info || {};
   const quando = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-  el.innerHTML = `<section class="card chave-ia">
+  el.innerHTML = wa + `<section class="card chave-ia" style="margin-top:16px">
     <div><h2 style="margin:0">Chave da IA assistente</h2><p class="ajuda" style="margin:6px 0 0">Seu plano usa a sua própria chave da Anthropic. A Atendente IA 24h e o Eco usam ela, sem limite de conversas ou perguntas. O custo da IA vem direto na sua conta da Anthropic.</p></div>
     ${st.tem ? `<div class="estado ${info.ok === false ? 'ruim' : 'ok'}">${icone(info.ok === false ? 'raio' : 'ok_circ', 18)}<span>${info.ok === false
       ? `<b>A chave parou de funcionar.</b> ${esc(info.erro || '')}`
@@ -7890,6 +7916,7 @@ async function telaAjustes() {
       <ol style="margin-top:10px"><li>Entre em console.anthropic.com e crie a conta (ou faça login).</li><li>Em Billing, coloque um cartão e alguns créditos.</li><li>Em API Keys, clique em Create Key, dê o nome “Radar” e copie a chave (começa com sk-ant-).</li><li>Cole aqui e toque em Testar e salvar.</li></ol></details>
     ${st.tem ? `<div><button class="btn-sec perigo" type="button" id="ch-apagar">${icone('lixo', 14)} Apagar a chave</button></div>` : ''}
   </section>`;
+  ligarWa();
   if (estado.ligandoScan) { $('ch-ia').focus(); $('ch-ia').closest('form').scrollIntoView({ block: 'center' }); }
   $('f-chave').addEventListener('submit', async (e) => {
     e.preventDefault();
