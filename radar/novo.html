@@ -2609,8 +2609,12 @@ async function abrirImportar() {
   dlg.innerHTML = `<div class="corpo" style="display:flex; flex-direction:column; gap:12px; max-width:760px">
     <h2 id="imp-titulo" style="margin:0">Importar vendas e origens</h2>
     <p style="margin:0; color:var(--tx2); font-size:14px">Dois tipos de arquivo: a <b>exportação da Tintim</b>, que diz de onde cada conversa veio e até que etapa chegou, e o <b>relatório de vendas do seu cliente</b> (sistema da barbearia, planilha dele), que diz quem pagou e quanto. O RADAX cruza os dois pelo telefone; sem telefone, pelo nome e pela data.</p>
-    <div><label for="imp-arq">Arquivos (Excel ou CSV). Pode escolher ou arrastar vários de uma vez</label><input id="imp-arq" type="file" multiple accept=".csv,.txt,.xlsx,.xls"></div>
-    <div><label for="imp-txt">Ou cole a lista aqui</label><textarea id="imp-txt" rows="4" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:10px; font:inherit; color:var(--tx)" placeholder="Nome;Telefone;Data;Valor;Origem&#10;João;21999998888;03/11/2026;45,00;Instagram"></textarea></div>
+    <label class="sv-drop" id="imp-drop" for="imp-arq" style="padding:28px 16px; margin:0">${icone('upload', 28)}
+      <span id="imp-drop-txt"><b>Arraste os arquivos aqui</b> ou clique pra escolher</span>
+      <small id="imp-drop-sub">Excel ou CSV · pode mandar vários de uma vez (Tintim e relatório da barbearia juntos)</small>
+      <input id="imp-arq" type="file" multiple accept=".csv,.txt,.xlsx,.xls" class="oculto"></label>
+    <details><summary style="cursor:pointer; font-size:13px; color:var(--verde-claro)">Ou cole a lista aqui</summary>
+      <textarea id="imp-txt" aria-label="Lista colada" rows="4" style="width:100%; margin-top:8px; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:10px; font:inherit; color:var(--tx)" placeholder="Nome;Telefone;Data;Valor;Origem&#10;João;21999998888;03/11/2026;45,00;Instagram"></textarea></details>
     <div id="imp-fila"></div>
     <div id="imp-feito" style="display:flex; flex-direction:column; gap:10px"></div>
     <div id="imp-modo"></div>
@@ -2837,13 +2841,21 @@ async function abrirImportar() {
     for (const f of fs) { try { const l = await lerArquivo(f); if (l.length) lidos.push({ nome: f.name, linhas: l }); else falhou.push(f.name); } catch (_) { falhou.push(f.name); } }
     $('imp-feito').innerHTML = ''; $('imp-cruz').innerHTML = ''; datasVendas.length = 0;
     lotes = montarLotes(lidos);
+    if (lidos.length) {
+      $('imp-drop-txt').innerHTML = `<b>${lidos.length} ${lidos.length === 1 ? 'arquivo pronto' : 'arquivos prontos'}</b>`;
+      $('imp-drop-sub').textContent = `${lidos.map((a) => a.nome).join(', ')} · clique ou arraste de novo pra trocar`;
+    }
     if (!lotes.length) { $('imp-fila').innerHTML = ''; mostrarMapa([]); $('imp-status').textContent = falhou.length > 1 ? 'Não consegui ler esses arquivos.' : 'Não consegui ler esse arquivo.'; return; }
     abrirLote(0);
     $('imp-status').textContent = falhou.length ? `Não consegui ler: ${falhou.join(', ')}` : '';
   };
   $('imp-arq').addEventListener('change', (ev) => { const l = [...ev.target.files]; ev.target.value = ''; receberArquivos(l); });
+  // arrastar: a caixa acende quando o arquivo passa por cima; soltar em qualquer parte da janela também vale
+  const zona = $('imp-drop'); let sobre = 0;
+  zona.addEventListener('dragenter', (e) => { e.preventDefault(); sobre++; zona.classList.add('arrastando'); });
+  zona.addEventListener('dragleave', () => { sobre = Math.max(0, sobre - 1); if (!sobre) zona.classList.remove('arrastando'); });
   dlg.ondragover = (e) => { e.preventDefault(); }; // o modal é reaproveitado: atribuir, não somar ouvintes
-  dlg.ondrop = (e) => { e.preventDefault(); receberArquivos(e.dataTransfer?.files); };
+  dlg.ondrop = (e) => { e.preventDefault(); sobre = 0; zona.classList.remove('arrastando'); receberArquivos(e.dataTransfer?.files); };
   // manda em partes, soma as respostas
   const mandarEmPartes = async (linhas, extra, campos, parte) => {
     const r = { ok: true, por_origem: {}, por_etapa: {} }; campos.forEach((k) => { r[k] = 0; });
