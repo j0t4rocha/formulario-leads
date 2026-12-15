@@ -2533,12 +2533,15 @@ function adivinharColunas(cab, linhas) {
       const i = cab.findIndex((h, j) => re.test(n(h)) && !(fora && fora.test(n(h))) && (!teste || preenchida(j, teste) || !amostra.length));
       if (i >= 0) return i;
     }
-    if (teste) return cab.findIndex((_, j) => preenchida(j, teste));
+    if (teste) return cab.findIndex((h, j) => !(fora && fora.test(n(h))) && preenchida(j, teste));
     return -1;
   };
+  // coluna com nome de data da venda vale mesmo quando quase toda vazia (quem não comprou fica sem data)
+  const dataVenda = cab.findIndex((h) => /data.*(venda|compra|pagament|atendiment|realizad)|(venda|compra|atendimento).*data/.test(n(h)));
+  const dataAchada = achar([/data.*(venda|compra|pagament|atendiment|realizad)|(venda|compra|atendimento).*data/, /^data$|data|dia|agend/], /primeira mensagem|ultima mensagem|cadastro|criad|nasciment|mudanca de etapa/, pareceData);
   return {
     telefone: achar([/whats|telefone|celular|\bfone\b|\btel\b|numero/, /contato/], /nome|e-?mail|id\b/, pareceTel),
-    data: achar([/data.*(venda|compra|pagament|atendiment|realizad)|(venda|compra|atendimento).*data/, /^data$|data|dia|agend/], /primeira mensagem|ultima mensagem|cadastro|criad|nasciment|mudanca de etapa/, pareceData),
+    data: dataVenda >= 0 ? dataVenda : dataAchada,
     valor: achar([/valor da ultima venda|valor da venda|valor pago|valor/, /total|preco|pago|r\$/], /quantidade|acumulado/),
     nome: achar([/nome do (contato|cliente)/, /^nome|cliente/], /campanha|conjunto|anuncio|\bconta\b|grupo|link/),
     servico: achar([/servi|procedimento|produto/]),
@@ -2623,7 +2626,9 @@ async function abrirImportar() {
     const iq = tabela.cab.findIndex((h) => /quantidade de vendas/.test(normCab(h)));
     let semVenda = 0;
     const ok = tabela.dados.filter((l) => {
-      if (iq >= 0 && Number(String(l[iq] ?? '').replace(',', '.')) === 0 && !String(l[col('data')] ?? '').trim()) { semVenda++; return false; }
+      const qtd = iq >= 0 ? Number(String(l[iq] ?? '').replace(',', '.')) || 0 : null;
+      if (tabela.tintim && iq >= 0 && qtd === 0) { semVenda++; return false; }
+      if (iq >= 0 && qtd === 0 && !String(l[col('data')] ?? '').trim()) { semVenda++; return false; }
       if (ehDataDeVenda() && !String(l[col('data')] ?? '').trim()) { semVenda++; return false; }
       return true;
     });
@@ -2667,6 +2672,8 @@ async function abrirImportar() {
     const chute = adivinharColunas(cab, dados);
     tabela = { cab, dados, co: temCab ? colunasOrigem(cab) : {} };
     const tintim = cab.some((h) => /etapa da jornada/.test(normCab(h))) && cab.some((h) => /whatsapp do contato/.test(normCab(h)));
+    tabela.tintim = tintim;
+    if (tintim) { const iv = cab.findIndex((h) => /data da ultima venda|data da venda/.test(normCab(h))); chute.data = iv; } // nunca a data da mensagem
     const sel = (k, rot, obrig) => `<div style="flex:1 1 130px"><label for="mp-${k}">${rot}${obrig ? ' *' : ''}</label><select id="mp-${k}"><option value="-1">${obrig ? 'Escolha…' : 'Não tem'}</option>${cab.map((h, i) => `<option value="${i}" ${chute[k] === i ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></div>`;
     $('imp-mapa').innerHTML = `${tintim ? `<div class="selo" style="display:inline-block; margin-bottom:6px">Exportação da Tintim reconhecida</div>
         <div style="font-size:12px; color:var(--tx3); margin-bottom:6px">A exportação de conversas da Tintim traz só a última venda de cada pessoa. Pra trazer todas as vendas, exporte o Histórico de vendas na Tintim.</div>` : ''}
@@ -2698,6 +2705,9 @@ async function abrirImportar() {
   $('imp-ok').addEventListener('click', async () => {
     if (!tabela) return;
     if (col('telefone') < 0) { $('imp-status').textContent = 'Escolha a coluna do telefone.'; $('imp-status').style.color = 'var(--alerta)'; return; }
+    const cabData = col('data') >= 0 ? normCab(tabela.cab[col('data')]) : '';
+    if (/primeira mensagem|ultima mensagem|mudanca de etapa|cadastro|criad/.test(cabData) || (tabela.tintim && col('data') >= 0 && !ehDataDeVenda())) {
+      $('imp-status').textContent = 'Essa data é da conversa, não da venda. Escolha a coluna da data da venda (na Tintim: Data da Última Venda).'; $('imp-status').style.color = 'var(--alerta)'; return; }
     const dUnica = $('imp-data-unica').value; const ci = col('origem');
     const linhas = linhasValidas().ok.map((l) => ({
       telefone: String(l[col('telefone')] ?? ''), data: col('data') >= 0 ? String(l[col('data')] ?? '') : dUnica,
@@ -2706,7 +2716,15 @@ async function abrirImportar() {
     }));
     if (!linhas.length) { $('imp-status').textContent = 'Nenhuma linha com venda pra importar.'; $('imp-status').style.color = 'var(--alerta)'; return; }
     $('imp-ok').disabled = true; $('imp-status').style.color = 'var(--tx2)'; $('imp-status').textContent = `Importando ${linhas.length} linhas…`;
-    const r = await chamarVisitas({ acao: 'importar', site_id: estado.site, ddd: ($('imp-ddd')?.value || '').replace(/\D/g, ''), linhas, origem_no_contato: !!$('imp-no-contato')?.checked });
+    const r = { ok: true, linhas: 0, importadas: 0, repetidas: 0, invalidas: 0, de_leads: 0, agendamentos_confirmados: 0, valores_completados: 0, valor_total: 0, origens_no_contato: 0, leads_atualizados: 0, compras_enviadas: 0, por_origem: {} };
+    const PARTE = 150;
+    for (let i = 0; i < linhas.length; i += PARTE) {
+      $('imp-status').textContent = `Importando ${Math.min(i + PARTE, linhas.length)} de ${linhas.length} linhas…`;
+      const p = await chamarVisitas({ acao: 'importar', site_id: estado.site, ddd: ($('imp-ddd')?.value || '').replace(/\D/g, ''), linhas: linhas.slice(i, i + PARTE), origem_no_contato: !!$('imp-no-contato')?.checked });
+      if (!p.ok) { r.ok = false; r.erro = `${p.erro || 'Erro ao importar.'} Parou na linha ${i + 1} de ${linhas.length}${r.importadas ? `; ${r.importadas} compras já tinham entrado` : ''}.`; break; }
+      for (const k of ['linhas', 'importadas', 'repetidas', 'invalidas', 'de_leads', 'agendamentos_confirmados', 'valores_completados', 'valor_total', 'origens_no_contato', 'leads_atualizados', 'compras_enviadas']) r[k] += Number(p[k]) || 0;
+      for (const [k, q] of Object.entries(p.por_origem || {})) r.por_origem[k] = (r.por_origem[k] || 0) + q;
+    }
     $('imp-ok').disabled = false;
     if (!r.ok) { $('imp-status').textContent = r.erro || 'Erro ao importar.'; $('imp-status').style.color = 'var(--alerta)'; return; }
     const po = r.por_origem || {}; const totO = Object.values(po).reduce((a, b) => a + b, 0);
