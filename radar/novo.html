@@ -2607,25 +2607,45 @@ async function abrirImportar() {
   let dlg = $('modal-importar');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'modal'; dlg.id = 'modal-importar'; dlg.setAttribute('aria-labelledby', 'imp-titulo'); document.body.appendChild(dlg); }
   dlg.innerHTML = `<div class="corpo" style="display:flex; flex-direction:column; gap:12px; max-width:760px">
-    <h2 id="imp-titulo" style="margin:0">Importar vendas</h2>
-    <p style="margin:0; color:var(--tx2); font-size:14px">Suba a lista de vendas do seu cliente (sistema de agendamento, loja online, planilha dele) ou a exportação da Tintim. Precisa ter pelo menos <b>telefone</b> e <b>data</b>; com <b>valor</b>, o RADAX soma quanto cada cliente gastou. Se a planilha disser <b>de onde a pessoa veio</b> (Meta, Google, link rastreável, indicação, utm), o RADAX reconhece. O RADAX cruza pelo telefone com as conversas.</p>
+    <h2 id="imp-titulo" style="margin:0">Importar vendas e origens</h2>
+    <p style="margin:0; color:var(--tx2); font-size:14px">Dois tipos de arquivo: a <b>exportação da Tintim</b>, que diz de onde cada conversa veio e até que etapa chegou, e o <b>relatório de vendas do seu cliente</b> (sistema da barbearia, planilha dele), que diz quem pagou e quanto. O RADAX cruza os dois pelo telefone; sem telefone, pelo nome e pela data.</p>
     <div><label for="imp-arq">Arquivo (Excel ou CSV)</label><input id="imp-arq" type="file" accept=".csv,.txt,.xlsx,.xls"></div>
     <div><label for="imp-txt">Ou cole a lista aqui</label><textarea id="imp-txt" rows="4" style="width:100%; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:10px; font:inherit; color:var(--tx)" placeholder="Nome;Telefone;Data;Valor;Origem&#10;João;21999998888;03/11/2026;45,00;Instagram"></textarea></div>
+    <div id="imp-modo"></div>
     <div id="imp-mapa"></div>
+    <div id="imp-casar"></div>
     <div id="imp-orig"></div>
+    <div id="imp-cruz"></div>
     <div style="display:flex; gap:10px; justify-content:flex-end; align-items:center; flex-wrap:wrap"><span id="imp-status" style="font-size:13px; color:var(--tx2); margin-right:auto"></span>
       <button class="btn-sec" id="imp-fechar" type="button">Fechar</button><button class="btn" id="imp-ok" type="button" disabled>Importar</button></div>
   </div>`;
   dlg.showModal();
-  let tabela = null; const trocas = {};
+  let tabela = null; let brutas = null; let modo = 'vendas'; let casamento = null;
+  const trocas = {}; const trocasEt = {};
   const col = (k) => Number($('mp-' + k)?.value ?? -1);
   const ehDataDeVenda = () => col('data') >= 0 && /venda|compra|pagament|atendiment|realizad/.test(normCab(tabela.cab[col('data')]));
-  // linhas que entram: com telefone; se a data é "data da venda" (Tintim), só quem tem venda
+  const temTel = (v) => String(v ?? '').replace(/\D/g, '').length >= 8;
+  const aviso = (t) => { $('imp-status').textContent = t; $('imp-status').style.color = 'var(--alerta)'; };
+  // etapas do RADAX que a importação da Tintim pode usar: até antes da primeira etapa de compra
+  const etapasAntesDaCompra = () => { const l = [...estado.etapas].sort((a, b) => a.ordem - b.ordem); const i = l.findIndex((e) => e.evento_meta === 'Purchase' || e.tipo === 'retorno'); return i >= 0 ? l.slice(0, i) : l; };
+  const etapaAgendou = () => { const l = etapasAntesDaCompra(); return l.find((e) => /agend/.test(normCab(e.nome))) || l[l.length - 1] || null; };
+  // etapa da Tintim (texto) -> etapa do RADAX ('' = não mudar)
+  const etapaDoTexto = (t) => {
+    const s = normCab(t); const l = etapasAntesDaCompra(); if (!s || !l.length) return '';
+    const igual = l.find((e) => normCab(e.nome) === s); if (igual) return String(igual.id);
+    if (/agend|marcad|reserv|compr|vend|pago|pagou|fechad|compareceu|atendido|cliente/.test(s)) return String(etapaAgendou().id);
+    if (/novo|inici|contato|lead|conversa|entrou|primeir|qualific|interess|orcament|negoci|atendimento/.test(s)) return String(l[0].id);
+    return '';
+  };
+  const etapaDaLinha = (l) => { const ie = col('etapa'); if (ie < 0) return ''; const b = String(l[ie] ?? '').trim(); return b in trocasEt ? trocasEt[b] : etapaDoTexto(b); };
+  // linhas que entram
   const linhasValidas = () => {
     if (!tabela) return { ok: [], semVenda: 0 };
+    if (modo === 'origem') return { ok: tabela.dados.filter((l) => temTel(l[col('telefone')])), semVenda: 0 };
     const iq = tabela.cab.findIndex((h) => /quantidade de vendas/.test(normCab(h)));
     let semVenda = 0;
     const ok = tabela.dados.filter((l) => {
+      if (!temTel(l[col('telefone')]) && !String(l[col('nome')] ?? '').trim()) return false;
       const qtd = iq >= 0 ? Number(String(l[iq] ?? '').replace(',', '.')) || 0 : null;
       if (tabela.tintim && iq >= 0 && qtd === 0) { semVenda++; return false; }
       if (iq >= 0 && qtd === 0 && !String(l[col('data')] ?? '').trim()) { semVenda++; return false; }
@@ -2634,6 +2654,7 @@ async function abrirImportar() {
     });
     return { ok, semVenda };
   };
+  const linhaConta = (rot, qtd, tot, icone) => `<div style="display:flex; align-items:center; gap:10px; padding:6px 0; border-top:1px solid var(--line2)">${icone || ''}<span style="flex:1">${rot}</span><b>${qtd}</b><small style="color:var(--tx3); width:110px; text-align:right">de ${tot} · ${pct(qtd, tot)}%</small></div>`;
   const desenharOrigens = () => {
     const box = $('imp-orig'); if (!tabela) { box.innerHTML = ''; return; }
     const { ok, semVenda } = linhasValidas();
@@ -2647,25 +2668,46 @@ async function abrirImportar() {
       if (b) { const auto = origemDaLinha(l, ci, co, null).origem; (brutos[b] = brutos[b] || { n: 0, auto }).n++; }
     });
     const tot = ok.length;
-    const linhaGrupo = (k) => { const g = GRUPOS.find((x) => x.origens.includes(k)); const qtd = cont[k] || 0;
-      return `<div style="display:flex; align-items:center; gap:10px; padding:6px 0; border-top:1px solid var(--line2)">${g ? logoGrupo(g, 24) : '<span style="width:24px"></span>'}<span style="flex:1">${esc(nomeOrigImp(k))}</span><b>${qtd}</b><small style="color:var(--tx3); width:110px; text-align:right">de ${tot} · ${pct(qtd, tot)}%</small></div>`; };
+    const linhaGrupo = (k) => { const g = GRUPOS.find((x) => x.origens.includes(k)); return linhaConta(esc(nomeOrigImp(k)), cont[k] || 0, tot, g ? logoGrupo(g, 24) : '<span style="width:24px"></span>'); };
     const ordem = [...ORIG_IMP.map((x) => x[0]), ''].filter((k) => cont[k]);
     const lista = Object.entries(brutos).sort((a, b) => b[1].n - a[1].n).slice(0, 15);
+    // etapas (só no arquivo da Tintim)
+    let etapasHtml = ''; let listaEt = [];
+    if (modo === 'origem') {
+      const ie = col('etapa'); const ets = etapasAntesDaCompra();
+      if (ie >= 0) {
+        const por = {}; const contEt = {};
+        ok.forEach((l) => { const b = String(l[ie] ?? '').trim(); if (b) (por[b] = por[b] || { n: 0, auto: etapaDoTexto(b) }).n++; const e = etapaDaLinha(l); contEt[e] = (contEt[e] || 0) + 1; });
+        listaEt = Object.entries(por).sort((a, b) => b[1].n - a[1].n).slice(0, 20);
+        const nomeEt = (id) => estado.etapas.find((e) => String(e.id) === String(id))?.nome;
+        etapasHtml = `<div class="card" style="padding:12px; margin-top:10px">
+          <b style="display:block; margin-bottom:4px">Até que etapa cada conversa chegou</b>
+          <div style="font-size:12px; color:var(--tx3); margin-bottom:6px">O RADAX só leva a conversa pra frente, nunca pra trás, e não manda nada pra Meta. Quem tem venda marcada na Tintim ganha a compra (a última venda, com o valor se tiver); depois o relatório de vendas do cliente substitui data e valor.</div>
+          ${[...ets.map((e) => String(e.id)), ''].filter((k) => contEt[k]).map((k) => linhaConta(k ? esc(nomeEt(k)) : 'Não muda a etapa', contEt[k], tot)).join('')}
+          <details ${listaEt.some(([, x]) => !x.auto) ? 'open' : ''} style="margin-top:8px"><summary style="cursor:pointer; font-size:13px; color:var(--verde-claro)">Conferir a etapa da Tintim que vira cada etapa do RADAX</summary>
+          <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px">${listaEt.map(([b, x], i) => `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+            <span style="flex:1 1 220px; font-size:13px">“${esc(b)}” <small style="color:var(--tx3)">${x.n} ${x.n === 1 ? 'conversa' : 'conversas'}${x.auto ? '' : ' · não reconheci'}</small></span>
+            <div style="flex:0 1 200px"><select data-troca-et="${i}" aria-label="Etapa do RADAX para ${esc(b)}"><option value="" ${((b in trocasEt) ? trocasEt[b] : x.auto) === '' ? 'selected' : ''}>Não mudar</option>${ets.map((e) => `<option value="${e.id}" ${String((b in trocasEt) ? trocasEt[b] : x.auto) === String(e.id) ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select></div></div>`).join('')}</div></details></div>`;
+      } else etapasHtml = '<div style="font-size:13px; color:var(--tx2); margin-top:8px">Não achei a coluna da etapa. Se tiver, escolha ela em "Etapa" acima.</div>';
+    }
     box.innerHTML = `<div class="card" style="padding:12px">
-      <b style="display:block; margin-bottom:4px">De onde vieram essas vendas</b>
+      <b style="display:block; margin-bottom:4px">${modo === 'origem' ? 'De onde vieram essas conversas' : 'De onde vieram essas vendas'}</b>
       ${semVenda ? `<div style="font-size:12px; color:var(--tx3); margin-bottom:4px">${semVenda} ${semVenda === 1 ? 'linha sem venda fica' : 'linhas sem venda ficam'} de fora (${tot} de ${tot + semVenda} entram).</div>` : ''}
       ${temAlgo ? `<div style="font-size:12px; color:var(--tx3); margin-bottom:6px">Lido das colunas: ${usadas.map(esc).join(', ')}.</div>${ordem.map(linhaGrupo).join('')}`
-        : '<div style="font-size:13px; color:var(--tx2)">Não achei coluna de origem nessa planilha. As vendas entram sem origem e ficam com a origem que a conversa já tem no RADAX. Se tiver uma coluna com a origem, escolha ela em "Origem" acima.</div>'}
+        : `<div style="font-size:13px; color:var(--tx2)">Não achei coluna de origem nessa planilha. ${modo === 'origem' ? 'Escolha a coluna da origem em "Origem" acima.' : 'As vendas entram sem origem e contam com a origem que a conversa já tem no RADAX (a que veio da Tintim, por exemplo).'}</div>`}
       ${lista.length ? `<details ${lista.some(([, x]) => !x.auto) ? 'open' : ''} style="margin-top:8px"><summary style="cursor:pointer; font-size:13px; color:var(--verde-claro)">Conferir o que cada valor da coluna "${esc(tabela.cab[ci])}" quer dizer</summary>
         <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px">${lista.map(([b, x], i) => `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
           <span style="flex:1 1 220px; font-size:13px">“${esc(b)}” <small style="color:var(--tx3)">${x.n} ${x.n === 1 ? 'linha' : 'linhas'}${x.auto ? '' : ' · não reconheci'}</small></span>
           <div style="flex:0 1 200px"><select data-troca="${i}" aria-label="Origem de ${esc(b)}">${x.auto ? '' : `<option value="" ${trocas[b] === undefined || trocas[b] === '' ? 'selected' : ''}>Escolha…</option>`}${ORIG_IMP.map(([k, nm]) => `<option value="${k}" ${(trocas[b] ?? x.auto) === k ? 'selected' : ''}>${nm}</option>`).join('')}</select></div></div>`).join('')}</div></details>` : ''}
-      ${temAlgo ? `<label style="display:flex; gap:8px; align-items:flex-start; margin-top:10px; font-size:13px; color:var(--tx2)"><input type="checkbox" id="imp-no-contato" checked style="margin-top:3px"> Quando a conversa está como "Não rastreada" no RADAX, usar a origem da planilha nela também (assim entra certo em Retenção e Resultados).</label>` : ''}
-    </div>`;
+      ${modo === 'origem' ? (temAlgo ? '<div style="font-size:12px; color:var(--tx3); margin-top:8px">A origem entra nas conversas que estão como "Não rastreada" no RADAX. Quem já tem origem rastreada pelo RADAX fica como está.</div>' : '')
+        : temAlgo ? `<label style="display:flex; gap:8px; align-items:flex-start; margin-top:10px; font-size:13px; color:var(--tx2)"><input type="checkbox" id="imp-no-contato" checked style="margin-top:3px"> Quando a conversa está como "Não rastreada" no RADAX, usar a origem da planilha nela também (assim entra certo em Retenção e Resultados).</label>` : ''}
+    </div>${etapasHtml}`;
     box.querySelectorAll('[data-troca]').forEach((s) => s.addEventListener('change', () => { trocas[lista[Number(s.dataset.troca)][0]] = s.value; desenharOrigens(); }));
+    box.querySelectorAll('[data-troca-et]').forEach((s) => s.addEventListener('change', () => { trocasEt[listaEt[Number(s.dataset.trocaEt)][0]] = s.value; desenharOrigens(); }));
   };
-  const mostrarMapa = (linhas) => {
-    if (!linhas.length) { $('imp-mapa').innerHTML = ''; $('imp-orig').innerHTML = ''; $('imp-ok').disabled = true; tabela = null; return; }
+  const mostrarMapa = (linhas, modoEscolhido) => {
+    brutas = linhas; casamento = null; $('imp-casar').innerHTML = ''; $('imp-cruz').innerHTML = '';
+    if (!linhas.length) { $('imp-modo').innerHTML = ''; $('imp-mapa').innerHTML = ''; $('imp-orig').innerHTML = ''; $('imp-ok').disabled = true; tabela = null; return; }
     const temCab = linhas[0].some((x) => /[a-zA-Z]{3,}/.test(String(x))) && !linhas[0].some((x) => String(x).replace(/\D/g, '').length >= 10);
     const cab = temCab ? linhas[0].map((h) => String(h).replace(/\\_/g, '_').trim()) : linhas[0].map((_, i) => `Coluna ${i + 1}`);
     const dados = temCab ? linhas.slice(1) : linhas;
@@ -2673,19 +2715,61 @@ async function abrirImportar() {
     tabela = { cab, dados, co: temCab ? colunasOrigem(cab) : {} };
     const tintim = cab.some((h) => /etapa da jornada/.test(normCab(h))) && cab.some((h) => /whatsapp do contato/.test(normCab(h)));
     tabela.tintim = tintim;
+    modo = modoEscolhido || (tintim ? 'origem' : 'vendas');
     if (tintim) { const iv = cab.findIndex((h) => /data da ultima venda|data da venda/.test(normCab(h))); chute.data = iv; } // nunca a data da mensagem
+    chute.etapa = cab.findIndex((h) => /etapa da jornada|^etapa$|etapa do funil|^status$|estagio|^fase$/.test(normCab(h)));
+    chute.data_etapa = cab.findIndex((h) => /mudanca de etapa|data da etapa/.test(normCab(h)));
+    $('imp-modo').innerHTML = `${tintim ? '<div class="selo" style="display:inline-block; margin-bottom:6px">Exportação da Tintim reconhecida</div>' : ''}
+      <div role="radiogroup" aria-label="O que esse arquivo traz" style="display:flex; gap:16px; flex-wrap:wrap; font-size:14px">
+        <label style="display:flex; gap:8px; align-items:center; margin:0"><input type="radio" name="imp-modo" value="origem" ${modo === 'origem' ? 'checked' : ''} style="width:auto; min-height:0"> Origem, etapa e vendas marcadas (Tintim). Nada vai pra Meta.</label>
+        <label style="display:flex; gap:8px; align-items:center; margin:0"><input type="radio" name="imp-modo" value="vendas" ${modo === 'vendas' ? 'checked' : ''} style="width:auto; min-height:0"> Vendas do cliente (quem pagou e quanto)</label></div>`;
+    $('imp-modo').querySelectorAll('input[name="imp-modo"]').forEach((r) => r.addEventListener('change', () => mostrarMapa(brutas, r.value)));
     const sel = (k, rot, obrig) => `<div style="flex:1 1 130px"><label for="mp-${k}">${rot}${obrig ? ' *' : ''}</label><select id="mp-${k}"><option value="-1">${obrig ? 'Escolha…' : 'Não tem'}</option>${cab.map((h, i) => `<option value="${i}" ${chute[k] === i ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></div>`;
-    $('imp-mapa').innerHTML = `${tintim ? `<div class="selo" style="display:inline-block; margin-bottom:6px">Exportação da Tintim reconhecida</div>
-        <div style="font-size:12px; color:var(--tx3); margin-bottom:6px">A exportação de conversas da Tintim traz só a última venda de cada pessoa. Pra trazer todas as vendas, exporte o Histórico de vendas na Tintim.</div>` : ''}
-      <div style="font-size:13px; color:var(--tx2); margin-bottom:6px">${dados.length} ${dados.length === 1 ? 'linha encontrada' : 'linhas encontradas'}. Confira qual coluna é cada coisa:</div>
-      <div class="linha">${sel('telefone', 'Telefone', 1)}${sel('data', 'Data da venda', 0)}${sel('valor', 'Valor', 0)}${sel('nome', 'Nome', 0)}${sel('servico', 'Serviço', 0)}${sel('origem', 'Origem', 0)}</div>
-      <div id="imp-sem-data" class="linha" style="margin-top:6px"><div style="flex:0 1 220px"><label for="imp-data-unica">Sem coluna de data? Use este dia pra todos</label><input id="imp-data-unica" type="date" value="${hojeISO()}"></div>
-        <div style="flex:0 1 220px"><label for="imp-ddd">DDD pra número sem DDD</label><input id="imp-ddd" type="text" inputmode="numeric" maxlength="2" value="${dddPadrao()}" placeholder="ex.: 21"></div></div>
-      <div style="font-size:12px; color:var(--tx3); margin-top:6px">O RADAX reconhece o número com ou sem 9, com ou sem +55, com espaço, traço ou parênteses. Se a mesma compra já estava registrada sem valor, a lista completa o valor.</div>
-      <div style="overflow-x:auto; margin-top:8px"><table style="width:100%; border-collapse:collapse; font-size:12px">${[cab, ...dados.slice(0, 4)].map((l, i) => `<tr style="${i ? 'border-top:1px solid var(--line2)' : 'color:var(--tx3)'}">${l.map((x) => `<td style="padding:5px 6px; white-space:nowrap; max-width:220px; overflow:hidden; text-overflow:ellipsis">${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</table></div>`;
-    $('imp-mapa').querySelectorAll('select').forEach((s) => s.addEventListener('change', desenharOrigens));
+    const tabelaAmostra = `<div style="overflow-x:auto; margin-top:8px"><table style="width:100%; border-collapse:collapse; font-size:12px">${[cab, ...dados.slice(0, 4)].map((l, i) => `<tr style="${i ? 'border-top:1px solid var(--line2)' : 'color:var(--tx3)'}">${l.map((x) => `<td style="padding:5px 6px; white-space:nowrap; max-width:220px; overflow:hidden; text-overflow:ellipsis">${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    const ddd = `<div style="flex:0 1 220px"><label for="imp-ddd">DDD pra número sem DDD</label><input id="imp-ddd" type="text" inputmode="numeric" maxlength="2" value="${dddPadrao()}" placeholder="ex.: 21"></div>`;
+    $('imp-mapa').innerHTML = modo === 'origem'
+      ? `<div style="font-size:13px; color:var(--tx2); margin:6px 0">${dados.length} ${dados.length === 1 ? 'conversa encontrada' : 'conversas encontradas'}. Confira qual coluna é cada coisa:</div>
+        <div class="linha">${sel('telefone', 'Telefone', 1)}${sel('nome', 'Nome', 0)}${sel('origem', 'Origem', 0)}${sel('etapa', 'Etapa', 0)}${sel('data_etapa', 'Data da etapa', 0)}</div>
+        <div class="linha" style="margin-top:6px">${ddd}</div>${tabelaAmostra}`
+      : `${tintim ? '<div style="font-size:12px; color:var(--tx3); margin:6px 0">A exportação de conversas da Tintim traz só a última venda de cada pessoa. As vendas de verdade vêm melhor do relatório do cliente.</div>' : ''}
+        <div style="font-size:13px; color:var(--tx2); margin:6px 0">${dados.length} ${dados.length === 1 ? 'linha encontrada' : 'linhas encontradas'}. Confira qual coluna é cada coisa (precisa de telefone ou nome):</div>
+        <div class="linha">${sel('telefone', 'Telefone', 0)}${sel('data', 'Data da venda', 0)}${sel('valor', 'Valor', 0)}${sel('nome', 'Nome', 0)}${sel('servico', 'Serviço', 0)}${sel('origem', 'Origem', 0)}</div>
+        <div id="imp-sem-data" class="linha" style="margin-top:6px"><div style="flex:0 1 220px"><label for="imp-data-unica">Sem coluna de data? Use este dia pra todos</label><input id="imp-data-unica" type="date" value="${hojeISO()}"></div>${ddd}</div>
+        <div style="font-size:12px; color:var(--tx3); margin-top:6px">O RADAX reconhece o número com ou sem 9, com ou sem +55, com espaço, traço ou parênteses. Linha sem telefone é cruzada pelo nome e pela data, e você confirma os casos duvidosos. Se a mesma compra já estava registrada sem valor, a lista completa o valor.</div>${tabelaAmostra}`;
+    $('imp-mapa').querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { casamento = null; $('imp-casar').innerHTML = ''; $('imp-ok').textContent = modo === 'origem' ? 'Guardar origens' : 'Importar'; desenharOrigens(); }));
+    $('imp-ok').textContent = modo === 'origem' ? 'Guardar origens' : 'Importar';
     desenharOrigens();
     $('imp-ok').disabled = false;
+  };
+  // revisão de quem foi achado pelo nome (linhas sem telefone)
+  const mostrarCasamento = (ok, semTel, resp) => {
+    const certos = resp.filter((r) => r.certeza === 'nome'); const duvidas = resp.filter((r) => r.certeza === 'duvida'); const nenhum = resp.filter((r) => r.certeza === 'nenhum');
+    const nomeL = (i) => esc(String(ok[i][col('nome')] ?? '')); const dataL = (i) => col('data') >= 0 ? esc(String(ok[i][col('data')] ?? '')) : '';
+    const linhaRev = (r) => `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:4px 0; border-top:1px solid var(--line2)">
+      <span style="flex:1 1 200px; font-size:13px"><b>${nomeL(r.i)}</b> <small style="color:var(--tx3)">${dataL(r.i)}</small></span>
+      <div style="flex:1 1 260px"><select data-casa="${r.i}" aria-label="Conversa de ${nomeL(r.i)}"><option value="">Nenhuma (comprou sem chamar no WhatsApp)</option>${r.candidatos.map((c) => `<option value="${c.id}" ${casamento[r.i] === c.id ? 'selected' : ''}>${esc(c.nome || '')} · ${telefoneBonito(c.telefone)}${c.etapa ? ' · ' + esc(c.etapa) : ''}</option>`).join('')}</select></div></div>`;
+    $('imp-casar').innerHTML = `<div class="card" style="padding:12px">
+      <b style="display:block; margin-bottom:4px">${semTel.length} ${semTel.length === 1 ? 'linha sem telefone' : 'linhas sem telefone'}: cruzei pelo nome</b>
+      ${linhaConta('Achei a conversa pelo nome', certos.length, semTel.length)}${linhaConta('Precisa que você confirme', duvidas.length, semTel.length)}${linhaConta('Não achei conversa (comprou sem chamar no WhatsApp)', nenhum.length, semTel.length)}
+      ${duvidas.length ? `<div style="font-size:13px; color:var(--tx2); margin:10px 0 4px">Confirme quem é quem. Se não for nenhum, deixe "Nenhuma".</div><div style="max-height:260px; overflow-y:auto">${duvidas.map(linhaRev).join('')}</div>` : ''}
+      ${certos.length ? `<details style="margin-top:8px"><summary style="cursor:pointer; font-size:13px; color:var(--verde-claro)">Ver os ${certos.length} achados pelo nome</summary><div style="max-height:260px; overflow-y:auto">${certos.map(linhaRev).join('')}</div></details>` : ''}
+    </div>`;
+    $('imp-casar').querySelectorAll('[data-casa]').forEach((s) => s.addEventListener('change', () => { casamento[Number(s.dataset.casa)] = Number(s.value) || null; }));
+  };
+  const mostrarCruzamento = async (de, ate) => {
+    const c = await chamarVisitas({ acao: 'cruzar', site_id: estado.site, de, ate });
+    if (!c.ok || !c.etapa_agendou) { $('imp-cruz').innerHTML = ''; return; }
+    const pagaram = c.agendou_e_pagou + c.conversou_sem_agendar + c.pagou_sem_whatsapp; const agend = c.agendou_e_pagou + c.agendou_sem_pagar;
+    const br = (d) => d.split('-').reverse().join('/');
+    $('imp-cruz').innerHTML = `<div class="card" style="padding:12px">
+      <b style="display:block; margin-bottom:4px">Vendas × funil, de ${br(c.de)} a ${br(c.ate)}</b>
+      <div style="font-size:12px; color:var(--tx3); margin-bottom:6px">Agendou = passou pela etapa "${esc(c.etapa_agendou)}" (ou depois) no RADAX. Conta pessoas, não compras.</div>
+      ${linhaConta('Agendou e pagou', c.agendou_e_pagou, pagaram)}
+      ${linhaConta('Conversou no WhatsApp, não estava como agendado, e pagou', c.conversou_sem_agendar, pagaram)}
+      ${linhaConta('Pagou sem ter chamado no WhatsApp', c.pagou_sem_whatsapp, pagaram)}
+      <div style="font-size:12px; color:var(--tx3); margin:8px 0 2px">Dos que agendaram nesse período:</div>
+      ${linhaConta('Agendou e não aparece pagando na lista', c.agendou_sem_pagar, agend)}
+    </div>`;
   };
   $('imp-fechar').addEventListener('click', () => dlg.close());
   $('imp-txt').addEventListener('input', () => mostrarMapa(lerCSV($('imp-txt').value)));
@@ -2702,45 +2786,107 @@ async function abrirImportar() {
       $('imp-status').textContent = '';
     } catch (_) { $('imp-status').textContent = 'Não consegui ler esse arquivo.'; }
   });
+  // manda em partes, soma as respostas
+  const mandarEmPartes = async (linhas, extra, campos, parte) => {
+    const r = { ok: true, por_origem: {}, por_etapa: {} }; campos.forEach((k) => { r[k] = 0; });
+    for (let i = 0; i < linhas.length; i += parte) {
+      $('imp-status').textContent = `Importando ${Math.min(i + parte, linhas.length)} de ${linhas.length} linhas…`;
+      const p = await chamarVisitas({ acao: 'importar', site_id: estado.site, ddd: ($('imp-ddd')?.value || '').replace(/\D/g, ''), linhas: linhas.slice(i, i + parte), ...extra });
+      if (!p.ok) { r.ok = false; r.erro = `${p.erro || 'Erro ao importar.'} Parou na linha ${i + 1} de ${linhas.length}${r.importadas ? `; ${r.importadas} compras já tinham entrado` : ''}.`; break; }
+      campos.forEach((k) => { r[k] += Number(p[k]) || 0; });
+      for (const [k, q] of Object.entries(p.por_origem || {})) r.por_origem[k] = (r.por_origem[k] || 0) + q;
+      for (const [k, q] of Object.entries(p.por_etapa || {})) r.por_etapa[k] = (r.por_etapa[k] || 0) + q;
+    }
+    return r;
+  };
+  const caixaOrigens = (po, titulo, extra) => { const totO = Object.values(po).reduce((a, b) => a + b, 0);
+    return totO ? `<div class="card" style="padding:12px"><b style="display:block; margin-bottom:4px">${titulo}</b>${Object.entries(po).sort((a, b) => b[1] - a[1]).map(([k, q]) => linhaConta(esc(nomeOrigImp(k)), q, totO)).join('')}${extra || ''}</div>` : ''; };
   $('imp-ok').addEventListener('click', async () => {
     if (!tabela) return;
-    if (col('telefone') < 0) { $('imp-status').textContent = 'Escolha a coluna do telefone.'; $('imp-status').style.color = 'var(--alerta)'; return; }
+    $('imp-status').style.color = 'var(--tx2)';
+    const ci = col('origem');
+    if (modo === 'origem') {
+      if (col('telefone') < 0) return aviso('Escolha a coluna do telefone.');
+      // venda marcada na Tintim (última venda de cada pessoa): entra como compra, sem ir pra Meta
+      const iq = tabela.cab.findIndex((h) => /quantidade de vendas/.test(normCab(h)));
+      const idv = tabela.cab.findIndex((h) => /data da ultima venda/.test(normCab(h)));
+      const ivv = tabela.cab.findIndex((h) => /valor da ultima venda/.test(normCab(h)));
+      const vendeu = (l) => idv >= 0 && String(l[idv] ?? '').trim() && (iq < 0 || (Number(String(l[iq] ?? '').replace(',', '.')) || 0) > 0);
+      const linhas = linhasValidas().ok.map((l) => ({ telefone: String(l[col('telefone')] ?? ''), nome: col('nome') >= 0 ? String(l[col('nome')] ?? '') : null, ...origemDaLinha(l, ci, tabela.co, trocas),
+        etapa_id: Number(etapaDaLinha(l)) || null, data_etapa: col('data_etapa') >= 0 ? String(l[col('data_etapa')] ?? '') : null,
+        compra_data: vendeu(l) ? String(l[idv]) : null, compra_valor: vendeu(l) && ivv >= 0 ? l[ivv] : null }));
+      if (!linhas.length) return aviso('Nenhuma linha com telefone.');
+      $('imp-ok').disabled = true;
+      const r = await mandarEmPartes(linhas, { so_origem: true }, ['conversas', 'sem_contato', 'invalidas', 'repetidas', 'origens_no_contato', 'ja_tinham_origem', 'etapas_movidas', 'etapas_ja_estavam', 'compras_tintim', 'compras_ja_tinham', 'compras_erro', 'conversas_pendentes'], 300);
+      $('imp-ok').disabled = false;
+      if (!r.ok) return aviso(r.erro || 'Erro ao importar.');
+      const et = Object.entries(r.por_etapa).map(([k, q]) => `${q} pra ${esc(k)}`).join(', ');
+      $('imp-orig').innerHTML = caixaOrigens(r.por_origem, 'Origem que a Tintim deu pras conversas do RADAX');
+      $('imp-mapa').innerHTML = `<div class="fid-grade">
+        <div><b>${r.conversas}</b><span>conversas achadas no RADAX</span><small>de ${linhas.length} da planilha</small></div>
+        <div><b>${r.origens_no_contato}</b><span>ganharam origem</span><small>estavam como "Não rastreada"</small></div>
+        <div><b>${r.ja_tinham_origem}</b><span>já tinham origem do RADAX</span><small>ficaram como estavam</small></div>
+        <div><b>${r.etapas_movidas}</b><span>avançaram de etapa</span><small>${et || 'nenhuma'}</small></div>
+        <div><b>${r.etapas_ja_estavam}</b><span>já estavam nessa etapa ou depois</span><small>não voltam etapa</small></div>
+        <div><b>${r.compras_tintim}</b><span>compras marcadas na Tintim</span><small>${r.compras_erro ? `${r.compras_erro} não entraram (erro) · ` : ''}${r.compras_ja_tinham ? `${r.compras_ja_tinham} já estavam registradas · ` : ''}o relatório do cliente substitui o valor</small></div>
+        <div><b>${r.sem_contato}</b><span>números que não estão no RADAX</span><small>${r.repetidas + r.invalidas} ignoradas (repetidas ou sem telefone)</small></div></div>`;
+      $('imp-modo').innerHTML = '';
+      $('imp-status').style.color = 'var(--verde-claro)'; $('imp-status').textContent = '✓ Origens, etapas e compras da Tintim guardadas. Nada foi enviado pra Meta.';
+      await carregar(); return;
+    }
+    if (col('telefone') < 0 && col('nome') < 0) return aviso('Escolha a coluna do telefone ou do nome.');
     const cabData = col('data') >= 0 ? normCab(tabela.cab[col('data')]) : '';
-    if (/primeira mensagem|ultima mensagem|mudanca de etapa|cadastro|criad/.test(cabData) || (tabela.tintim && col('data') >= 0 && !ehDataDeVenda())) {
-      $('imp-status').textContent = 'Essa data é da conversa, não da venda. Escolha a coluna da data da venda (na Tintim: Data da Última Venda).'; $('imp-status').style.color = 'var(--alerta)'; return; }
-    const dUnica = $('imp-data-unica').value; const ci = col('origem');
-    const linhas = linhasValidas().ok.map((l) => ({
-      telefone: String(l[col('telefone')] ?? ''), data: col('data') >= 0 ? String(l[col('data')] ?? '') : dUnica,
+    if (/primeira mensagem|ultima mensagem|mudanca de etapa|cadastro|criad/.test(cabData) || (tabela.tintim && col('data') >= 0 && !ehDataDeVenda()))
+      return aviso('Essa data é da conversa, não da venda. Escolha a coluna da data da venda (na Tintim: Data da Última Venda).');
+    const ok = linhasValidas().ok;
+    if (!ok.length) return aviso('Nenhuma linha com venda pra importar.');
+    const dUnica = $('imp-data-unica').value;
+    const dataDe = (l) => (col('data') >= 0 ? String(l[col('data')] ?? '') : dUnica);
+    // linhas sem telefone: primeiro cruza pelo nome e mostra pra conferir
+    const semTel = ok.map((l, i) => (temTel(l[col('telefone')]) ? -1 : i)).filter((i) => i >= 0);
+    if (semTel.length && !casamento) {
+      $('imp-ok').disabled = true; $('imp-status').textContent = 'Procurando as conversas pelo nome…';
+      const c = await chamarVisitas({ acao: 'casar', site_id: estado.site, linhas: semTel.map((i) => ({ nome: String(ok[i][col('nome')] ?? ''), data: dataDe(ok[i]) })) });
+      $('imp-ok').disabled = false;
+      if (!c.ok) return aviso(c.erro || 'Não consegui cruzar pelo nome.');
+      const resp = c.linhas.map((r) => ({ ...r, i: semTel[r.i] })); // índice na lista de linhas válidas
+      casamento = {}; resp.forEach((r) => { casamento[r.i] = r.contato_id; });
+      mostrarCasamento(ok, semTel, resp);
+      $('imp-ok').textContent = 'Confirmar e importar';
+      $('imp-status').textContent = 'Confira as linhas sem telefone e clique em Confirmar e importar.'; return;
+    }
+    const linhas = ok.map((l, i) => ({
+      telefone: col('telefone') >= 0 ? String(l[col('telefone')] ?? '') : '', data: dataDe(l), contato_id: casamento ? (casamento[i] || null) : null,
       valor: col('valor') >= 0 ? l[col('valor')] : null, nome: col('nome') >= 0 ? String(l[col('nome')] ?? '') : null, servico: col('servico') >= 0 ? String(l[col('servico')] ?? '') : null,
       ...origemDaLinha(l, ci, tabela.co, trocas),
     }));
-    if (!linhas.length) { $('imp-status').textContent = 'Nenhuma linha com venda pra importar.'; $('imp-status').style.color = 'var(--alerta)'; return; }
-    $('imp-ok').disabled = true; $('imp-status').style.color = 'var(--tx2)'; $('imp-status').textContent = `Importando ${linhas.length} linhas…`;
-    const r = { ok: true, linhas: 0, importadas: 0, repetidas: 0, invalidas: 0, de_leads: 0, agendamentos_confirmados: 0, valores_completados: 0, valor_total: 0, origens_no_contato: 0, leads_atualizados: 0, compras_enviadas: 0, por_origem: {} };
-    const PARTE = 150;
-    for (let i = 0; i < linhas.length; i += PARTE) {
-      $('imp-status').textContent = `Importando ${Math.min(i + PARTE, linhas.length)} de ${linhas.length} linhas…`;
-      const p = await chamarVisitas({ acao: 'importar', site_id: estado.site, ddd: ($('imp-ddd')?.value || '').replace(/\D/g, ''), linhas: linhas.slice(i, i + PARTE), origem_no_contato: !!$('imp-no-contato')?.checked });
-      if (!p.ok) { r.ok = false; r.erro = `${p.erro || 'Erro ao importar.'} Parou na linha ${i + 1} de ${linhas.length}${r.importadas ? `; ${r.importadas} compras já tinham entrado` : ''}.`; break; }
-      for (const k of ['linhas', 'importadas', 'repetidas', 'invalidas', 'de_leads', 'agendamentos_confirmados', 'valores_completados', 'valor_total', 'origens_no_contato', 'leads_atualizados', 'compras_enviadas']) r[k] += Number(p[k]) || 0;
-      for (const [k, q] of Object.entries(p.por_origem || {})) r.por_origem[k] = (r.por_origem[k] || 0) + q;
-    }
+    $('imp-ok').disabled = true;
+    const r = await mandarEmPartes(linhas, { origem_no_contato: !!$('imp-no-contato')?.checked }, ['linhas', 'importadas', 'repetidas', 'invalidas', 'de_leads', 'agendamentos_confirmados', 'valores_completados', 'valor_total', 'origens_no_contato', 'leads_atualizados', 'compras_enviadas', 'conversas_pendentes'], 150);
     $('imp-ok').disabled = false;
-    if (!r.ok) { $('imp-status').textContent = r.erro || 'Erro ao importar.'; $('imp-status').style.color = 'var(--alerta)'; return; }
-    const po = r.por_origem || {}; const totO = Object.values(po).reduce((a, b) => a + b, 0);
-    $('imp-orig').innerHTML = totO ? `<div class="card" style="padding:12px"><b style="display:block; margin-bottom:4px">Origem das compras registradas</b>
-      ${Object.entries(po).sort((a, b) => b[1] - a[1]).map(([k, q]) => `<div style="display:flex; gap:10px; padding:4px 0; border-top:1px solid var(--line2)"><span style="flex:1">${esc(nomeOrigImp(k))}</span><b>${q}</b><small style="color:var(--tx3); width:110px; text-align:right">de ${totO} · ${pct(q, totO)}%</small></div>`).join('')}
-      ${r.origens_no_contato ? `<div style="font-size:12px; color:var(--tx3); margin-top:6px">${r.origens_no_contato} ${r.origens_no_contato === 1 ? 'conversa que estava' : 'conversas que estavam'} como "Não rastreada" ${r.origens_no_contato === 1 ? 'ganhou' : 'ganharam'} a origem da planilha.</div>` : ''}</div>` : '';
+    if (!r.ok) return aviso(r.erro || 'Erro ao importar.');
+    $('imp-casar').innerHTML = ''; $('imp-modo').innerHTML = '';
+    $('imp-orig').innerHTML = caixaOrigens(r.por_origem, 'Origem das compras registradas (o que a planilha disse)',
+      r.origens_no_contato ? `<div style="font-size:12px; color:var(--tx3); margin-top:6px">${r.origens_no_contato} ${r.origens_no_contato === 1 ? 'conversa que estava' : 'conversas que estavam'} como "Não rastreada" ${r.origens_no_contato === 1 ? 'ganhou' : 'ganharam'} a origem da planilha.</div>` : '');
     $('imp-mapa').innerHTML = `<div class="fid-grade">
       <div><b>${r.importadas}</b><span>compras registradas</span><small>de ${r.linhas} linhas</small></div>
       <div><b>${r.de_leads}</b><span>são de quem chamou no WhatsApp</span><small>${r.leads_atualizados} ${r.leads_atualizados === 1 ? 'conversa atualizada' : 'conversas atualizadas'} no funil</small></div>
       <div><b>${r.agendamentos_confirmados}</b><span>agendamentos confirmados</span><small>marcados como "comprou"</small></div>
       <div><b>${dinheiro(r.valor_total || 0)}</b><span>em valores na lista</span><small>${r.compras_enviadas || 0} ${(r.compras_enviadas || 0) === 1 ? 'venda enviada' : 'vendas enviadas'} pra Meta com valor</small></div>
       <div><b>${r.valores_completados || 0}</b><span>valores completados</span><small>compras que estavam sem valor</small></div>
-      <div><b>${r.repetidas + r.invalidas}</b><span>ignoradas</span><small>${r.repetidas} repetidas · ${r.invalidas} sem telefone/data</small></div></div>`;
+      <div><b>${r.repetidas + r.invalidas}</b><span>ignoradas</span><small>${r.repetidas} repetidas · ${r.invalidas} sem telefone/data</small></div></div>
+      ${r.conversas_pendentes ? `<div style="font-size:12px; color:var(--tx3); margin-top:6px">${r.conversas_pendentes} conversas ainda vão mudar de etapa no funil na próxima atualização.</div>` : ''}`;
+    const datas = linhas.map((l) => dataISOPainel(l.data)).filter(Boolean).sort();
+    if (datas.length) await mostrarCruzamento(datas[0], datas[datas.length - 1]);
     $('imp-status').style.color = 'var(--verde-claro)'; $('imp-status').textContent = '✓ Lista importada';
     await carregar();
   });
+}
+// data da planilha (dd/mm/aaaa ou aaaa-mm-dd) -> aaaa-mm-dd
+function dataISOPainel(v) {
+  const t = String(v ?? '').trim();
+  let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/); if (m) { const a = m[3].length === 2 ? '20' + m[3] : m[3]; return `${a}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+  return null;
 }
 
 // lista de quem chegou na etapa clicada do funil (Resultados)
@@ -3469,11 +3615,13 @@ function descToque(t) {
 
 // ---------- histórico de idas ao estabelecimento ----------
 const brl = (v) => 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// a prévia (novo.html) usa a cópia de teste da função, pra o oficial não mudar enquanto a gente testa
+const FN_VISITAS = /novo\.html$/.test(location.pathname) ? 'radar-visitas-previa' : 'radar-visitas';
 async function chamarVisitas(corpo) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.reload(); return { erro: 'Faça login de novo.' }; }
   try {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/radar-visitas`, {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/${FN_VISITAS}`, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY }, body: JSON.stringify(corpo),
     });
     return await res.json().catch(() => ({ erro: 'Resposta inválida.' }));
@@ -3500,7 +3648,7 @@ async function desenharVisitas(contatoId) {
     <div class="vis-lista">${vs.length ? vs.map((v) => { const [t, cor] = ST[v.status]; const pendente = v.status === 'agendado' && v.data <= hoje;
       return `<div class="vis-item"><span class="vis-data">${v.data.split('-').reverse().join('/')}</span>
         <span style="color:${cor}; font-weight:600">${t}${pendente ? ' · confirmar' : ''}</span>
-        <span style="color:var(--tx2)">${v.valor != null ? brl(v.valor) : (v.status === 'veio' ? '<span class="selo leve">sem valor · espera a lista</span>' : '')}${v.valor_origem === 'conversa' ? ' <span class="selo alerta-leve" title="Valor tirado da conversa. Confira na reunião de alinhamento.">da conversa · conferir</span>' : v.valor_origem === 'servico' ? ' <span class="selo alerta-leve" title="Estimado pela tabela de serviços. Confira na reunião de alinhamento.">pela tabela · conferir</span>' : ''}${v.servico ? ' · ' + esc(v.servico) : ''}${v.origem ? ` <span class="selo leve" title="${esc([v.origem_detalhe, v.origem_campanha, v.origem_anuncio].filter(Boolean).join(' · '))}">veio de ${esc(nomeOrigImp(v.origem))}</span>` : ''}</span>
+        <span style="color:var(--tx2)">${v.valor != null ? brl(v.valor) : (v.status === 'veio' ? '<span class="selo leve">sem valor · espera a lista</span>' : '')}${v.valor_origem === 'conversa' ? ' <span class="selo alerta-leve" title="Valor tirado da conversa. Confira na reunião de alinhamento.">da conversa · conferir</span>' : v.valor_origem === 'servico' ? ' <span class="selo alerta-leve" title="Estimado pela tabela de serviços. Confira na reunião de alinhamento.">pela tabela · conferir</span>' : ''}${v.fonte === 'tintim' ? ' <span class="selo leve" title="Venda marcada na Tintim. O relatório de vendas do cliente substitui quando chegar.">da Tintim</span>' : ''}${v.servico ? ' · ' + esc(v.servico) : ''}${v.origem ? ` <span class="selo leve" title="${esc([v.origem_detalhe, v.origem_campanha, v.origem_anuncio].filter(Boolean).join(' · '))}">veio de ${esc(nomeOrigImp(v.origem))}</span>` : ''}</span>
         <span class="vis-acoes">${v.status === 'agendado' ? `<button class="btn-sec mini" data-vis-veio="${v.id}">Comprou</button><button class="btn-sec mini" data-vis-faltou="${v.id}">Faltou</button>` : ''}<button class="btn-sec mini" data-vis-del="${v.id}" aria-label="Apagar">✕</button></span></div>`; }).join('')
       : '<div style="font-size:13px; color:var(--tx3)">Nenhuma compra registrada ainda. Marque um agendamento acima, registre aqui ou importe as vendas do mês em Retenção.</div>'}</div>
     <details style="margin-top:8px"><summary style="cursor:pointer; font-size:13px; color:var(--verde-claro)">+ Registrar compra</summary>
