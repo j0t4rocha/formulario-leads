@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Permitir acesso ao Radar</title>
+<title>Permitir acesso ao RADAX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -47,7 +47,7 @@
 </head>
 <body>
 <main class="caixa" id="caixa" aria-live="polite">
-  <div class="logo"><i>◎</i><span>Radar<b>.</b></span></div>
+  <div class="logo"><i>◎</i><span>RADAX<b>.</b></span></div>
   <p id="msg">Carregando…</p>
 </main>
 <script>
@@ -57,7 +57,7 @@ const CFG = window.RADAR || {};
 const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
 const authId = new URLSearchParams(location.search).get('authorization_id');
 const caixa = $('caixa');
-const LOGO = '<div class="logo"><i>◎</i><span>Radar<b>.</b></span></div>';
+const LOGO = '<div class="logo"><i>◎</i><span>RADAX<b>.</b></span></div>';
 const PAPEL = { admin: 'Administrador', cliente: 'Dono', gerente: 'Gerente', atendente: 'Atendente' };
 
 function tela(html) { caixa.innerHTML = LOGO + html; }
@@ -66,7 +66,7 @@ function falha(titulo, texto) { tela(`<h1>${esc(titulo)}</h1><p>${esc(texto)}</p
 // ---------- login (com "não sou robô" se estiver ligado) ----------
 let captchaToken = null, captchaId = null;
 function telaLogin(erro) {
-  tela(`<div><h1>Entre no Radar</h1><p style="margin-top:6px">Pra ligar o Radar ao Claude, entre com o mesmo e-mail e senha que você usa no painel.</p></div>
+  tela(`<div><h1>Entre no RADAX</h1><p style="margin-top:6px">Pra ligar o RADAX ao Claude, entre com o mesmo e-mail e senha que você usa no painel.</p></div>
     <form id="f-login">
       <div><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
       <div><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
@@ -93,11 +93,11 @@ function telaLogin(erro) {
 
 // ---------- pedido de acesso ----------
 async function iniciar() {
-  if (!authId) return falha('Link incompleto', 'Abra a conexão de novo pelo Claude (Conectores → Radar → Conectar).');
+  if (!authId) return falha('Link incompleto', 'Abra a conexão de novo pelo Claude (Conectores → RADAX → Conectar).');
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return telaLogin();
   const { data: perfil } = await sb.from('perfis').select('nome, papel, site_id').eq('user_id', session.user.id).maybeSingle();
-  if (!perfil) return falha('Esse login não tem acesso ao Radar', 'Peça um convite pra quem cuida do Radar da sua empresa.');
+  if (!perfil) return falha('Esse login não tem acesso ao RADAX', 'Peça um convite pra quem cuida do RADAX da sua empresa.');
   const { data: d, error } = await sb.auth.oauth.getAuthorizationDetails(authId);
   if (error) return falha('Esse pedido de acesso venceu', 'Volte no Claude e clique em Conectar de novo. O pedido vale por poucos minutos.');
   if (!d.authorization_id && d.redirect_url) { location.href = d.redirect_url; return; } // já tinha permitido
@@ -109,7 +109,7 @@ async function iniciar() {
   // trava: só o Claude (claude.ai / claude.com) ou o Claude Code no próprio computador
   const doClaude = /^(claude\.ai|claude\.com|www\.claude\.ai|www\.claude\.com)$/.test(host) || local;
   if (!doClaude) {
-    tela(`<h1>Esse app não é autorizado</h1><p>O Radar só conecta com o Claude. Esse pedido veio de <b>${esc(app)}</b>${host ? ` (${esc(host)})` : ''}, então foi bloqueado e nada foi compartilhado.</p>
+    tela(`<h1>Esse app não é autorizado</h1><p>O RADAX só conecta com o Claude. Esse pedido veio de <b>${esc(app)}</b>${host ? ` (${esc(host)})` : ''}, então foi bloqueado e nada foi compartilhado.</p>
       <p>Se você não pediu essa conexão, pode ignorar. Se foi um link que alguém te mandou, não clique de novo.</p>`);
     try { await sb.auth.oauth.denyAuthorization(authId); } catch (_) {}
     return;
@@ -117,7 +117,7 @@ async function iniciar() {
   const quem = perfil.papel === 'admin' ? 'de todos os seus clientes' : (site ? `da ${site}` : 'da sua empresa');
   const ve = perfil.papel === 'atendente' ? 'o que o seu acesso de atendente já permite' : perfil.papel === 'gerente' ? 'o que o seu acesso de gerente já permite' : `os dados ${quem}`;
   tela(`<div class="ponte" aria-hidden="true"><div class="app">${esc(app.slice(0, 1).toUpperCase())}</div><span class="seta">• • •</span><div class="app radar">◎</div></div>
-    <div><h1>${esc(app)} quer acessar o seu Radar</h1><p style="margin-top:6px">Com a sua permissão, ele vai poder:</p></div>
+    <div><h1>${esc(app)} quer acessar o seu RADAX</h1><p style="margin-top:6px">Com a sua permissão, ele vai poder:</p></div>
     <ul>
       <li><span><b>Ver</b> ${esc(ve)}: conversas, funil, clientes, campanhas e tarefas.</span></li>
       <li><span><b>Agir por você</b>: mover etapa, registrar ida, criar tarefa e responder no WhatsApp, com o seu nome. Ele pergunta antes.</span></li>
