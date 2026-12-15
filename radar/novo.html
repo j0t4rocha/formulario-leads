@@ -189,7 +189,8 @@
   .ccard .n small { color: var(--tx3); font-weight: 400; }
   .ccard .o { font-size: 12px; color: var(--tx2); }
   .ccard .sel-bt, .ccard select { padding: 7px 10px; font-size: 13px; }
-  .card:has(.sel-lista:not(.oculto)), .linha:has(.sel-lista:not(.oculto)) { position: relative; z-index: 45; }
+  .card:has(.sel-lista:not(.oculto)), .linha:has(.sel-lista:not(.oculto)), .topo:has(.sel-lista:not(.oculto)) { position: relative; z-index: 45; }
+  nav .menu button.escondido { display: none !important; }
   .origem-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .origem-tile { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
   .origem-tile .t { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx2); }
@@ -1136,6 +1137,8 @@
   .lb-painel .ac-tog, .lb-painel .ac-step { padding: 12px 0; }
   .lb-painel .ac-tog + .ac-step, .lb-painel .ac-step + .ac-tog { border-top: 1px solid var(--line); }
   .lb-painel .ac-seg button { padding: 7px 11px; }
+  .ac-sep { padding: 14px 0 4px; border-top: 1px solid var(--line); } .ac-sep b { font-size: 13px; display: block; } .ac-sep small { color: var(--tx3); font-size: 12px; display: block; }
+  .ac-sep + .ac-tog { border-top: 0; }
   .lb-acoes { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
   .lb-acoes #cf-status { margin-right: auto; }
   .lb-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--verde-bg); color: var(--verde-claro); font-size: 13px; font-weight: 800; margin-right: 8px; vertical-align: 1px; }
@@ -4096,7 +4099,7 @@ async function abrirEnvio(contatoId, tarefa) {
     status('Enviando…'); depois(await chamarWhats({ acao: 'enviar', contato_id: contatoId, texto, tarefa_id: tarefa?.id }));
   });
 
-  if (!podeModelo()) { const al = $('me-modelos'); if (al) al.innerHTML = dentro24h ? '' : ehEquipe() ? 'Passou de 24h: chame pelo WhatsApp do celular.' : 'Modelos fazem parte das mensagens automáticas, que não estão no seu plano. Chame pelo WhatsApp do celular.'; return; }
+  if (!podeModelo()) { const al = $('me-modelos'); if (al) al.innerHTML = dentro24h ? '' : ehEquipe() || !acessosDe(siteAtual()).visivel.automacao ? 'Passou de 24h: chame pelo WhatsApp do celular.' : 'Modelos fazem parte das mensagens automáticas, que não estão no seu plano. Chame pelo WhatsApp do celular.'; return; }
   if (!estado.modelosCache || estado.modelosCache.site !== estado.site) {
     const r = await chamarWhats({ acao: 'listar_modelos', site_id: estado.site });
     estado.modelosCache = { site: estado.site, lista: r.ok ? r.modelos : [], erro: r.ok ? null : r.erro };
@@ -7074,6 +7077,14 @@ const MODULOS = [
   ['automacao', 'Automações', 'Primeira mensagem, sequências, lembrete de horário e reativação'],
   ['ia', 'Atendente IA 24h', 'Responde, qualifica e passa pra sua equipe quem quer fechar'],
 ];
+// O que o cliente vê no menu (sites.acessos.visivel), uma chave por recurso.
+// Escondido: some do menu, da Ajuda e do "Seu plano" (nem cadeado aparece). Recurso novo: acrescente aqui com o padrão.
+const RECURSOS_VISIVEIS = [
+  ['rastreio', 'Links rastreáveis', 'Tela de links e origem de cada cliente', true],
+  ['automacao', 'Automações', 'Tela de automações e modelos de mensagem', false],
+  ['ia', 'Atendente IA 24h', 'Tela da atendente que responde sozinha', false],
+];
+const visivelPadrao = () => Object.fromEntries(RECURSOS_VISIVEIS.map(([k, , , pad]) => [k, pad]));
 const ATALHOS_PLANO = [
   ['rastreio', 'Rastreio', { rastreio: true, automacao: false, ia: false }],
   ['rastreio_automacao', 'Rastreio + Automação', { rastreio: true, automacao: true, ia: false }],
@@ -7083,8 +7094,8 @@ const ATALHOS_PLANO = [
 const WHATS_JOTA = '5521969584264';
 function acessosDe(site) {
   const a = site?.acessos || {};
-  const m = a.modulos || {}; const l = a.limites || {};
-  return { plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal', ia_chave_propria: !!a.ia_chave_propria, whatsapp_cliente: !!a.whatsapp_cliente,
+  const m = a.modulos || {}; const l = a.limites || {}; const v = a.visivel || {};
+  return { visivel: Object.fromEntries(RECURSOS_VISIVEIS.map(([k, , , pad]) => [k, typeof v[k] === 'boolean' ? v[k] : pad])), plano: a.plano || 'completo', ciclo: a.ciclo || 'mensal', ia_chave_propria: !!a.ia_chave_propria, whatsapp_cliente: !!a.whatsapp_cliente,
     conversas: ['off', 'ver', 'responder'].includes(a.conversas) ? a.conversas : 'responder',
     modulos: { rastreio: m.rastreio !== false, automacao: m.automacao !== false, ia: m.ia !== false },
     limites: { numeros: Number(l.numeros ?? 1), atendentes: Number(l.atendentes ?? 3), ia_conversas: Number(l.ia_conversas ?? 300), scan_perguntas: Number(l.scan_perguntas ?? 200) } };
@@ -7105,7 +7116,7 @@ const ONDE_VENDE_AJUDA = {
 };
 const CONV_DESC = { off: 'Não aparece pro cliente', ver: 'Vê tudo, sem responder (auditoria)', responder: 'Vê e responde pelo Radar' };
 // ---------- painel "O que liberar" (novo cliente e Configurações › Acessos) ----------
-const liberarPadraoNovo = () => ({ plano: 'personalizado', ciclo: 'mensal', ia_chave_propria: false, conversas: 'ver',
+const liberarPadraoNovo = () => ({ visivel: visivelPadrao(), plano: 'personalizado', ciclo: 'mensal', ia_chave_propria: false, conversas: 'ver',
   modulos: { rastreio: true, automacao: false, ia: false }, limites: { numeros: 1, atendentes: 3, ia_conversas: 0, scan_perguntas: 200 } });
 function htmlLiberar(a) {
   const tog = (k, n, d) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-lb-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`;
@@ -7114,13 +7125,19 @@ function htmlLiberar(a) {
     ${tog('automacao', 'Automação', 'Follow-up, lembrete, reativação e modelos')}
     ${tog('ia', 'IA', 'Atendente 24h e Eco')}
     <div class="ac-tog"><span><b>Cliente conecta o WhatsApp</b><small>Mostra em Configurações do cliente o botão Conectar WhatsApp</small></span><label class="chave"><input type="checkbox" data-lb-wacli ${a.whatsapp_cliente ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">Cliente conecta o WhatsApp</span></label></div>
+    ${htmlVisivel(a, 'data-lb-vis')}
     ${[['atendentes', 'Atendentes'], ['numeros', 'Números de WhatsApp']].map(([k, n]) => `<div class="ac-step"><span><b>${n}</b></span><span class="ac-ctl"><button type="button" data-lb-menos="${k}" aria-label="Menos ${n}">−</button><input type="number" data-lb-lim="${k}" min="1" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-lb-mais="${k}" aria-label="Mais ${n}">+</button></span></div>`).join('')}`;
+}
+function htmlVisivel(a, attr) {
+  return `<div class="ac-sep"><b>O que o cliente vê</b><small>Desligado: some do menu dele, sem cadeado.</small></div>
+    ${RECURSOS_VISIVEIS.map(([k, n, d]) => `<div class="ac-tog"><span><b>Mostrar ${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" ${attr}="${k}" ${a.visivel[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">Mostrar ${n}</span></label></div>`).join('')}`;
 }
 function pintarLiberar(box, a) {
   box.innerHTML = htmlLiberar(a);
   const de = () => pintarLiberar(box, a);
   box.querySelectorAll('[data-lb-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.lbMod] = i.checked; if (i.dataset.lbMod === 'ia' && i.checked && !a.limites.ia_conversas) a.limites.ia_conversas = 300; de(); }));
   box.querySelectorAll('[data-lb-conv]').forEach((b) => b.addEventListener('click', () => { a.conversas = b.dataset.lbConv; de(); }));
+  box.querySelectorAll('[data-lb-vis]').forEach((i) => i.addEventListener('change', () => { a.visivel[i.dataset.lbVis] = i.checked; de(); }));
   box.querySelector('[data-lb-wacli]')?.addEventListener('change', (ev) => { a.whatsapp_cliente = ev.target.checked; de(); });
   box.querySelectorAll('[data-lb-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lbLim] = Math.max(1, Math.round(Number(i.value) || 1)); de(); }));
   box.querySelectorAll('[data-lb-menos]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.lbMenos; a.limites[k] = Math.max(1, a.limites[k] - 1); de(); }));
@@ -7138,7 +7155,12 @@ const TELA_MODULO = { links: 'rastreio', ia: 'ia', modelos: 'automacao' };
 function telaNoPlano(tela, site = siteAtual()) {
   const a = acessosDe(site);
   if (tela === 'conversas') return a.conversas !== 'off';
-  const k = TELA_MODULO[tela]; return !k || !!a.modulos[k];
+  const k = TELA_MODULO[tela]; return !k || (!!a.modulos[k] && a.visivel[k]);
+}
+// o cliente (e a equipe dele) vê a tela no menu? (admin vê tudo)
+function telaVisivel(tela) {
+  if (ehAdmin()) return true;
+  const k = TELA_MODULO[tela]; return !k || acessosDe(siteAtual()).visivel[k];
 }
 function telaTrancada(tela) {
   if (ehAdmin()) return null;
@@ -7210,13 +7232,14 @@ function aplicarAcessos() {
   desenharEu();
   document.querySelectorAll('nav .menu .tranca').forEach((x) => x.remove());
   document.querySelectorAll('nav .menu button.trancado-menu').forEach((b) => b.classList.remove('trancado-menu'));
+  document.querySelectorAll('nav .menu button.escondido').forEach((b) => b.classList.remove('escondido'));
   if (ehAdmin()) return;
   const a = acessosDe(siteAtual());
-  const ia = $('menu-ia');
-  if (!a.modulos.ia) ia.classList.remove('oculto'); else ia.classList.add('oculto');
+  $('menu-ia').classList.toggle('oculto', !a.visivel.ia);
   Object.entries(TELA_MODULO).forEach(([tela, k]) => {
-    if (a.modulos[k]) return;
     const b = document.querySelector(`nav .menu button[data-tela="${tela}"]`); if (!b) return;
+    if (!a.visivel[k]) { b.classList.add('escondido'); return; }
+    if (a.modulos[k]) return;
     b.classList.add('trancado-menu');
     b.insertAdjacentHTML('beforeend', `<span class="tranca" aria-label="Bloqueado no seu plano">${icone('cadeado', 13)}${seloLiberar}</span>`);
   });
@@ -7245,12 +7268,12 @@ async function abrirSeuPlano() {
       <div class="pl-corpo">
         <div class="pl-lista">
           <div class="pl-mod"><span class="pl-ok">${icone('ok_circ', 12)}</span><span>Plataforma<small>Conversas, funil, tarefas e resultados</small></span></div>
-          ${MODULOS.map(([k, n, d]) => `<div class="pl-mod ${a.modulos[k] ? '' : 'off'}">${a.modulos[k] ? `<span class="pl-ok">${icone('ok_circ', 12)}</span>` : `<span class="pl-no">${icone('cadeado', 12)}</span>`}<span>${n}<small>${d}</small></span>${a.modulos[k] ? '' : `<button type="button" class="pl-fim" data-liberar="${k}">${seloLiberar}</button>`}</div>`).join('')}
+          ${MODULOS.filter(([k]) => a.visivel[k]).map(([k, n, d]) => `<div class="pl-mod ${a.modulos[k] ? '' : 'off'}">${a.modulos[k] ? `<span class="pl-ok">${icone('ok_circ', 12)}</span>` : `<span class="pl-no">${icone('cadeado', 12)}</span>`}<span>${n}<small>${d}</small></span>${a.modulos[k] ? '' : `<button type="button" class="pl-fim" data-liberar="${k}">${seloLiberar}</button>`}</div>`).join('')}
         </div>
         ${uso ? `<div style="display:flex; flex-direction:column; gap:14px">
           ${lim('Números de WhatsApp', uso.numeros, a.limites.numeros, uso.numeros >= a.limites.numeros ? 'Precisa de outra unidade? Peça pra liberar mais um número.' : '')}
           ${lim('Atendentes', uso.atendentes, a.limites.atendentes, uso.atendentes < a.limites.atendentes ? `Você pode ter mais ${a.limites.atendentes - uso.atendentes} ${a.limites.atendentes - uso.atendentes === 1 ? 'pessoa' : 'pessoas'}.` : 'Chegou no limite de atendentes.')}
-          ${a.modulos.ia ? lim('Conversas da IA neste mês', uso.ia_conversas, a.limites.ia_conversas, '') : ''}
+          ${a.modulos.ia && a.visivel.ia ? lim('Conversas da IA neste mês', uso.ia_conversas, a.limites.ia_conversas, '') : ''}
           ${ECO_PAUSADO ? '' : lim('Perguntas pro Eco neste mês', uso.scan_perguntas ?? 0, a.limites.scan_perguntas, '')}
         </div>` : '<p class="ajuda" style="margin:0">Carregando o uso…</p>'}
         <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button>
@@ -7530,6 +7553,8 @@ function editarAcessos(site) {
             ${MODULOS.map(([k, n, d]) => `<div class="ac-tog"><span><b>${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-mod="${k}" ${a.modulos[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">${n}</span></label></div>`).join('')}
             <div class="ac-tog"><span><b>Cliente conecta o WhatsApp</b><small>Mostra em Configurações do cliente o botão Conectar WhatsApp, pra ele fazer a conexão da Meta no aparelho dele.</small></span><label class="chave"><input type="checkbox" data-wacli ${a.whatsapp_cliente ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">Cliente conecta o WhatsApp</span></label></div>
             <div class="ac-tog"><span><b>IA com chave própria</b><small>Pra gestor: ele cola a chave da Anthropic dele em Configurações. Atendente IA e Eco sem limite e sem custo de IA pra você.</small></span><label class="chave"><input type="checkbox" data-propria ${a.ia_chave_propria ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">IA com chave própria</span></label></div></div>
+          <div class="ac-card"><h3>O que o cliente vê</h3><p>Desligado: some do menu dele, sem cadeado.</p>
+            ${RECURSOS_VISIVEIS.map(([k, n, d]) => `<div class="ac-tog"><span><b>Mostrar ${n}</b><small>${d}</small></span><label class="chave"><input type="checkbox" data-vis="${k}" ${a.visivel[k] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span class="oculto">Mostrar ${n}</span></label></div>`).join('')}</div>
           <div class="ac-card"><h3>Limites</h3><p>O cliente não passa disso. Pedido a mais chega pra você.</p>
             ${[['numeros', 'Números de WhatsApp', 1, 1], ['atendentes', 'Atendentes', 1, 1], ['ia_conversas', 'Conversas da IA por mês', 0, 100], ['scan_perguntas', 'Perguntas pro Eco por mês', 0, 50]].map(([k, n, min, passo]) => `<div class="ac-step"><span><b>${n}</b>${k === 'ia_conversas' && !a.modulos.ia ? '<small>IA desligada</small>' : ''}${(k === 'ia_conversas' || k === 'scan_perguntas') && a.ia_chave_propria ? '<small>Sem limite: chave própria</small>' : ''}</span>
               <span class="ac-ctl"><button type="button" data-menos="${k}" data-passo="${passo}" data-min="${min}" aria-label="Menos ${n}">−</button><input type="number" data-lim="${k}" min="${min}" value="${a.limites[k]}" aria-label="${n}"><button type="button" data-mais="${k}" data-passo="${passo}" aria-label="Mais ${n}">+</button></span></div>`).join('')}
@@ -7543,6 +7568,7 @@ function editarAcessos(site) {
     dlg.querySelectorAll('[data-ciclo]').forEach((b) => b.addEventListener('click', () => { a.ciclo = b.dataset.ciclo; desenhar(); }));
     dlg.querySelectorAll('[data-conv]').forEach((b) => b.addEventListener('click', () => { a.conversas = b.dataset.conv; desenhar(); }));
     dlg.querySelector('[data-propria]')?.addEventListener('change', (ev) => { a.ia_chave_propria = ev.target.checked; desenhar(); });
+    dlg.querySelectorAll('[data-vis]').forEach((i) => i.addEventListener('change', () => { a.visivel[i.dataset.vis] = i.checked; desenhar(); }));
     dlg.querySelector('[data-wacli]')?.addEventListener('change', (ev) => { a.whatsapp_cliente = ev.target.checked; desenhar(); });
     dlg.querySelectorAll('[data-mod]').forEach((i) => i.addEventListener('change', () => { a.modulos[i.dataset.mod] = i.checked; a.plano = 'personalizado'; desenhar(); }));
     dlg.querySelectorAll('[data-lim]').forEach((i) => i.addEventListener('change', () => { a.limites[i.dataset.lim] = Math.max(Number(i.min) || 0, Math.round(Number(i.value) || 0)); desenhar(); }));
@@ -7597,6 +7623,7 @@ const cuidaDaEquipe = () => ['admin', 'cliente', 'gerente'].includes(papelDe(est
 const telasDe = (p) => (Array.isArray(p?.telas) && p.telas.length ? p.telas : TELAS_PADRAO[papelDe(p)] || TELAS_PADRAO.atendente);
 function podeVer(tela) {
   if (tela === 'ajuda') return true;
+  if (!telaVisivel(tela)) return false;
   if (!ehEquipe()) return true;
   if (tela === 'config' || tela === 'acessos' || tela === 'ajustes') return false;
   if (tela === 'equipe') return cuidaDaEquipe();
@@ -7617,10 +7644,10 @@ function aplicarEquipe() {
   document.querySelectorAll('nav .menu button[data-tela]').forEach((b) => { if (ehEquipe()) b.classList.toggle('sem-acesso', !podeVer(b.dataset.tela)); else b.classList.remove('sem-acesso'); });
   document.querySelectorAll('nav .menu .grupo').forEach((g) => {
     let n = g.nextElementSibling, algum = false;
-    while (n && !n.classList.contains('grupo')) { if (n.matches('button[data-tela]') && !n.classList.contains('sem-acesso') && !n.classList.contains('oculto')) algum = true; n = n.nextElementSibling; }
-    g.classList.toggle('sem-acesso', ehEquipe() && !algum);
+    while (n && !n.classList.contains('grupo')) { if (n.matches('button[data-tela]') && !n.classList.contains('sem-acesso') && !n.classList.contains('oculto') && !n.classList.contains('escondido')) algum = true; n = n.nextElementSibling; }
+    g.classList.toggle('sem-acesso', !algum);
   });
-  if (!podeVer(estado.tela)) { estado.tela = telasDe(estado.perfil).find(podeVer) || 'ajuda'; marcarMenu(); }
+  if (!podeVer(estado.tela)) { estado.tela = (ehEquipe() ? telasDe(estado.perfil).find(podeVer) : ['dashboard', 'conversas'].find(podeVer)) || 'ajuda'; marcarMenu(); }
 }
 // nome de quem da equipe mandou cada mensagem
 async function carregarNomesEquipe() {
@@ -8374,7 +8401,7 @@ const AJUDA_TERMOS = [
     ex: 'Esqueceu a senha? Na tela de entrar, toque em Esqueci a senha.' },
 ];
 
-const ajudaVisivel = (t) => (!t.ia || AJUDA_MOSTRAR_IA) && !(ehEquipe() && (t.id === 'cadeado' || (t.tela && !podeVer(t.tela))));
+const ajudaVisivel = (t) => (!t.ia || AJUDA_MOSTRAR_IA) && !(ehEquipe() && t.id === 'cadeado') && !(t.tela && !ehAdmin() && !podeVer(t.tela));
 // a tela existe no menu desta pessoa (não está escondida nem sem acesso)
 function telaDisponivel(tela) {
   if (!tela) return false;
