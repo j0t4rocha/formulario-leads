@@ -1992,6 +1992,7 @@ async function atualizarCreditos() {
   estado.creditos = data || null;
   const el = $('saldo-creditos'); if (!el) return;
   if (!data || data.creditos_ilimitados) { el.classList.add('oculto'); return; } // negócio sem crédito (o seu): nada a mostrar
+  if (ehEquipe() && !acessosDe(siteAtual()).modulos.automacao) { el.classList.add('oculto'); return; } // equipe não vê o que não está liberado
   const mensal = data.creditos_mensal || 0, saldoMes = data.creditos_saldo_mensal || 0, extra = data.creditos_extra || 0;
   const total = saldoMes + extra;
   const baixo = total < Math.max(50, mensal * 0.1);
@@ -4095,7 +4096,7 @@ async function abrirEnvio(contatoId, tarefa) {
     status('Enviando…'); depois(await chamarWhats({ acao: 'enviar', contato_id: contatoId, texto, tarefa_id: tarefa?.id }));
   });
 
-  if (!podeModelo()) { const al = $('me-modelos'); if (al) al.innerHTML = dentro24h ? '' : 'Modelos fazem parte das mensagens automáticas, que não estão no seu plano. Chame pelo WhatsApp do celular.'; return; }
+  if (!podeModelo()) { const al = $('me-modelos'); if (al) al.innerHTML = dentro24h ? '' : ehEquipe() ? 'Passou de 24h: chame pelo WhatsApp do celular.' : 'Modelos fazem parte das mensagens automáticas, que não estão no seu plano. Chame pelo WhatsApp do celular.'; return; }
   if (!estado.modelosCache || estado.modelosCache.site !== estado.site) {
     const r = await chamarWhats({ acao: 'listar_modelos', site_id: estado.site });
     estado.modelosCache = { site: estado.site, lista: r.ok ? r.modelos : [], erro: r.ok ? null : r.erro };
@@ -7133,6 +7134,12 @@ async function salvarLiberar(siteId, a) {
 }
 // telas que dependem de um módulo (só trava pra cliente; o admin vê tudo)
 const TELA_MODULO = { links: 'rastreio', ia: 'ia', modelos: 'automacao' };
+// a tela está liberada no plano do negócio (sem olhar quem é a pessoa)
+function telaNoPlano(tela, site = siteAtual()) {
+  const a = acessosDe(site);
+  if (tela === 'conversas') return a.conversas !== 'off';
+  const k = TELA_MODULO[tela]; return !k || !!a.modulos[k];
+}
 function telaTrancada(tela) {
   if (ehAdmin()) return null;
   if (tela === 'conversas' && acessosDe(siteAtual()).conversas === 'off') return 'conversas';
@@ -7593,6 +7600,7 @@ function podeVer(tela) {
   if (!ehEquipe()) return true;
   if (tela === 'config' || tela === 'acessos' || tela === 'ajustes') return false;
   if (tela === 'equipe') return cuidaDaEquipe();
+  if (!telaNoPlano(tela)) return false; // equipe não vê o que não está liberado pro negócio
   return telasDe(estado.perfil).includes(tela);
 }
 // números de WhatsApp do cliente (hoje 1; com vários números vem de sites.numeros)
@@ -7612,7 +7620,7 @@ function aplicarEquipe() {
     while (n && !n.classList.contains('grupo')) { if (n.matches('button[data-tela]') && !n.classList.contains('sem-acesso') && !n.classList.contains('oculto')) algum = true; n = n.nextElementSibling; }
     g.classList.toggle('sem-acesso', ehEquipe() && !algum);
   });
-  if (!podeVer(estado.tela)) { estado.tela = telasDe(estado.perfil)[0] || 'conversas'; marcarMenu(); }
+  if (!podeVer(estado.tela)) { estado.tela = telasDe(estado.perfil).find(podeVer) || 'ajuda'; marcarMenu(); }
 }
 // nome de quem da equipe mandou cada mensagem
 async function carregarNomesEquipe() {
@@ -7638,8 +7646,9 @@ async function telaEquipe() {
   const nums = numerosDoSite(site);
   const vendo = (m) => {
     if (m.papel === 'cliente') return 'Tudo';
-    const t = telasDe(m); const nomes = TELAS_EQUIPE.filter(([k]) => t.includes(k)).map(([, n]) => n);
-    return nomes.length === TELAS_EQUIPE.length ? 'Tudo, menos o plano' : nomes.join(', ');
+    const lib = TELAS_EQUIPE.filter(([k]) => telaNoPlano(k, site));
+    const t = telasDe(m); const nomes = lib.filter(([k]) => t.includes(k)).map(([, n]) => n);
+    return nomes.length === lib.length ? 'Tudo, menos o plano' : nomes.join(', ');
   };
   const quaisNumeros = (m) => nums.length <= 1 ? '' : `<span class="eq-num">${icone('numero', 12)} ${!m.numeros?.length ? 'Todos os números' : m.numeros.map((id) => esc(nomeNumero(site, id))).join(', ')}</span>`;
   // admin (Jota) tira qualquer um, inclusive o dono; o dono e o gerente seguem as regras de sempre
@@ -7733,7 +7742,7 @@ function editarPessoa(m) {
         </div></div>` : ''}
         <div><label>O que a pessoa vê no Radar</label>
           ${f.papel === 'gerente' ? '<p class="ajuda" style="margin:0">O gerente vê tudo, menos o plano. Quer limitar? Troque pra Atendente.</p>' : `<div class="eq-checks duas">
-            ${TELAS_EQUIPE.map(([k, n, d]) => `<label class="eq-check"><input type="checkbox" data-tela-eq="${k}" ${f.telas.includes(k) ? 'checked' : ''} ${k === 'conversas' ? 'disabled' : ''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}
+            ${TELAS_EQUIPE.filter(([k]) => k === 'conversas' || telaNoPlano(k, site)).map(([k, n, d]) => `<label class="eq-check"><input type="checkbox" data-tela-eq="${k}" ${f.telas.includes(k) ? 'checked' : ''} ${k === 'conversas' ? 'disabled' : ''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}
           </div>`}
         </div>
         <p class="ajuda" id="eq-status" role="status" style="margin:0"></p>
@@ -8365,7 +8374,7 @@ const AJUDA_TERMOS = [
     ex: 'Esqueceu a senha? Na tela de entrar, toque em Esqueci a senha.' },
 ];
 
-const ajudaVisivel = (t) => !t.ia || AJUDA_MOSTRAR_IA;
+const ajudaVisivel = (t) => (!t.ia || AJUDA_MOSTRAR_IA) && !(ehEquipe() && (t.id === 'cadeado' || (t.tela && !podeVer(t.tela))));
 // a tela existe no menu desta pessoa (não está escondida nem sem acesso)
 function telaDisponivel(tela) {
   if (!tela) return false;
@@ -8680,7 +8689,7 @@ function desenharChat() {
       ${msgs.length ? '' : `<div class="scan-m de-scan">Oi${estado.perfil?.nome ? ', ' + esc(String(estado.perfil.nome).split(' ')[0]) : ''}! Eu olho os números do Radar e te digo o que fazer. Pergunta o que quiser ou toca numa ideia:</div>
         <div class="scan-sug">${SCAN_SUGESTOES.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
       ${msgs.map((m, mi) => `<div class="scan-m ${m.de === 'eu' ? 'de-eu' : 'de-scan'}">${textoScan(m.texto)}
-        ${m.plano ? `<div class="scan-plano"><span>${icone('cadeado', 14)}</span><span><b>${esc(m.plano.nome)}</b><small>${esc(m.plano.texto)}</small></span><a class="btn" href="${esc(linkLiberar(m.plano.nome))}" target="_blank" rel="noopener">${icone('subir', 14)} Liberar</a></div>` : ''}
+        ${m.plano ? `<div class="scan-plano"><span>${icone('cadeado', 14)}</span><span><b>${esc(m.plano.nome)}</b><small>${esc(m.plano.texto)}</small></span>${ehEquipe() ? '' : `<a class="btn" href="${esc(linkLiberar(m.plano.nome))}" target="_blank" rel="noopener">${icone('subir', 14)} Liberar</a>`}</div>` : ''}
         ${m.acoes?.length ? `<div class="scan-acoes">${m.acoes.map((a, i) => `<button class="btn-sec" type="button" data-acao="${i}" data-m="${mi}">${esc(a.rot)}</button>`).join('')}</div>` : ''}</div>
         ${m.sugs?.length && mi === msgs.length - 1 ? `<div class="scan-sug">${m.sugs.map((x) => `<button type="button" data-sug="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}`).join('')}
       ${scanEst.enviando ? '<div class="scan-m de-scan scan-pensando" aria-label="O Eco está pensando"><i></i><i></i><i></i></div>' : ''}
