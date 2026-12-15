@@ -4759,6 +4759,19 @@ async function conectarWhatsapp(siteId) {
   });
 }
 
+// desliga o WhatsApp do cliente no RADAX: para de receber e mandar mensagens por aqui.
+// Não mexe na Meta nem no celular (o app WhatsApp Business continua igual).
+async function desconectarWhatsapp(siteId) {
+  if (!(await confirmar('Desconectar o WhatsApp?', 'O RADAX para de receber e de mandar mensagens desse número, e as mensagens automáticas param. O WhatsApp do celular continua funcionando. Para voltar, é só conectar de novo.', 'Desconectar'))) return;
+  const st = $('wa-status'); if (st) { st.style.color = 'var(--tx2)'; st.textContent = 'Desconectando…'; }
+  const r = await chamarAdmin({ acao: 'desconectar_whatsapp', site_id: siteId });
+  if (!r.ok) { if (st) { st.style.color = 'var(--alerta)'; st.textContent = r.erro || 'Não desconectou.'; } return; }
+  toast('WhatsApp desconectado');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+  estado.sites = sites || [];
+  if (estado.tela === 'ajustes') telaAjustes(); else telaConfig();
+}
+
 // ===== números do PRÓPRIO portfólio (só admin) =====
 // A Meta não deixa o botão "Conectar WhatsApp" puxar um número que já está no portfólio dono do app.
 async function abrirPortfolio(siteId) {
@@ -5258,6 +5271,7 @@ async function telaConfig() {
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
         <button class="btn" id="wa-conectar">${site.whatsapp_conectado_em ? 'Reconectar WhatsApp' : 'Conectar WhatsApp'}</button>
         ${ehAdmin() ? '<button class="btn-sec" id="wa-portfolio-bt" type="button">Usar número do meu portfólio</button>' : ''}
+        ${site.whatsapp_phone_number_id || site.whatsapp_conectado_em ? '<button class="btn-sec perigo" id="wa-desconectar" type="button">Desconectar</button>' : ''}
         <span id="wa-status" style="font-size:13px; color:var(--tx2)"></span>
       </div>
       ${ehAdmin() ? '<div id="wa-portfolio" class="wa-port oculto"></div>' : ''}
@@ -5352,6 +5366,7 @@ async function telaConfig() {
   if (novo) { $('cf-cancelar').addEventListener('click', () => { estado.novoCliente = false; estado.tela = 'dashboard'; marcarMenu(); carregar(); }); return; }
 
   $('wa-conectar').addEventListener('click', () => conectarWhatsapp(site.id));
+  $('wa-desconectar')?.addEventListener('click', () => desconectarWhatsapp(site.id));
   if ($('wa-portfolio-bt')) $('wa-portfolio-bt').addEventListener('click', () => abrirPortfolio(site.id));
   $('wa-salvar').addEventListener('click', salvarCliente);
   $('cr-salvar').addEventListener('click', async () => {
@@ -7921,6 +7936,7 @@ function waCardCliente() {
     <p style="margin:0; font-size:14px; color:var(--tx2)">As conversas chegam no RADAX e no celular ao mesmo tempo. O WhatsApp Business do celular continua funcionando igual.</p>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
       <button class="btn" id="wa-conectar" type="button">${ligado ? 'Reconectar WhatsApp' : 'Conectar WhatsApp'}</button>
+      ${ligado || site.whatsapp_phone_number_id ? '<button class="btn-sec perigo" id="wa-desconectar" type="button">Desconectar</button>' : ''}
       <span id="wa-status" role="status" style="font-size:13px; color:var(--tx2)"></span>
     </div>
     <p style="margin:0; font-size:13px; color:var(--tx3)">Faça neste aparelho, até o fim: abre a janela da Meta, você entra com o Facebook, escolhe conectar o app WhatsApp Business, digita o número e escaneia o QR code que aparece no celular. Melhor no computador, com o celular da barbearia na mão.</p>
@@ -7932,7 +7948,7 @@ async function telaAjustes() {
   el.innerHTML = '<div class="card vazio">Carregando…</div>';
   const { data: st, error } = await sb.rpc('ia_chave_status', { p_site: estado.site });
   const wa = acessosDe(siteAtual()).whatsapp_cliente ? waCardCliente() : '';
-  const ligarWa = () => $('wa-conectar')?.addEventListener('click', () => conectarWhatsapp(estado.site));
+  const ligarWa = () => { $('wa-conectar')?.addEventListener('click', () => conectarWhatsapp(estado.site)); $('wa-desconectar')?.addEventListener('click', () => desconectarWhatsapp(estado.site)); };
   if (error || !st?.propria) {
     el.innerHTML = `<div style="display:flex; flex-direction:column; gap:16px">${wa}${!error && acessosDe(siteAtual())?.modulos?.ia ? `<div class="card chave-ia"><h2 style="margin:0">IA do RADAX</h2><p class="ajuda" style="margin:0">A Atendente IA e o Eco do seu plano já usam a IA do RADAX. Não precisa configurar nada.</p></div>` : ''}</div>`;
     ligarWa(); return;
