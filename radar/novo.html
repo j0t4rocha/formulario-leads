@@ -579,6 +579,9 @@
   .ci-logo { position: relative; flex-shrink: 0; display: inline-flex; }
   .ci-mini { position: absolute; right: -6px; bottom: -6px; border-radius: 9px; box-shadow: 0 0 0 2px var(--solido); display: inline-flex; }
   .ci-tel { font-family: var(--mono); font-weight: 500; font-size: 14.5px; color: var(--tx); white-space: nowrap; }
+  .ci-tel.ci-nome { display: block; font-family: inherit; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .ci-sub .mono { font-family: var(--mono); color: var(--tx2); }
+  .ci-col b.ci-origem { display: inline-flex; align-items: center; gap: 6px; }
   .ci-sub { font-size: 12px; color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ci-sub span { color: var(--tx3); }
   .ci-base { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; }
   .eti-base { font-weight: 600; padding: 1px 7px; border-radius: 6px; background: var(--solido-2); border: 1px solid var(--line); color: var(--tx2); }
@@ -3196,7 +3199,8 @@ function itemConversa(c) {
   const g = grupoDe(c); const tb = toqueBase(c);
   const tel = telefoneBonito(c.telefone);
   const nome = c.nome || '';
-  const origemTxt = [g.k === 'organico' && tb ? 'cliente da base' : g.nome, c.campanha].filter(Boolean).join(' · ');
+  // sem nomenclatura de campanha na lista: só o nome curto da origem (a campanha fica nos detalhes)
+  const origemTxt = g.k === 'organico' && tb ? 'cliente da base' : g.nome;
   let tag = '';
   // contato do histórico: a 1ª resposta foi antes do RADAX (no celular), então não tem como ser "sem primeira resposta"
   if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
@@ -3209,13 +3213,13 @@ function itemConversa(c) {
   return `<button class="conv-item ${estado.aberto === c.id ? 'ativo' : ''}${c.ia_estado === 'passou' ? ' ia-passou' : ''}${naoLida(c) ? ' nao-lida' : ''}" data-contato="${c.id}">
     <span class="ci-logo">${logoGrupo(g, 40)}${tb ? `<span class="ci-mini">${logoGrupo(grupoToque(tb), 20)}</span>` : ''}</span>
     <span class="meio">
-      <b class="ci-tel">${esc(tel)}</b>
-      <span class="ci-sub">${nome ? esc(nome) + ' · ' : ''}<span>${esc(origemTxt)}</span></span>
-      ${tb ? `<span class="ci-base"><span class="eti-base">${toqueReativou(tb) ? 'Reativado' : 'Da base'}</span><span class="volta">voltou por ${esc(descToque(tb))}</span></span>` : ''}
+      ${nome ? `<b class="ci-tel ci-nome">${esc(nome)}</b>` : `<b class="ci-tel">${esc(tel)}</b>`}
+      <span class="ci-sub">${nome ? `<span class="mono">${esc(tel)}</span> · ` : ''}<span>${esc(origemTxt)}</span></span>
+      ${tb ? `<span class="ci-base"><span class="eti-base">${toqueReativou(tb) ? 'Reativado' : 'Da base'}</span><span class="volta">voltou por ${esc(grupoToque(tb).nome)}</span></span>` : ''}
       <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${chipsEtiquetas(c, 2)}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
       ${c.ia_estado === 'passou' && c.ia_motivo ? `<span class="ci-motivo">${esc(c.ia_motivo)}</span>` : ''}
     </span>
-    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b>${esc(c.anuncio_titulo || c.campanha || origemTxt || '—')}</b></span></span>
+    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${logoGrupo(g, 18)}<span>${esc(g.k === 'organico' && tb ? 'Cliente da base' : g.nome)}</span></b></span></span>
     ${tempo}
   </button>`;
 }
@@ -3437,7 +3441,7 @@ async function abrirConversa(id, semMarcar) {
   $('chat').innerHTML = `<div class="chat-topo">
       <button class="btn-sec bt-voltar-conv" type="button" id="bt-recolher-conv" aria-label="Recolher a conversa" title="Recolher a conversa">${icone('voltar', 16)}</button>
       <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
-      <div style="min-width:0"><b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b><div style="font-size:12px; color:var(--tx3)">${c.nome ? esc(c.nome) + ' · ' : ''}${tbC ? 'cliente da base · voltou por ' + esc(descToque(tbC)) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
+      <div style="min-width:0">${c.nome ? `<b class="ci-tel ci-nome" style="font-size:15px">${esc(c.nome)}</b>` : `<b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b>`}<div style="font-size:12px; color:var(--tx3)">${c.nome ? `<span class="mono">${esc(telefoneBonito(c.telefone))}</span> · ` : ''}${tbC ? 'cliente da base · voltou por ' + esc(grupoToque(tbC).nome) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
       ${estado.etapas.length ? `<span class="ct-etapa-box" style="display:contents; --et:${tomEtapa(etapaDe(c) || estado.etapas[0]).hex}"><label class="oculto" for="ct-etapa">Etapa do contato</label><select id="ct-etapa" class="ct-etapa" title="Mudar a etapa" style="width:auto">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></span>` : ''}
       <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
@@ -3490,9 +3494,9 @@ async function abrirConversa(id, semMarcar) {
   $('detalhe').innerHTML = `
     <div class="dt-topo"><span class="dt-rot">De onde veio</span><button class="btn-sec" type="button" id="dt-fechar" aria-label="Fechar detalhes" title="Fechar detalhes">${icone('fechar_x', 14)}</button></div>
     ${tbC ? `<div class="origem-box">${logoGrupo(gC, 34)}<span><b>${gC.k === 'organico' ? 'Cliente da base' : esc(gC.nome)}</b><small>${primeiraIda && primeiraIda.data < String(c.criado_em).slice(0, 10) ? 'cliente desde ' + primeiraIda.data.split('-').reverse().slice(1).join('/') : 'primeiro contato ' + fmtD(c.criado_em)}</small></span></div>
-      <div class="origem-box volta">${logoGrupo(grupoToque(tbC), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(descToque(tbC))} · ${fmtD(tbC.criado_em)}</small></span></div>`
+      <div class="origem-box volta">${logoGrupo(grupoToque(tbC), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(grupoToque(tbC).nome)} · ${fmtD(tbC.criado_em)}</small></span></div>`
     : `<div class="origem-box ${gC.k === 'anuncio_meta' ? 'meta' : ''}">${logoGrupo(gC, 34)}<span><b>${esc(gC.nome)}</b><small>${c.lugar ? esc(c.lugar) : 'origem do primeiro contato'}</small></span></div>`}
-    <div>${linha('Campanha', c.campanha ? esc(c.campanha) : '')}${linha('Anúncio', c.anuncio_titulo ? esc(c.anuncio_titulo) : '')}${linha('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${linha('Chegou em', `<span class="mono">${fmtD(c.criado_em)}</span>`)}</div>
+    <div>${linha('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${linha('Chegou em', `<span class="mono">${fmtD(c.criado_em)}</span>`)}</div>
     ${c.ia_resumo ? `<div class="resumo-ia"><b>${icone('m_ia', 12)} Resumo da IA</b><p>${esc(c.ia_resumo)}</p></div>` : ''}
     ${c.auto_pausado ? `<div class="pausado-box">${icone('ajuda', 14)}<span>Pediu pra não receber mensagens automáticas.</span><button class="link-bt" type="button" id="ld-retomar">Retomar</button></div>` : ''}
     <div class="fat-box"><small>Total faturado</small><b>${brl(totalL).replace(',00', '')}</b><small>${veioL.length} ${veioL.length === 1 ? 'compra' : 'compras'}${ultimaIda ? ' · última em ' + ultimaIda : ''}${depoisToque != null ? ` · <span style="color:var(--verde-claro); font-weight:600">${brl(depoisToque).replace(',00', '')} depois do retorno</span>` : ''}</small></div>
