@@ -580,6 +580,9 @@
   .orig-multi .orig-op input:checked { border-color: #10B981; background: #10B981; box-shadow: inset 0 0 0 3px var(--card-solido); }
   .orig-multi .orig-op input:focus-visible { outline: 2px solid #10B981; outline-offset: 2px; }
   .orig-dica { font-weight: 400; color: var(--tx3); text-transform: none; letter-spacing: 0; }
+  /* em Resultados/Clientes os rótulos dos filtros ficam escondidos; as bolinhas são rótulos, então mostrar de volta */
+  #tela-dashboard .filtros > .orig-campo, #tela-clientes .filtros > .orig-campo { flex: 3 1 320px; }
+  #tela-dashboard .filtros .orig-multi .orig-op, #tela-clientes .filtros .orig-multi .orig-op { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .link-bt { background: none; border: 0; color: var(--tx2); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
   .conv-lista { flex: 1.3 1 340px; max-width: 460px; padding: 12px; gap: 8px; max-height: 78vh; }
   .conv > .chat { flex: 2 1 360px; } .conv > .detalhe { flex: 1 1 260px; }
