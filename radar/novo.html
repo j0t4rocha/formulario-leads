@@ -605,6 +605,9 @@
   .tag-st.cheia { background: #10B981; color: #04130C; font-weight: 700; }
   .tag-st.contorno { border: 1px solid var(--verde-bd); color: var(--verde-claro); font-weight: 600; }
   .tag-st.ok { color: var(--tx3); padding: 0; }
+  .ci-respondido { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; margin: 0; padding: 5px 10px; border: 1px solid var(--line2); border-radius: 10px; font-size: 12px; color: var(--tx2); cursor: pointer; white-space: nowrap; }
+  .ci-respondido input { width: 15px; height: 15px; min-height: 0; margin: 0; cursor: pointer; }
+  .ci-respondido:has(input:checked) { color: var(--verde-claro); border-color: var(--verde-claro); }
   .ci-espera { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; }
   .ci-espera small { font-size: 10px; color: var(--tx3); }
   .ci-espera b { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--verde-claro); font-variant-numeric: tabular-nums; }
@@ -3243,8 +3246,12 @@ function itemConversa(c) {
 }
 // esperando resposta = a última mensagem foi do cliente. Conversa do histórico (de antes de ligar o WhatsApp
 // no RADAX) não conta: foi respondida (ou não) pelo celular, fora do RADAX.
+// "Marcar como respondido": a última mensagem do cliente não pede resposta (ex.: um obrigado).
+// Vale até chegar mensagem nova dele (ultima_msg_em passa de respondido_ate).
+const marcadoRespondido = (c) => !!(c.respondido_ate && c.ultima_msg_em && new Date(c.respondido_ate) >= new Date(c.ultima_msg_em));
 function esperando(c) {
   if (c.ultima_direcao !== 'entrada') return false;
+  if (marcadoRespondido(c)) return false;
   if (c.importado) {
     const con = (estado.sites || []).find((s) => s.id === c.site_id)?.whatsapp_conectado_em;
     if (con && new Date(c.ultima_msg_em || c.atualizado_em || 0) < new Date(con)) return false;
@@ -3453,6 +3460,8 @@ async function abrirConversa(id, semMarcar) {
 
   const gC = grupoDe(c); const tbC = toqueBase(c);
   const esperaC = esperando(c) ? `<span class="ci-espera${(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em)) >= 3600000 ? ' forte' : ''}"><small>esperando há</small><b>${duracaoCurta(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em))}</b></span>` : '';
+  const caixaResp = c.ultima_direcao === 'entrada' && modoConversas() !== 'ver'
+    ? `<label class="ci-respondido" title="A última mensagem não precisa de resposta (ex.: um obrigado). Se a pessoa mandar mensagem de novo, ela volta para Sem resposta."><input type="checkbox" id="ct-respondido" ${marcadoRespondido(c) ? 'checked' : ''}><span>Respondido</span></label>` : '';
   const cam = (c.ia_rota?.caminho || []).map((x) => x.nome).filter(Boolean);
   const rotaIA = cam.length > 1 ? `<span class="tag-ia contorno" title="${esc(c.ia_rota?.motivo || '')}">${icone('setas', 10)} ${esc(cam.slice(-3).join(' → '))}</span>` : '';
   const iaTopo = (c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 11)} IA passou pra você</span>`
@@ -3462,6 +3471,7 @@ async function abrirConversa(id, semMarcar) {
       <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
       <div style="min-width:0">${c.nome ? `<b class="ci-tel ci-nome" style="font-size:15px">${esc(c.nome)}</b>` : `<b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b>`}<div style="font-size:12px; color:var(--tx3)">${c.nome ? `<span class="mono">${esc(telefoneBonito(c.telefone))}</span> · ` : ''}${tbC ? 'cliente da base · voltou por ' + esc(grupoToque(tbC).nome) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
       ${esperaC}
+      ${caixaResp}
       ${estado.etapas.length ? `<span class="ct-etapa-box" style="display:contents; --et:${tomEtapa(etapaDe(c) || estado.etapas[0]).hex}"><label class="oculto" for="ct-etapa">Etapa do contato</label><select id="ct-etapa" class="ct-etapa" title="Mudar a etapa" style="width:auto">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></span>` : ''}
       <button class="btn-sec bt-olho" type="button" id="bt-olho" aria-pressed="${!!estado.det}" data-dica="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}" aria-label="${estado.det ? 'Esconder detalhes' : 'Ver detalhes'}">${icone('olho', 18)}</button>
       <span class="espaco"></span>
@@ -3531,6 +3541,25 @@ async function abrirConversa(id, semMarcar) {
   $('ld-hist').addEventListener('click', () => abrirModalLead('origem'));
   $('dt-fechar').addEventListener('click', alternarDetalhes);
   $('ld-ida').addEventListener('click', () => abrirModalLead('idas'));
+  if ($('ct-respondido')) $('ct-respondido').addEventListener('change', async (ev) => {
+    const marcar = ev.target.checked; ev.target.disabled = true;
+    const { data, error } = await sb.rpc('marcar_respondido', { p_contato: c.id, p_valor: marcar, p_ate: c.ultima_msg_em });
+    if (error) { ev.target.checked = !marcar; ev.target.disabled = false; toast('Não consegui marcar. Tente de novo.'); return; }
+    c.respondido_ate = data || null;
+    const x = estado.contatos.find((y) => y.id === c.id); if (x && x !== c) x.respondido_ate = c.respondido_ate;
+    toast(marcar ? 'Marcado como respondido. Se a pessoa mandar mensagem de novo, volta para Sem resposta.' : 'Voltou para Sem resposta.');
+    atualizarBadges(); desenharAvisos();
+    const nSem = estado.contatos.filter(esperando).length;
+    const ab = document.querySelector('[data-aba-conv="sem"]');
+    if (ab) ab.innerHTML = `<span class="ab-l">Sem resposta</span><span class="ab-c">Sem resp.</span> · ${nSem}`;
+    const itens = document.querySelector('.conv-lista .itens');
+    if (itens) {
+      itens.innerHTML = listaConversas(estado.contatos).map(itemConversa).join('') || '<div class="vazio" style="padding:16px">Nenhuma conversa ainda.</div>';
+      itens.querySelectorAll('[data-contato]').forEach((b) => b.addEventListener('click', () => abrirConversa(Number(b.dataset.contato))));
+      itens.querySelectorAll('.conv-item').forEach((b) => b.classList.toggle('ativo', Number(b.dataset.contato) === c.id));
+    }
+    abrirConversa(c.id, true);
+  });
   if ($('ld-retomar')) $('ld-retomar').addEventListener('click', async () => {
     if (!confirm('Voltar a mandar mensagens automáticas pra essa pessoa? Ela pediu pra parar. Só retome se ela pediu de novo.')) return;
     const { error } = await sb.rpc('retomar_automacao', { p_contato: c.id });
@@ -3981,7 +4010,7 @@ function listaAvisos() {
     const agora = Date.now();
     const quandoC = (c) => new Date(c.ultima_msg_em || c.atualizado_em).getTime();
     const primeira = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem)[0]?.id;
-    const semResp = cs.filter((c) => c.ultima_direcao === 'entrada' && agora - quandoC(c) > 30 * 60e3);
+    const semResp = cs.filter((c) => c.ultima_direcao === 'entrada' && !marcadoRespondido(c) && agora - quandoC(c) > 30 * 60e3);
     const semFollow = cs.filter((c) => c.ultima_direcao === 'saida' && (!c.etapa_id || c.etapa_id === primeira) && !c.auto_pausado
       && agora - quandoC(c) > 864e5 && agora - quandoC(c) < 7 * 864e5 && !avisosEst.followAbertos.has(c.id));
     if (semResp.length) r.push({ tipo: 'sem-resposta', id: 'sem-resposta-' + semResp.length, urgente: true, ic: 'm_conversas', n: semResp.length,
@@ -8317,7 +8346,7 @@ function recadosScan() {
   const cs = (estado.contatos || []).filter((c) => !c.importado);
   const agora = Date.now();
   const primeira = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem)[0]?.id;
-  const semResp = cs.filter((c) => c.ultima_direcao === 'entrada' && agora - new Date(c.ultima_msg_em || c.atualizado_em).getTime() > 30 * 60e3);
+  const semResp = cs.filter((c) => c.ultima_direcao === 'entrada' && !marcadoRespondido(c) && agora - new Date(c.ultima_msg_em || c.atualizado_em).getTime() > 30 * 60e3);
   const semFollow = cs.filter((c) => c.ultima_direcao === 'saida' && (!c.etapa_id || c.etapa_id === primeira) && !c.auto_pausado
     && (agora - new Date(c.ultima_msg_em || c.atualizado_em).getTime()) > 864e5 && (agora - new Date(c.ultima_msg_em || c.atualizado_em).getTime()) < 7 * 864e5);
   const r = [];
