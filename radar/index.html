@@ -3456,7 +3456,7 @@ async function abrirConversa(id, semMarcar) {
 
   const gC = grupoDe(c); const tbC = toqueBase(c);
   const esperaC = esperando(c) ? `<span class="ci-espera${(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em)) >= 3600000 ? ' forte' : ''}"><small>esperando há</small><b>${duracaoCurta(Date.now() - new Date(c.aguardando_desde || c.ultima_msg_em))}</b></span>` : '';
-  const caixaResp = c.ultima_direcao === 'entrada' && modoConversas() !== 'ver'
+  const caixaResp = c.ultima_direcao === 'entrada' // vale também no modo só ver: marcar não manda mensagem
     ? `<label class="ci-respondido" title="A última mensagem não precisa de resposta (ex.: um obrigado). Se a pessoa mandar mensagem de novo, ela volta para Sem resposta."><input type="checkbox" id="ct-respondido" ${marcadoRespondido(c) ? 'checked' : ''}><span>Respondido</span></label>` : '';
   const cam = (c.ia_rota?.caminho || []).map((x) => x.nome).filter(Boolean);
   const rotaIA = cam.length > 1 ? `<span class="tag-ia contorno" title="${esc(c.ia_rota?.motivo || '')}">${icone('setas', 10)} ${esc(cam.slice(-3).join(' → '))}</span>` : '';
