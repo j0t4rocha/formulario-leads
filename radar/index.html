@@ -378,6 +378,10 @@
   .gs-dica b { color: var(--tx); } .gs-dica > div { color: var(--tx); font-weight: 600; margin-bottom: 2px; }
   .gs-dica span { display: flex; align-items: center; gap: 6px; } .gs-dica i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
   html[data-tema="claro"] .gs-dica { background: rgba(255,255,255,.92); }
+  .ag-app { display: flex; gap: 14px 28px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; padding: 16px 20px; }
+  .ag-app > div:first-child { flex: 1 1 300px; min-width: 0; } .ag-app > div > b { font-size: 15px; font-weight: 600; } .ag-app small { display: block; font-size: 12px; color: var(--tx3); margin-top: 3px; max-width: 60ch; }
+  .ag-nums { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; color: var(--tx2); } .ag-nums .num { font-size: 20px; font-weight: 600; color: var(--tx); margin-right: 3px; }
+  .ag-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--verde-claro); background: var(--verde-bg); border: 1px solid var(--verde-bd); border-radius: 8px; padding: 5px 9px; white-space: nowrap; }
   .pt-cor { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
   .ev-fonte { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
   .ev-fonte p { margin: 8px 0 0; font-size: 13px; color: var(--tx2); max-width: 70ch; }
@@ -1996,7 +2000,7 @@ async function carregar() {
   estado.toques = tq || [];
   const { data: vsT } = await sb.from('visitas').select('id, contato_id, data, valor, status').eq('site_id', estado.site).not('contato_id', 'is', null).limit(10000);
   estado.visitas = vsT || [];
-  await carregarHistEtapas();
+  await Promise.all([carregarHistEtapas(), carregarAgendApp()]);
   const { data: tAbertas } = await sb.from('tarefas').select('id').eq('site_id', estado.site).eq('status', 'aberta').lte('vence_em', hojeISO()).limit(500);
   estado.tarefasAbertas = (tAbertas || []).length;
   await atualizarCreditos();
@@ -3074,6 +3078,34 @@ async function carregarHistEtapas() {
   estado.histEtapas = out;
   return mudou;
 }
+// horários lidos dos avisos do sistema de agendamento (CashBarber): provam que a pessoa marcou, não que veio
+async function carregarAgendApp() {
+  const site = estado.site, out = [];
+  for (let pag = 0; pag < 20; pag++) {
+    const { data, error } = await sb.from('agendamentos_app').select('id, contato_id, quando, profissional').eq('site_id', site).order('id').range(pag * 1000, pag * 1000 + 999);
+    if (error) { console.warn('agendamentos_app', error); break; }
+    out.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  if (estado.site !== site) return false;
+  const mudou = out.length !== (estado.agendApp || []).length;
+  estado.agendApp = out;
+  return mudou;
+}
+// horário de hoje em diante (o mais próximo)
+function proximoHorario(c) {
+  const ini = new Date(); ini.setHours(0, 0, 0, 0);
+  return (estado.agendApp || []).filter((a) => a.contato_id === c.id && new Date(a.quando) >= ini).sort((a, b) => new Date(a.quando) - new Date(b.quando))[0] || null;
+}
+function horarioTxt(a) { const d = new Date(a.quando); const min = d.getMinutes(); return `${diaMes(d)} às ${d.getHours()}h${min ? String(min).padStart(2, '0') : ''}${a.profissional ? ' com ' + a.profissional : ''}`; }
+// quem CHEGOU por anúncio, link ou Google e comprou de novo no período conta em Retornou, mesmo sem chamar no WhatsApp
+function retornosSemConversa(lista, jaNaLista, de, ate) {
+  const ev = etapaVenda(); if (!ev || !estado.etapas.some((e) => e.ordem > ev.ordem)) return [];
+  const d0 = de ? isoDia(de) : '0000', d1 = isoDia(ate || new Date()); const dias = new Map();
+  (estado.visitas || []).forEach((v) => { if (v.status === 'veio' && v.data <= d1) (dias.get(v.contato_id) || dias.set(v.contato_id, new Set()).get(v.contato_id)).add(v.data); });
+  return lista.filter((c) => { if (jaNaLista.has(c.id) || !['anuncio_meta', 'google', 'link', 'site'].includes(c.origem)) return false;
+    const ds = dias.get(c.id); return !!ds && ds.size >= 2 && [...ds].some((d) => d >= d0); });
+}
 // dia da 1ª conversa: a data gravada ou, se houver mensagem mais antiga, o dia dela
 // (o histórico importado pode ter gravado uma data mais nova que a da 1ª mensagem)
 function chegouEm(c) {
@@ -3092,7 +3124,9 @@ function etapasNoPeriodo(lista, de, ate) {
   const temVenda = ev && ev.ordem > ini;
   const depoisDaVenda = temVenda ? estado.etapas.find((e) => e.ordem > ev.ordem) : null;
   const ordemDe = new Map(estado.etapas.map((e) => [e.id, e.ordem]));
-  const compras = new Map(), hist = new Map();
+  const compras = new Map(), hist = new Map(), horarios = new Map();
+  const agd = estado.etapas.find((e) => e.ordem > ini && (!temVenda || e.ordem < ev.ordem)); // etapa de agendamento
+  (estado.agendApp || []).forEach((a) => (horarios.get(a.contato_id) || horarios.set(a.contato_id, []).get(a.contato_id)).push(isoDia(new Date(a.quando))));
   (estado.visitas || []).forEach((v) => { if (v.status === 'veio') (compras.get(v.contato_id) || compras.set(v.contato_id, []).get(v.contato_id)).push(v.data); });
   (estado.histEtapas || []).forEach((h) => { if (!/^(comprou|importado)/i.test(h.motivo || '')) (hist.get(h.contato_id) || hist.set(h.contato_id, []).get(h.contato_id)).push({ d: isoDia(new Date(h.criado_em)), o: ordemDe.get(h.etapa_id) ?? ini }); });
   const out = new Map();
@@ -3105,10 +3139,11 @@ function etapasNoPeriodo(lista, de, ate) {
       ordem = comprouDepois ? (dias >= 2 && depoisDaVenda ? depoisDaVenda.ordem : ev.ordem) : Math.max(atual, ev.ordem);
     } else if (atual > ini) {
       const noPer = hs.filter((h) => h.d >= d0 && h.d <= d1);
-      const temData = (cs.length && atual >= ev.ordem) || hs.some((h) => h.o === atual);
+      const temData = (cs.length && atual >= ev.ordem) || hs.some((h) => h.o === atual) || (agd && atual === agd.ordem && horarios.has(c.id));
       if (noPer.length) ordem = Math.min(noPer[noPer.length - 1].o, atual);
       else if (!temData) { if (novaEntre(c, de, ate)) ordem = atual; else semData = true; }
     }
+    if (agd && ordem < agd.ordem && (horarios.get(c.id) || []).some((d) => d >= d0 && d <= d1)) { ordem = agd.ordem; semData = false; }
     out.set(c.id, { ordem, semData });
   }
   return out;
@@ -3124,7 +3159,7 @@ function listaEtapa(lista, ordemP) {
   const paradas = chegou.filter((c) => c.etapa_id === e.id).length;
   return `<div class="card" id="lista-etapa" style="margin-bottom:16px">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px">
-      <h2 style="margin:0">${esc(e.nome)} · ${pessoas.length} ${pessoas.length === 1 ? 'conversa' : 'conversas'}</h2>
+      <h2 style="margin:0">${esc(e.nome)} · ${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}</h2>
       <div style="display:flex; gap:12px; align-items:center"><label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--tx2); margin:0"><input type="checkbox" id="le-so" ${so ? 'checked' : ''} style="width:auto; min-height:0"> Só quem ainda está nessa etapa (${paradas})</label>
       <button class="btn-sec" id="le-fechar" aria-label="Fechar lista">Fechar</button></div>
     </div>
@@ -3138,9 +3173,18 @@ function listaEtapa(lista, ordemP) {
       </div>`; }).join('')}</div>` : '<div class="vazio">Ninguém aqui no período.</div>'}
   </div>`;
 }
+// agendamentos feitos no app do cliente, lidos dos avisos
+function cardAgendApp(pessoas, conversaram, de, ate) {
+  if (!(estado.agendApp || []).length) return '';
+  const ids = new Set(pessoas.map((c) => c.id)), conv = new Set(conversaram.map((c) => c.id)), d0 = de ? isoDia(de) : '0000', d1 = isoDia(ate || new Date());
+  const ags = estado.agendApp.filter((a) => { const d = isoDia(new Date(a.quando)); return ids.has(a.contato_id) && d >= d0 && d <= d1; });
+  const quem = [...new Set(ags.map((a) => a.contato_id))], falou = quem.filter((id) => conv.has(id)).length;
+  return `<div class="card ag-app"><div><b>Agendamentos pelo app</b><small>Horários do período, lidos dos avisos que o sistema de agendamento manda. Mostram quem marcou, não quem veio.</small></div>
+    <div class="ag-nums"><span><b class="num">${quem.length}</b> ${quem.length === 1 ? 'pessoa' : 'pessoas'}</span><span><b class="num">${ags.length}</b> ${ags.length === 1 ? 'horário' : 'horários'}</span><span><b class="num">${falou}</b> também conversaram</span><span><b class="num">${quem.length - falou}</b> marcaram direto</span></div></div>`;
+}
 function telaDashboard() {
   // voltou pra tela depois de um tempo: confere se alguém mudou de etapa
-  if (Date.now() - (estado.histEm || 0) > 30000) carregarHistEtapas().then((mudou) => { if (mudou && estado.tela === 'dashboard') telaDashboard(); });
+  if (Date.now() - (estado.histEm || 0) > 30000) Promise.all([carregarHistEtapas(), carregarAgendApp()]).then((ms) => { if (ms.some(Boolean) && estado.tela === 'dashboard') telaDashboard(); });
   const soNovas = !!telaDashboard._soNovas;
   const [iDe, iAte] = intervaloPeriodo();
   const base = estado.contatos.filter(contaNosResultados);
@@ -3151,6 +3195,8 @@ function telaDashboard() {
   const noPer = etapasNoPeriodo(lista, iDe, iAte);
   const ordemP = (c) => noPer.get(c.id)?.ordem ?? 0;
   const semData = lista.filter((c) => noPer.get(c.id)?.semData).length;
+  const voltaram = soNovas ? [] : comFiltro(retornosSemConversa(base, new Set(doPeriodo.map((c) => c.id)), iDe, iAte));
+  const etRet = voltaram.length ? estado.etapas.find((e) => e.ordem > etapaVenda().ordem) : null;
   const total = lista.length;
   const etapas = estado.etapas;
   const pAnt = periodoAnterior();
@@ -3187,7 +3233,7 @@ function telaDashboard() {
     const passo = i > 0 ? `<div style="text-align:center; font-size:13px; color:var(--tx3); padding:6px 0">↓ ${chegaram[i]} de ${chegaram[i - 1]} avançaram · ${pct(chegaram[i], chegaram[i - 1])}%</div>` : '';
     const aberto = telaDashboard._etapa === e.id;
     return `${passo}<div style="display:flex; justify-content:center"><button class="etapa-funil ${aberto ? 'aberta' : ''}" data-etapa-res="${e.id}" aria-expanded="${aberto}" title="Ver quem está aqui" style="width:${larg}%; background:${corEtapaFunil(e, i)}; color:${txtEtapaFunil(e)}">
-      <span style="font-size:15px; font-weight:600">${esc(e.nome)}</span><span style="display:flex; align-items:center; gap:8px"><span style="font-size:24px; font-weight:800">${chegaram[i]}</span><span class="seta">${aberto ? '▴' : '▾'}</span></span></button></div>`;
+      <span style="font-size:15px; font-weight:600">${esc(e.nome)}</span><span style="display:flex; align-items:center; gap:8px"><span style="font-size:24px; font-weight:800">${chegaram[i] + (etRet === e ? voltaram.length : 0)}</span><span class="seta">${aberto ? '▴' : '▾'}</span></span></button></div>${etRet === e ? `<div style="text-align:center; font-size:12px; color:var(--tx2); padding-top:6px">${voltaram.length} ${voltaram.length === 1 ? 'voltou' : 'voltaram'} sem chamar no WhatsApp (${voltaram.length === 1 ? 'veio' : 'vieram'} de anúncio ou link)</div>` : ''}`;
   }).join('');
 
 
@@ -3200,6 +3246,7 @@ function telaDashboard() {
       ${iVenda > 0 ? kpiCard(ev.nome, chegaram[iVenda], iMeio >= 0 && iMeio !== iVenda ? `${pct(chegaram[iVenda], chegaram[iMeio])}% de quem ${etapas[iMeio].nome.toLowerCase()} (${chegaram[iVenda]} de ${chegaram[iMeio]})` : `${pct(chegaram[iVenda], total)}% das conversas`, chegaramAnt ? deltaHTML(chegaram[iVenda], chegaramAnt[iVenda]) : '') : ''}
       ${kpiCard('Faturamento', brl(fat.soma).replace(',00', ''), `${fat.n} ${fat.n === 1 ? 'compra registrada' : 'compras registradas'}`, fatAnt ? deltaHTML(Math.round(fat.soma), Math.round(fatAnt.soma)) : '')}
     </div>
+    ${cardAgendApp(soNovas ? listaNovas : comFiltro(base), lista, iDe, iAte)}
     <div class="linha">
       ${graficoSemana(comFiltro(estado.contatos))}
       <div class="card" style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column"><h2>De onde vieram</h2><div style="font-size:12px; color:var(--tx3); margin:-6px 0 4px">${totAtivas} ${totAtivas === 1 ? 'conversa' : 'conversas'} no período${soNovas ? ', só novas, pela origem' : ', pela última fonte'}</div>${linhasOrigem}
@@ -3215,7 +3262,7 @@ function telaDashboard() {
       <div class="card" style="flex:1 1 400px"><h2>Funil</h2>${etapas.length ? funil + '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:10px">Clique numa etapa pra ver as conversas</div>' + (semData ? `<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">${semData} ${semData === 1 ? 'conversa antiga já estava' : 'conversas antigas já estavam'} numa etapa à frente, sem data registrada. ${semData === 1 ? 'Conta' : 'Contam'} só em “${esc(etapas[0].nome)}”.</div>` : '') + (soNovas ? '' : '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">Cliente antigo só conta se mandou mensagem no período.</div>') : '<div class="vazio">Nenhuma etapa configurada.</div>'}</div>
       ${ultimasConversas(lista, soNovas)}
     </div>
-    ${listaEtapa(lista, ordemP)}
+    ${listaEtapa(etRet && telaDashboard._etapa === etRet.id ? lista.concat(voltaram) : lista, (c) => noPer.has(c.id) ? ordemP(c) : etRet.ordem)}
 `;
   ligarFiltros(telaDashboard);
   document.querySelectorAll('[data-res-quais]').forEach((b) => b.addEventListener('click', () => { telaDashboard._soNovas = b.dataset.resQuais === 'novas'; telaDashboard(); document.querySelector(`[data-res-quais="${b.dataset.resQuais}"]`)?.focus(); }));
@@ -3592,6 +3639,7 @@ async function abrirConversa(id, semMarcar) {
       <button class="btn-sec bt-voltar-conv" type="button" id="bt-recolher-conv" aria-label="Recolher a conversa" title="Recolher a conversa">${icone('voltar', 16)}</button>
       ${iconeFonte(c, 38, 20)}
       <div style="min-width:0">${c.nome ? `<b class="ci-tel ci-nome" style="font-size:15px">${esc(c.nome)}</b>` : `<b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b>`}<div style="font-size:12px; color:var(--tx3)">${c.nome ? `<span class="mono">${esc(telefoneBonito(c.telefone))}</span> · ` : ''}${tbC ? 'cliente da base · voltou por ' + esc(nomeToque(tbC)) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(nomeFonte(c))}</div></div>
+      ${(() => { const h = proximoHorario(c); return h ? `<span class="ag-chip" title="Lido do aviso do sistema de agendamento">${icone('relogio', 13)} Agendado ${esc(horarioTxt(h))}</span>` : ''; })()}
       ${esperaC}
       ${caixaResp}
       ${estado.etapas.length ? `<span class="ct-etapa-box" style="display:contents; --et:${tomEtapa(etapaDe(c) || estado.etapas[0]).hex}"><label class="oculto" for="ct-etapa">Etapa do contato</label><select id="ct-etapa" class="ct-etapa" title="Mudar a etapa" style="width:auto">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></span>` : ''}
@@ -3845,6 +3893,7 @@ function eventosJornada(c, hist, primEnt, primSai, vis) {
   if (primEnt && primSai && new Date(primSai.criado_em) >= new Date(primEnt.criado_em)) {
     ev.push({ t: primSai.criado_em, tipo: 'msg', tit: `Respondido em ${duracaoCurta(new Date(primSai.criado_em) - new Date(primEnt.criado_em))}`, desc: '' });
   }
+  (estado.agendApp || []).filter((a) => a.contato_id === c.id).sort((a, b) => new Date(b.quando) - new Date(a.quando)).slice(0, 5).forEach((a) => ev.push({ t: a.quando, tipo: 'msg', tit: 'Horário marcado pelo app', desc: esc(horarioTxt(a)) }));
   toquesDe(c).forEach((t) => { if (Math.abs(new Date(t.criado_em) - new Date(c.criado_em)) < 120000) return; ev.push({ t: t.criado_em, tipo: 'origem', g: grupoToque(t), tit: `Voltou por ${descToque(t)}`, desc: t.da_base ? 'Já era cliente da base' : '' }); });
   hist.filter((h) => h.motivo !== 'novo contato').forEach((h) => { const e = estado.etapas.find((x) => x.id === h.etapa_id); ev.push({ t: h.criado_em, tipo: 'etapa', tit: `Etapa: ${esc(e?.nome ?? '—')}`, desc: esc(h.motivo || ''), extra: h.enviado_meta ? meta(`${e?.evento_meta || 'Evento'} enviado à Meta`) : '' }); });
   if (c.lembrete_enviado_em) ev.push({ t: c.lembrete_enviado_em, tipo: 'msg', tit: 'Lembrete automático', desc: '' });
