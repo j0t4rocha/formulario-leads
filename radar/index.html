@@ -3218,12 +3218,15 @@ async function carregarVendas() {
 }
 
 // ================= CONVERSAS =================
+// nome da origem ao lado do número, do jeito que o Jota pediu
+const ROTULO_LISTA = { anuncio_meta: 'Meta Ads', google: 'Google', link: 'Link rastreável', organico: 'Sem rastreio' };
 function itemConversa(c) {
   const g = grupoDe(c); const tb = toqueBase(c);
   const tel = telefoneBonito(c.telefone);
   const nome = c.nome || '';
   // sem nomenclatura de campanha na lista: só o nome curto da origem (a campanha fica nos detalhes)
-  const origemTxt = g.k === 'organico' && tb ? 'cliente da base' : g.nome;
+  // quem é da base já aparece na linha "Da base · voltou por ..."
+  const origemTxt = ROTULO_LISTA[g.k] || g.nome;
   let tag = '';
   // contato do histórico: a 1ª resposta foi antes do RADAX (no celular), então não tem como ser "sem primeira resposta"
   if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
@@ -3242,7 +3245,7 @@ function itemConversa(c) {
       <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${chipsEtiquetas(c, 2)}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
       ${c.ia_estado === 'passou' && c.ia_motivo ? `<span class="ci-motivo">${esc(c.ia_motivo)}</span>` : ''}
     </span>
-    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${logoGrupo(g, 18)}<span>${esc(g.k === 'organico' && tb ? 'Cliente da base' : g.nome)}</span></b></span></span>
+    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${logoGrupo(g, 18)}<span>${esc(origemTxt)}</span></b></span></span>
     ${tempo}
   </button>`;
 }
@@ -5764,7 +5767,7 @@ async function telaConfig() {
     <section class="card" data-aba="cliente" style="display:flex; flex-direction:column; gap:12px">
       <h2 style="margin:0">Código do site</h2>
       <p style="margin:0; color:var(--tx2)"><b>Só se o cliente tiver site.</b> Sem site, o RADAX funciona igual pelo WhatsApp, anúncios e links rastreáveis. Cole uma vez no &lt;head&gt; do site do cliente (ou numa tag HTML personalizada do GTM). Ele cuida do pixel e do envio pelo servidor.</p>
-      <pre id="cf-codigo" class="codigo mono" style="margin:0; overflow-x:auto; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:14px; font-size:12px; line-height:1.6; white-space:pre">${esc(`<script src="${TRACKER_URL}"\n  data-site="${site.id}"\n  data-endpoint="${ENDPOINT_TRACK}"\n  data-pixel="${site.pixel_id}"\n  defer><\/script>`)}</pre>
+      <pre id="cf-codigo" class="codigo mono" style="margin:0; overflow-x:auto; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:14px; font-size:12px; line-height:1.6; white-space:pre">${esc(`<script src="${TRACKER_URL}"\n  data-site="${site.id}"\n  data-endpoint="${ENDPOINT_TRACK}"\n  data-pixel="${site.pixel_id || ''}"\n  defer><\/script>`)}</pre>
       <div><button class="btn-sec" id="cf-copiar">Copiar código</button></div>
     </section>
 
@@ -6251,8 +6254,6 @@ function abrirNovoCliente() {
         <h3>Dados do cliente</h3>
         <div><label for="nc-nome">Nome do cliente</label><input id="nc-nome" type="text" placeholder="Ex.: Barbearia Avante" autocomplete="off"></div>
         <div><label for="nc-id">ID (aparece no código do site)</label><input id="nc-id" type="text" placeholder="barbearia-avante" autocomplete="off"></div>
-        <div class="linha"><div style="flex:1 1 200px"><label for="nc-pixel">ID do pixel</label><input id="nc-pixel" type="text" inputmode="numeric" placeholder="Gerenciador de Eventos › pixel"></div>
-          <div style="flex:1 1 200px"><label for="nc-token">Token da API de Conversões</label><input id="nc-token" type="password" autocomplete="off" placeholder="Cole o token aqui"></div></div>
         <div class="linha"><div style="flex:1 1 200px"><label for="nc-vende">Onde vende</label><select id="nc-vende">${ONDE_VENDE.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
           <div style="flex:1 1 200px"><label for="nc-dom">Site do cliente · opcional</label><input id="nc-dom" type="text" placeholder="barbeariaavante.com.br" autocomplete="off"></div></div>
       </section>
@@ -6303,8 +6304,9 @@ function abrirNovoCliente() {
     if (querLogin && (!login.email || login.senha.length < 8)) { st('Pra criar o login, preencha e-mail e senha (mín. 8).', true); return; }
     const bt = q('[data-seguir]'); bt.disabled = true; q('[data-voltar]').disabled = true;
     telaConfig._aba = 'acessos';
-    const ok = await salvarCliente(true, { id: q('#nc-id').value.trim(), nome: q('#nc-nome').value.trim(), pixel_id: q('#nc-pixel').value.trim(),
-      token: q('#nc-token').value.trim(), origens: [q('#nc-dom').value.trim()].filter(Boolean), statusEl: q('#nc-status') });
+    // só o básico: pixel, token, WhatsApp e Meta Ads entram depois em Configurações
+    const ok = await salvarCliente(true, { id: q('#nc-id').value.trim(), nome: q('#nc-nome').value.trim(), pixel_id: '',
+      token: '', origens: [q('#nc-dom').value.trim()].filter(Boolean), statusEl: q('#nc-status') });
     if (!ok) { telaConfig._aba = 'cliente'; bt.disabled = false; q('[data-voltar]').disabled = false; return; }
     const avisos = [];
     const vende = q('#nc-vende').value;
