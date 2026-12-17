@@ -5764,7 +5764,7 @@ async function telaConfig() {
     <section class="card" data-aba="cliente" style="display:flex; flex-direction:column; gap:12px">
       <h2 style="margin:0">Código do site</h2>
       <p style="margin:0; color:var(--tx2)"><b>Só se o cliente tiver site.</b> Sem site, o RADAX funciona igual pelo WhatsApp, anúncios e links rastreáveis. Cole uma vez no &lt;head&gt; do site do cliente (ou numa tag HTML personalizada do GTM). Ele cuida do pixel e do envio pelo servidor.</p>
-      <pre id="cf-codigo" class="codigo mono" style="margin:0; overflow-x:auto; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:14px; font-size:12px; line-height:1.6; white-space:pre">${esc(`<script src="${TRACKER_URL}"\n  data-site="${site.id}"\n  data-endpoint="${ENDPOINT_TRACK}"\n  data-pixel="${site.pixel_id}"\n  defer><\/script>`)}</pre>
+      <pre id="cf-codigo" class="codigo mono" style="margin:0; overflow-x:auto; background:var(--campo); border:1px solid var(--campo-bd); border-radius:10px; padding:14px; font-size:12px; line-height:1.6; white-space:pre">${esc(`<script src="${TRACKER_URL}"\n  data-site="${site.id}"\n  data-endpoint="${ENDPOINT_TRACK}"\n  data-pixel="${site.pixel_id || ''}"\n  defer><\/script>`)}</pre>
       <div><button class="btn-sec" id="cf-copiar">Copiar código</button></div>
     </section>
 
@@ -6251,8 +6251,6 @@ function abrirNovoCliente() {
         <h3>Dados do cliente</h3>
         <div><label for="nc-nome">Nome do cliente</label><input id="nc-nome" type="text" placeholder="Ex.: Barbearia Avante" autocomplete="off"></div>
         <div><label for="nc-id">ID (aparece no código do site)</label><input id="nc-id" type="text" placeholder="barbearia-avante" autocomplete="off"></div>
-        <div class="linha"><div style="flex:1 1 200px"><label for="nc-pixel">ID do pixel</label><input id="nc-pixel" type="text" inputmode="numeric" placeholder="Gerenciador de Eventos › pixel"></div>
-          <div style="flex:1 1 200px"><label for="nc-token">Token da API de Conversões</label><input id="nc-token" type="password" autocomplete="off" placeholder="Cole o token aqui"></div></div>
         <div class="linha"><div style="flex:1 1 200px"><label for="nc-vende">Onde vende</label><select id="nc-vende">${ONDE_VENDE.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
           <div style="flex:1 1 200px"><label for="nc-dom">Site do cliente · opcional</label><input id="nc-dom" type="text" placeholder="barbeariaavante.com.br" autocomplete="off"></div></div>
       </section>
@@ -6303,8 +6301,9 @@ function abrirNovoCliente() {
     if (querLogin && (!login.email || login.senha.length < 8)) { st('Pra criar o login, preencha e-mail e senha (mín. 8).', true); return; }
     const bt = q('[data-seguir]'); bt.disabled = true; q('[data-voltar]').disabled = true;
     telaConfig._aba = 'acessos';
-    const ok = await salvarCliente(true, { id: q('#nc-id').value.trim(), nome: q('#nc-nome').value.trim(), pixel_id: q('#nc-pixel').value.trim(),
-      token: q('#nc-token').value.trim(), origens: [q('#nc-dom').value.trim()].filter(Boolean), statusEl: q('#nc-status') });
+    // só o básico: pixel, token, WhatsApp e Meta Ads entram depois em Configurações
+    const ok = await salvarCliente(true, { id: q('#nc-id').value.trim(), nome: q('#nc-nome').value.trim(), pixel_id: '',
+      token: '', origens: [q('#nc-dom').value.trim()].filter(Boolean), statusEl: q('#nc-status') });
     if (!ok) { telaConfig._aba = 'cliente'; bt.disabled = false; q('[data-voltar]').disabled = false; return; }
     const avisos = [];
     const vende = q('#nc-vende').value;
