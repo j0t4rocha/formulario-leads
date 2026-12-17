@@ -378,6 +378,8 @@
   .gs-dica b { color: var(--tx); } .gs-dica > div { color: var(--tx); font-weight: 600; margin-bottom: 2px; }
   .gs-dica span { display: flex; align-items: center; gap: 6px; } .gs-dica i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
   html[data-tema="claro"] .gs-dica { background: rgba(255,255,255,.92); }
+  .fx-modelos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--tx2); }
+  .fx-ag { align-self: flex-start; }
   .ag-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--verde-claro); background: var(--verde-bg); border: 1px solid var(--verde-bd); border-radius: 8px; padding: 5px 9px; white-space: nowrap; }
   .pt-cor { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
   .ev-fonte { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
@@ -2042,6 +2044,13 @@ async function atualizarCreditos() {
     <div>${mensal ? `${pctBarra}% disponível · ` : ''}${extra ? `+ ${extra.toLocaleString('pt-BR')} extras · ` : ''}Renova dia 1º</div>`;
 }
 
+// nomes sempre como o cliente escolheu
+const nomePrimeira = () => estado.etapas?.[0]?.nome || 'Primeira etapa';
+// etapa marcada como agendamento; sem ela, nada de horário aparece
+const etapaAgendamento = () => (estado.etapas || []).find((e) => e.agendamento) || null;
+// palavras da etapa: as que mudam sozinhas (palavras_chave) ou as que só avisam (palavras_aviso)
+const palavrasDe = (e) => (e.palavras_modo && e.palavras_modo !== 'mover' ? e.palavras_aviso : e.palavras_chave) || [];
+const listaPalavras = (t) => String(t || '').split(',').map((x) => x.trim()).filter(Boolean);
 function etapaDe(c) { return estado.etapas.find((e) => e.id === c.etapa_id) || null; }
 function hojeISODe(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 // datas do período personalizado que valem (só mudam no botão Aplicar)
@@ -2844,12 +2853,12 @@ async function abrirImportar() {
     const br = (d) => d.split('-').reverse().join('/');
     $('imp-cruz').innerHTML = `<div class="card" style="padding:12px">
       <b style="display:block; margin-bottom:4px">Vendas × funil, de ${br(c.de)} a ${br(c.ate)}</b>
-      <div style="font-size:12px; color:var(--tx3); margin-bottom:6px">Agendou = passou pela etapa "${esc(c.etapa_agendou)}" (ou depois) no RADAX. Conta pessoas, não compras.</div>
-      ${linhaConta('Agendou e pagou', c.agendou_e_pagou, pagaram)}
-      ${linhaConta('Conversou no WhatsApp, não estava como agendado, e pagou', c.conversou_sem_agendar, pagaram)}
+      <div style="font-size:12px; color:var(--tx3); margin-bottom:6px">Conta quem passou pela etapa "${esc(c.etapa_agendou)}" (ou depois) no RADAX. Conta pessoas, não compras.</div>
+      ${linhaConta(`Passou por ${c.etapa_agendou} e pagou`, c.agendou_e_pagou, pagaram)}
+      ${linhaConta(`Conversou, não passou por ${c.etapa_agendou}, e pagou`, c.conversou_sem_agendar, pagaram)}
       ${linhaConta('Pagou sem ter chamado no WhatsApp', c.pagou_sem_whatsapp, pagaram)}
-      <div style="font-size:12px; color:var(--tx3); margin:8px 0 2px">Dos que agendaram nesse período:</div>
-      ${linhaConta('Agendou e não aparece pagando na lista', c.agendou_sem_pagar, agend)}
+      <div style="font-size:12px; color:var(--tx3); margin:8px 0 2px">Dos que passaram por ${esc(c.etapa_agendou)} nesse período:</div>
+      ${linhaConta(`Passou por ${c.etapa_agendou} e não aparece pagando na lista`, c.agendou_sem_pagar, agend)}
     </div>`;
   };
   $('imp-fechar').addEventListener('click', () => dlg.close());
@@ -3091,6 +3100,7 @@ async function carregarAgendApp() {
 }
 // horário de hoje em diante (o mais próximo)
 function proximoHorario(c) {
+  if (!etapaAgendamento()) return null;
   const ini = new Date(); ini.setHours(0, 0, 0, 0);
   return (estado.agendApp || []).filter((a) => a.contato_id === c.id && new Date(a.quando) >= ini).sort((a, b) => new Date(a.quando) - new Date(b.quando))[0] || null;
 }
@@ -3122,7 +3132,7 @@ function etapasNoPeriodo(lista, de, ate) {
   const depoisDaVenda = temVenda ? estado.etapas.find((e) => e.ordem > ev.ordem) : null;
   const ordemDe = new Map(estado.etapas.map((e) => [e.id, e.ordem]));
   const compras = new Map(), hist = new Map(), horarios = new Map();
-  const agd = estado.etapas.find((e) => e.ordem > ini && (!temVenda || e.ordem < ev.ordem)); // etapa de agendamento
+  const agd = etapaAgendamento();
   (estado.agendApp || []).forEach((a) => (horarios.get(a.contato_id) || horarios.set(a.contato_id, []).get(a.contato_id)).push(isoDia(new Date(a.quando))));
   (estado.visitas || []).forEach((v) => { if (v.status === 'veio') (compras.get(v.contato_id) || compras.set(v.contato_id, []).get(v.contato_id)).push(v.data); });
   (estado.histEtapas || []).forEach((h) => { if (!/^(comprou|importado)/i.test(h.motivo || '')) (hist.get(h.contato_id) || hist.set(h.contato_id, []).get(h.contato_id)).push({ d: isoDia(new Date(h.criado_em)), o: ordemDe.get(h.etapa_id) ?? ini }); });
@@ -3229,7 +3239,7 @@ function telaDashboard() {
     ${filtrosResultados(total, doPeriodo.length)}
     <div class="res-quais" role="group" aria-label="Quais conversas contar"><button type="button" data-res-quais="todas" aria-pressed="${!soNovas}">Todas</button><button type="button" data-res-quais="novas" aria-pressed="${soNovas}">Só novas</button></div>
     <div class="kpis">
-      ${kpiCard(soNovas ? 'Conversas novas' : 'Conversas', total, soNovas ? '1ª conversa foi no período' : `${listaNovas.length} ${listaNovas.length === 1 ? 'nova' : 'novas'} · ${total - listaNovas.length} ${total - listaNovas.length === 1 ? 'antiga' : 'antigas'}`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
+      ${kpiCard(etapas.length ? nomePrimeira() + (soNovas ? ' · novas' : '') : soNovas ? 'Conversas novas' : 'Conversas', total, soNovas ? '1ª conversa foi no período' : `${listaNovas.length} ${listaNovas.length === 1 ? 'nova' : 'novas'} · ${total - listaNovas.length} ${total - listaNovas.length === 1 ? 'antiga' : 'antigas'}`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
       ${iMeio >= 0 && iMeio !== iVenda ? kpiCard(etapas[iMeio].nome, chegaram[iMeio], `${pct(chegaram[iMeio], total)}% das conversas (${chegaram[iMeio]} de ${total})`, chegaramAnt ? deltaHTML(chegaram[iMeio], chegaramAnt[iMeio]) : '') : ''}
       ${iVenda > 0 ? kpiCard(ev.nome, chegaram[iVenda], iMeio >= 0 && iMeio !== iVenda ? `${pct(chegaram[iVenda], chegaram[iMeio])}% de quem ${etapas[iMeio].nome.toLowerCase()} (${chegaram[iVenda]} de ${chegaram[iMeio]})` : `${pct(chegaram[iVenda], total)}% das conversas`, chegaramAnt ? deltaHTML(chegaram[iVenda], chegaramAnt[iVenda]) : '') : ''}
       ${kpiCard('Faturamento', brl(fat.soma).replace(',00', ''), `${fat.n} ${fat.n === 1 ? 'compra registrada' : 'compras registradas'}`, fatAnt ? deltaHTML(Math.round(fat.soma), Math.round(fatAnt.soma)) : '')}
@@ -3837,7 +3847,7 @@ function abrirModalLead(aba = 'origem') {
         <div><label for="ld-origem">De onde veio</label><select id="ld-origem">${Object.entries(ORIGEM).map(([k, x]) => `<option value="${k}" ${k === c.origem ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div>
         <div><label for="ld-campanha">Campanha</label><input id="ld-campanha" type="text" list="dl-campanhas" value="${esc(c.campanha || '')}" placeholder="Ex.: Corte + barba novembro"></div>
         <div><label for="ld-lugar">Lugar</label><input id="ld-lugar" type="text" list="dl-lugares" value="${esc(c.lugar || '')}" placeholder="Ex.: Instagram, Facebook, Google, bio, panfleto"></div>
-        <div><label for="ld-agenda">Agendamento</label><input id="ld-agenda" type="datetime-local" value="${c.agendado_em ? paraLocal(c.agendado_em) : ''}"></div>
+        <div class="${etapaAgendamento() || c.agendado_em ? '' : 'oculto'}"><label for="ld-agenda">Agendamento</label><input id="ld-agenda" type="datetime-local" value="${c.agendado_em ? paraLocal(c.agendado_em) : ''}"></div>
         <datalist id="dl-campanhas">${valoresDe('campanha').map((v) => `<option value="${esc(v)}">`).join('')}</datalist>
         <datalist id="dl-lugares">${[...new Set(['Instagram', 'Facebook', 'Google', 'Bio do Instagram', 'Indicação', ...valoresDe('lugar')])].map((v) => `<option value="${esc(v)}">`).join('')}</datalist>
         <div style="display:flex; gap:10px; align-items:center"><button class="btn" id="ld-salvar" type="button">Salvar detalhes</button><span id="ld-status" style="font-size:12px; color:var(--tx2)"></span></div>
@@ -3880,7 +3890,7 @@ function eventosJornada(c, hist, primEnt, primSai, vis) {
   if (primEnt && primSai && new Date(primSai.criado_em) >= new Date(primEnt.criado_em)) {
     ev.push({ t: primSai.criado_em, tipo: 'msg', tit: `Respondido em ${duracaoCurta(new Date(primSai.criado_em) - new Date(primEnt.criado_em))}`, desc: '' });
   }
-  (estado.agendApp || []).filter((a) => a.contato_id === c.id).sort((a, b) => new Date(b.quando) - new Date(a.quando)).slice(0, 5).forEach((a) => ev.push({ t: a.quando, tipo: 'msg', tit: 'Horário agendado', desc: esc(horarioTxt(a)) }));
+  (etapaAgendamento() ? estado.agendApp || [] : []).filter((a) => a.contato_id === c.id).sort((a, b) => new Date(b.quando) - new Date(a.quando)).slice(0, 5).forEach((a) => ev.push({ t: a.quando, tipo: 'msg', tit: 'Horário agendado', desc: esc(horarioTxt(a)) }));
   toquesDe(c).forEach((t) => { if (Math.abs(new Date(t.criado_em) - new Date(c.criado_em)) < 120000) return; ev.push({ t: t.criado_em, tipo: 'origem', g: grupoToque(t), tit: `Voltou por ${descToque(t)}`, desc: t.da_base ? 'Já era cliente da base' : '' }); });
   hist.filter((h) => h.motivo !== 'novo contato').forEach((h) => { const e = estado.etapas.find((x) => x.id === h.etapa_id); ev.push({ t: h.criado_em, tipo: 'etapa', tit: `Etapa: ${esc(e?.nome ?? '—')}`, desc: esc(h.motivo || ''), extra: h.enviado_meta ? meta(`${e?.evento_meta || 'Evento'} enviado à Meta`) : '' }); });
   if (c.lembrete_enviado_em) ev.push({ t: c.lembrete_enviado_em, tipo: 'msg', tit: 'Lembrete automático', desc: '' });
@@ -4190,33 +4200,40 @@ function sinalAgendamento(texto) {
   if (!n || n.length > 400 || /mensagem automatica/.test(n)) return false;
   return AG_HORA.test(n) && (AG_DIA.test(n) || AG_CONF.test(n));
 }
-const etapaAgendou = () => { const ets = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem); return ets.find((e) => e.evento_meta === 'Schedule') || ets[1] || null; };
+// etapas que a mensagem indica: a de agendamento (dia e horário combinados) e as que estão em "só avisar" (pelas palavras)
+function casaPalavra(texto, p) { const n = normAg(p); return !!n && new RegExp(`(^|[^a-z0-9])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normAg(texto)); }
+function etapasIndicadas(texto) {
+  if (!texto || texto.length > 400) return [];
+  return (estado.etapas || []).filter((e) => (e.agendamento && sinalAgendamento(texto)) || (e.palavras_modo === 'avisar' && (e.palavras_aviso || []).some((p) => casaPalavra(texto, p)))).map((e) => e.id);
+}
 const chaveRevisados = () => 'radar-agendou-revisado:' + (estado.site || '');
 function revisados() { try { return JSON.parse(localStorage.getItem(chaveRevisados()) || '{}'); } catch (_) { return {}; } }
-function marcarRevisado(contatoId, msgId) { const r = revisados(); r[contatoId] = msgId; try { localStorage.setItem(chaveRevisados(), JSON.stringify(r)); } catch (_) {} }
-function possiveisAgendamentos() {
-  const alvo = etapaAgendou(); if (!alvo) return [];
+function marcarRevisado(contatoId, etapaId, msgId) { const r = revisados(); r[contatoId + ':' + etapaId] = msgId; try { localStorage.setItem(chaveRevisados(), JSON.stringify(r)); } catch (_) {} }
+function possiveisNaEtapa(alvo) {
+  if (!alvo) return [];
   const rv = revisados(); const porContato = new Map();
   for (const m of avisosEst.sinais) {
+    if (!(m.alvos || []).includes(alvo.id)) continue;
     const c = contatoPorId(m.contato_id); if (!c) continue;
     const ord = (estado.etapas || []).find((e) => e.id === c.etapa_id)?.ordem ?? 0;
     if (ord >= alvo.ordem) continue;
-    if (rv[m.contato_id] && Number(rv[m.contato_id]) >= Number(m.id)) continue;
+    const visto = rv[m.contato_id + ':' + alvo.id] ?? (alvo.agendamento ? rv[m.contato_id] : null);
+    if (visto && Number(visto) >= Number(m.id)) continue;
     const ja = porContato.get(m.contato_id); if (!ja || Number(m.id) > Number(ja.msg.id)) porContato.set(m.contato_id, { c, msg: m });
   }
   return [...porContato.values()].sort((a, b) => new Date(b.msg.criado_em) - new Date(a.msg.criado_em));
 }
-function abrirRevisaoAgendamentos() {
-  const alvo = etapaAgendou(); if (!alvo) return;
+function abrirRevisaoEtapa(alvo) {
+  if (!alvo) return;
   const dlg = document.createElement('dialog'); dlg.className = 'modal'; dlg.style.width = 'min(620px, 94vw)';
   const desenharLista = () => {
-    const lista = possiveisAgendamentos();
-    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('relogio', 22)}</div><div><h2>Conversas que parecem ter agendado</h2><p>A conversa tem dia e horário combinados, mas a etapa não mudou. Se agendou, aprove: a etapa vira “${esc(alvo.nome)}”${alvo.evento_meta ? ` e o evento ${esc(alvo.evento_meta)} vai pra Meta` : ''}.</p></div></div>
+    const lista = possiveisNaEtapa(alvo);
+    dlg.innerHTML = `<div class="pl-cab"><div class="pl-ic">${icone('relogio', 22)}</div><div><h2>Parecem ter chegado em “${esc(alvo.nome)}”</h2><p>${alvo.agendamento ? 'A conversa tem dia e horário combinados' : 'A conversa tem palavras dessa etapa'}, mas a etapa não mudou. Se for isso mesmo, aprove: a etapa vira “${esc(alvo.nome)}”${alvo.evento_meta ? ` e o evento ${esc(alvo.evento_meta)} vai pra Meta, se a pessoa veio de lá` : ''}.</p></div></div>
       <div class="pl-corpo">${lista.length ? `<div class="revisao-lista">${lista.map(({ c, msg }) => `<div class="revisao-item">
           <div class="rv-cab"><b>${esc(c.nome || telefoneBonito(c.telefone))}</b><small>agora em “${esc(etapaDe(c)?.nome || 'sem etapa')}”</small></div>
           <span class="rv-quem">${msg.direcao === 'entrada' ? 'A pessoa escreveu' : 'Você escreveu'} ${esc(quando(msg.criado_em))}:</span>
           <blockquote>${esc(String(msg.texto).slice(0, 280))}</blockquote>
-          <div class="rv-bts"><button class="btn" type="button" data-rv-sim="${c.id}">Agendou</button><button class="btn-sec" type="button" data-rv-nao="${c.id}" data-msg="${msg.id}">Não agendou</button><button class="link" type="button" data-rv-ver="${c.id}">Ver conversa</button></div>
+          <div class="rv-bts"><button class="btn" type="button" data-rv-sim="${c.id}">${esc(alvo.nome)}</button><button class="btn-sec" type="button" data-rv-nao="${c.id}" data-msg="${msg.id}">Ainda não</button><button class="link" type="button" data-rv-ver="${c.id}">Ver conversa</button></div>
         </div>`).join('')}</div>` : '<p style="margin:0; color:var(--tx2)">Nada pra revisar agora.</p>'}
         <div class="pl-bts"><button class="btn-sec" type="button" data-fechar>Fechar</button></div></div>`;
     dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
@@ -4226,7 +4243,7 @@ function abrirRevisaoAgendamentos() {
       const c = contatoPorId(id); if (c && c.etapa_id !== alvo.id) c.etapa_id = alvo.id;
       desenharLista(); desenharAvisos();
     }));
-    dlg.querySelectorAll('[data-rv-nao]').forEach((b) => b.addEventListener('click', () => { marcarRevisado(b.dataset.rvNao, b.dataset.msg); desenharLista(); desenharAvisos(); }));
+    dlg.querySelectorAll('[data-rv-nao]').forEach((b) => b.addEventListener('click', () => { marcarRevisado(b.dataset.rvNao, alvo.id, b.dataset.msg); desenharLista(); desenharAvisos(); }));
     dlg.querySelectorAll('[data-rv-ver]').forEach((b) => b.addEventListener('click', () => { const id = Number(b.dataset.rvVer); dlg.close(); irPara('conversas'); setTimeout(() => abrirConversa(id), 60); }));
   };
   desenharLista();
@@ -4257,24 +4274,26 @@ function listaAvisos() {
       bt: `Criar ${semFollow.length === 1 ? 'tarefa' : 'tarefas'} de follow-up`, acao: (bt) => criarTarefasFollowAviso(semFollow, bt) });
   }
   if (AVISO_AGENDOU && podeVerConversasAviso()) {
-    const pa = possiveisAgendamentos();
-    if (pa.length) r.push({ tipo: 'agendou', id: 'agendou-' + pa.map((x) => x.msg.id).sort().join('.'), ic: 'relogio', n: pa.length,
-      titulo: pa.length === 1 ? 'conversa parece ter agendado' : 'conversas parecem ter agendado',
-      texto: 'Tem dia e horário combinados, mas a etapa não mudou. Confira e aprove pra mandar o evento pra Meta.', bt: 'Revisar',
-      acao: () => abrirRevisaoAgendamentos() });
+    for (const alvo of estado.etapas || []) {
+      const pa = possiveisNaEtapa(alvo); if (!pa.length) continue;
+      r.push({ tipo: 'etapa-' + alvo.id, id: 'etapa-' + pa.map((x) => x.msg.id).sort().join('.'), ic: alvo.agendamento ? 'relogio' : 'm_funil', n: pa.length,
+        titulo: pa.length === 1 ? `conversa parece ter chegado em “${alvo.nome}”` : `conversas parecem ter chegado em “${alvo.nome}”`,
+        texto: `${alvo.agendamento ? 'Tem dia e horário combinados' : 'Apareceram as palavras dessa etapa'}, mas a etapa não mudou. Confira e aprove${alvo.evento_meta ? ' pra etapa mudar e o evento sair, se a pessoa veio de uma fonte' : ''}.`, bt: 'Revisar',
+        acao: () => abrirRevisaoEtapa(alvo) });
+    }
   }
   const mf = avisosEst.metaFalhas;
   if (AVISO_META && ehAdmin() && mf && mf.falhas > 0) {
     const desde = mf.desde ? new Date(mf.desde).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
     const motivo = String(mf.codigo) === '190'
-      ? 'O token da API de Conversões está vazio ou inválido, então agendamentos e clientes não chegam na Meta.'
+      ? 'O token da API de Conversões está vazio ou inválido, então os eventos das etapas não chegam na Meta.'
       : `A Meta recusou os eventos${mf.codigo ? ` (código ${mf.codigo})` : ''}. Confira o token e o ID do pixel.`;
     r.push({ tipo: 'meta', id: 'meta-' + mf.falhas, urgente: true, ic: 'meta', n: mf.falhas,
       titulo: mf.falhas === 1 ? 'evento recusado pela Meta' : 'eventos recusados pela Meta',
       texto: `${motivo}${desde ? ` Desde ${desde}.` : ''}`, bt: 'Trocar o token', acao: () => irParaTokenMeta() });
   }
-  const ORDEM_AVISOS = ['sem-resposta', 'meta', 'agendou', 'follow'];
-  r.sort((a, b) => ORDEM_AVISOS.indexOf(a.tipo) - ORDEM_AVISOS.indexOf(b.tipo));
+  const ORDEM_AVISOS = ['sem-resposta', 'meta', 'etapa', 'follow']; const posAv = (a) => ORDEM_AVISOS.indexOf(a.tipo.startsWith('etapa-') ? 'etapa' : a.tipo);
+  r.sort((a, b) => posAv(a) - posAv(b));
   const fechados = avisosFechados();
   return r.filter((a) => fechados[a.tipo] !== a.id);
 }
@@ -4325,7 +4344,7 @@ async function atualizarAvisos(buscarContatos = true) {
   const msgs = buscarSinais ? sb.from('mensagens').select('id, contato_id, direcao, texto, criado_em, automatico').eq('site_id', site).not('texto', 'is', null)
     .gte('criado_em', new Date(Date.now() - 14 * 864e5).toISOString()).order('criado_em', { ascending: false }).limit(3000) : Promise.resolve({ data: null });
   const [t, m, c, ms] = await Promise.all([tarefas, meta, contatos, msgs].map((p) => Promise.resolve(p).catch(() => ({ data: null }))));
-  if (ms?.data) { avisosEst.sinais = ms.data.filter((x) => !x.automatico && sinalAgendamento(x.texto)); avisosEst.sinaisEm = Date.now(); avisosEst.sinaisSite = site; }
+  if (ms?.data) { avisosEst.sinais = ms.data.filter((x) => !x.automatico).map((x) => ({ ...x, alvos: etapasIndicadas(x.texto) })).filter((x) => x.alvos.length); avisosEst.sinaisEm = Date.now(); avisosEst.sinaisSite = site; }
   if (estado.site !== site) return;
   if (t?.data) avisosEst.followAbertos = new Set(t.data.map((x) => x.contato_id));
   avisosEst.metaFalhas = m?.data || null;
@@ -4651,7 +4670,7 @@ async function telaRotina() {
     const nome = c ? (c.nome || telefoneBonito(c.telefone)) : 'Sem contato';
     return `<div class="tarefa">
       <div class="info"><b>${esc(nome)} <span class="tag" style="color:${tp.c}; background:${tp.bg}">${tp.t}</span></b>
-        <small>${t.nota ? `<span style="color:var(--alerta)">${esc(t.nota)}</span> · ` : ''}${esc(t.titulo || '')}${e ? ' · etapa: ' + esc(e.nome) : ''}${dd !== null ? ` · ${dd === 0 ? 'falou hoje' : `sem mandar mensagem há ${dd} ${dd === 1 ? 'dia' : 'dias'}`}` : ''}${t.vence_em < hoje ? ` · <span style="color:var(--alerta)">atrasada desde ${t.vence_em.split('-').reverse().join('/')}</span>` : ''}</small></div>
+        <small>${t.nota ? `<span style="color:var(--alerta)">${esc(t.nota)}</span> · ` : ''}${esc(tituloTarefa(t))}${e ? ' · etapa: ' + esc(e.nome) : ''}${dd !== null ? ` · ${dd === 0 ? 'falou hoje' : `sem mandar mensagem há ${dd} ${dd === 1 ? 'dia' : 'dias'}`}` : ''}${t.vence_em < hoje ? ` · <span style="color:var(--alerta)">atrasada desde ${t.vence_em.split('-').reverse().join('/')}</span>` : ''}</small></div>
       <div class="acoes">
         ${c ? `<button class="btn-sec" data-abrir="${c.id}">Abrir conversa</button><button class="btn" data-enviar="${t.id}">Enviar</button>` : ''}
         <button class="btn-sec" data-feita="${t.id}" title="Resolvi por fora (sem gastar crédito)">Feita</button>
@@ -4678,7 +4697,7 @@ async function telaRotina() {
         <div style="font-size:12px; color:var(--tx2); margin-bottom:6px">${x.ts.length} ${x.ts.length === 1 ? 'tarefa' : 'tarefas'} · ${x.ags.length} ${x.ags.length === 1 ? 'agendado' : 'agendados'}</div>
         ${x.ags.map((c) => `<button class="item-semana" data-abrir="${c.id}">🕒 ${new Date(c.agendado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${esc(c.nome || telefoneBonito(c.telefone))}</button>`).join('')}
         ${x.ts.slice(0, 8).map((t) => { const c = estado.contatos.find((y) => y.id === t.contato_id); const tp = TIPO_TAREFA[t.tipo] || TIPO_TAREFA.manual;
-          return `<button class="item-semana" ${c ? `data-abrir="${c.id}"` : ''}>${tp.t} · ${esc(c ? (c.nome || telefoneBonito(c.telefone)) : (t.titulo || 'Tarefa'))}</button>`; }).join('')}
+          return `<button class="item-semana" ${c ? `data-abrir="${c.id}"` : ''}>${tp.t} · ${esc(c ? (c.nome || telefoneBonito(c.telefone)) : (tituloTarefa(t) || 'Tarefa'))}</button>`; }).join('')}
         ${x.ts.length > 8 ? `<div style="font-size:12px; color:var(--tx3)">+ ${x.ts.length - 8} tarefas</div>` : ''}
         ${!x.n ? '<div style="font-size:12px; color:var(--tx3)">Dia livre</div>' : ''}
       </div>`).join('')}</div></section>`;
@@ -5083,13 +5102,15 @@ async function telaModelos() {
   listarModelos();
 }
 // ---------- Sequências automáticas (editor) ----------
+// tarefa de follow-up com o nome atual da 1ª etapa do cliente
+function tituloTarefa(t) { return t.tipo === 'follow_up' && /^Follow-up: (não agendou|parou em )/.test(t.titulo || '') ? `Follow-up: parou em ${nomePrimeira()}` : (t.titulo || ''); }
 const FLUXOS = {
   sem_resposta: { t: 'Chamou e sumiu', d: 'Mandou mensagem e não respondeu mais.', ic: 'm_conversas', ancora: 'depois que a conversa parou', grupo: 'antes' },
-  nao_agendou: { t: 'Respondeu e não agendou', d: 'Conversou, mas não chegou em agendar.', ic: 'm_tarefas', ancora: 'depois que a conversa parou', grupo: 'antes' },
+  nao_agendou: { get t() { return `Respondeu e parou em ${nomePrimeira()}`; }, get d() { return `Conversou, mas não passou de ${nomePrimeira()}.`; }, ic: 'm_tarefas', ancora: 'depois que a conversa parou', grupo: 'antes' },
   reativacao: { t: 'Reativação', d: 'Já comprou pelo menos 1 vez e está sem comprar.', ic: 'm_funil', ancora: 'depois de completar os dias sem vir', grupo: 'cliente' },
 };
 const GRUPOS_SEQ = {
-  antes: { t: 'Pra quem chamou e não agendou', d: 'Recupera o lead que veio do anúncio ou do link e esfriou. Os primeiros passos saem nas 24h do WhatsApp (grátis); depois disso, só modelo aprovado.' },
+  antes: { get t() { return `Pra quem parou em ${nomePrimeira()}`; }, d: 'Recupera o lead que veio do anúncio ou do link e esfriou. Os primeiros passos saem nas 24h do WhatsApp (grátis); depois disso, só modelo aprovado.' },
   cliente: { t: 'Pra quem já é cliente e sumiu', d: 'Traz de volta quem já cortou e passou do tempo. Conta da última compra (Registrar compra ou vendas do mês). Não manda pra quem tem horário marcado.' },
 };
 const ROT_TIPO = { texto: 'Texto', botao: 'Botão', link: 'Botão com link', modelo: 'Modelo' };
@@ -5863,7 +5884,7 @@ async function telaConfig() {
     estado.eventos = data || [];
   }
   if (!novo) {
-    estado.funilEdit = estado.etapas.map((e) => ({ ...e, palavras_txt: (e.palavras_chave || []).join(', ') }));
+    estado.funilEdit = estado.etapas.map((e) => ({ ...e, palavras_txt: palavrasDe(e).join(', ') }));
   }
   const dominios = [...new Set((site.allowed_origins || []).map((o) => o.replace(/^https?:\/\/(www\.)?/, '')))].join('\n');
 
@@ -6002,7 +6023,8 @@ async function telaConfig() {
     </section>
 
     <section class="card" data-aba="funil" style="display:flex; flex-direction:column; gap:12px">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap"><h2 style="margin:0">Etapas do funil</h2><button class="btn-sec" id="cf-funil-padrao" type="button">Usar funil padrão</button></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap"><h2 style="margin:0">Etapas do funil</h2></div>
+      <div class="fx-modelos" role="group" aria-label="Começar de um modelo"><span>Começar de um modelo:</span>${Object.entries(MODELOS_FUNIL).map(([k, m]) => `<button class="btn-sec" type="button" data-modelo-funil="${k}" title="${esc(m.d)}">${m.t}</button>`).join('')}</div>
       <p style="margin:0; color:var(--tx2)">Clique numa etapa pra editar. Arraste pelos pontinhos pra mudar a ordem.</p>
       ${novo ? '' : `<div class="ev-fonte">
         <label class="chave"><input type="checkbox" id="cf-ev-sem" ${site.eventos_sem_fonte ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span>Enviar eventos de conversas não rastreadas</span></label>
@@ -6118,18 +6140,12 @@ async function telaConfig() {
     desenharFunil();
   });
   $('cf-salvar-funil').addEventListener('click', salvarFunil);
-  $('cf-funil-padrao').addEventListener('click', () => {
-    if (!confirm('Trocar as etapas pelo funil padrão (Iniciou contato › Agendou › Compareceu › Retornou)? Quem estiver numa etapa que sumir volta pra primeira. Depois é só salvar.')) return;
-    const atual = estado.funilEdit || [];
-    const id = (n) => atual.find((e) => semAcentoJs(e.nome) === semAcentoJs(n))?.id ?? null;
-    estado.funilEdit = [
-      { id: id('Iniciou contato'), nome: 'Iniciou contato', temperatura: 'frio', evento_meta: null, valor_padrao: null, palavras_txt: '' },
-      { id: id('Agendou'), nome: 'Agendou', temperatura: 'morno', evento_meta: 'Lead', valor_padrao: null, palavras_txt: 'agendado, marcado, confirmado' },
-      { id: id('Compareceu'), nome: 'Compareceu', temperatura: 'quente', evento_meta: 'Purchase', valor_padrao: atual.find((e) => e.evento_meta === 'Purchase')?.valor_padrao ?? null, palavras_txt: '' },
-      { id: id('Retornou'), nome: 'Retornou', temperatura: 'quente', evento_meta: 'Purchase', valor_padrao: null, palavras_txt: '', tipo: 'retorno' },
-    ];
-    desenharFunil(); toast('Funil padrão aplicado. Clique em Salvar funil.');
-  });
+  document.querySelectorAll('[data-modelo-funil]').forEach((b) => b.addEventListener('click', () => {
+    const m = MODELOS_FUNIL[b.dataset.modeloFunil];
+    if (!confirm(`Trocar as etapas pelo modelo “${m.t}” (${m.etapas.map((e) => e.nome).join(' › ')})? Quem estiver numa etapa que sumir volta pra primeira. Só vale depois de clicar em Salvar funil.`)) return;
+    estado.funilEdit = etapasDoModelo(b.dataset.modeloFunil, estado.funilEdit || []);
+    desenharFunil(); toast('Modelo aplicado. Ajuste o que quiser e clique em Salvar funil.');
+  }));
   $('us-criar').addEventListener('click', criarUsuario);
   listarUsuarios(site.id);
 }
@@ -6152,9 +6168,9 @@ function desenharFunil() {
     if (!e._k) e._k = 'k' + Math.random().toString(36).slice(2, 8);
     const nAqui = (estado.contatos || []).filter((c) => e.id && c.etapa_id === e.id).length;
     const pals = String(e.palavras_txt || '').split(',').map((x) => x.trim()).filter(Boolean);
-    const EVB = [['', 'Não avisar', '—'], ['Lead', 'Virou interessado', 'Lead'], ['Schedule', 'Agendou', 'Schedule'], ['Purchase', 'Comprou', 'Purchase']];
+    const EVB = [['', 'Não avisar', '—'], ['Lead', 'Virou interessado', 'Lead'], ['Schedule', 'Agendou', 'Schedule'], ['AddToCart', 'Adicionou ao carrinho', 'AddToCart'], ['InitiateCheckout', 'Iniciou a compra', 'InitiateCheckout'], ['Purchase', 'Comprou', 'Purchase']];
     const nomeEv = (EVB.find(([k]) => k && k === e.evento_meta) || [])[1] || e.evento_meta;
-    const resumo = `${e.evento_meta ? `<span class="selo">Meta: ${esc(nomeEv)}</span>` : '<span class="selo leve">Não avisa a Meta</span>'}${e.valor_padrao ? `<span class="selo leve">R$ ${esc(String(e.valor_padrao))}</span>` : ''}${pals.slice(0, 2).map((p) => `<span class="selo leve">${esc(p)}</span>`).join('')}${pals.length > 2 ? `<span class="selo leve">+${pals.length - 2}</span>` : ''}`;
+    const resumo = `${e.evento_meta ? `<span class="selo">Meta: ${esc(nomeEv)}</span>` : '<span class="selo leve">Não avisa a Meta</span>'}${e.valor_padrao ? `<span class="selo leve">R$ ${esc(String(e.valor_padrao))}</span>` : ''}${e.agendamento ? '<span class="selo leve">horário</span>' : ''}${pals.length && e.palavras_modo === 'avisar' ? '<span class="selo leve">só avisa</span>' : ''}${pals.slice(0, 2).map((p) => `<span class="selo leve">${esc(p)}</span>`).join('')}${pals.length > 2 ? `<span class="selo leve">+${pals.length - 2}</span>` : ''}`;
     return `<div class="etapa-ed fx-card${e._aberto ? ' aberto' : ''}" data-pos="${i}" data-k="${e._k}">
       <div class="fx-cab">
         <span class="arrastar" data-alca="${i}" title="Arraste pra mudar a ordem" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>
@@ -6166,7 +6182,7 @@ function desenharFunil() {
       </div>
       <div class="fx-corpo">
         <div class="linha" style="gap:10px">
-          <div style="flex:2 1 180px"><label for="et-nome-${i}">Nome</label><input id="et-nome-${i}" type="text" data-campo="nome" data-i="${i}" value="${esc(e.nome)}" placeholder="Ex.: Agendou"></div>
+          <div style="flex:2 1 180px"><label for="et-nome-${i}">Nome</label><input id="et-nome-${i}" type="text" data-campo="nome" data-i="${i}" value="${esc(e.nome)}" placeholder="Ex.: Pediu o link"></div>
         </div>
         <div><div class="fx-perg">Quando o contato chegar aqui, avisar a Meta que…</div>
           <div class="fx-evs">${EVB.map(([k, t, cod]) => `<button type="button" class="fx-ev" data-ev="${k}" data-i="${i}" aria-pressed="${(e.evento_meta || '') === k}"><b>${t}</b><small>${cod}</small></button>`).join('')}</div>
@@ -6175,7 +6191,10 @@ function desenharFunil() {
             ${personalizado || e._personalizado ? `<div style="margin-top:8px"><label for="et-evp-${i}">Nome do evento personalizado (sem espaço)</label><input id="et-evp-${i}" type="text" data-campo="evento_meta" data-i="${i}" value="${esc(e.evento_meta || '')}" placeholder="Ex.: AgendouCorte"></div>` : ''}
           </details></div>
         ${e.evento_meta === 'Purchase' || e.valor_padrao ? `<div style="max-width:220px"><label for="et-valor-${i}">Valor padrão da venda (R$) · opcional</label><input id="et-valor-${i}" type="text" inputmode="decimal" data-campo="valor_padrao" data-i="${i}" value="${e.valor_padrao ?? ''}" placeholder="ex.: 45"></div>` : ''}
-        <div><label for="et-pal-${i}">Palavras que levam o contato pra cá sozinho (separadas por vírgula)</label><input id="et-pal-${i}" type="text" data-campo="palavras_txt" data-i="${i}" value="${esc(e.palavras_txt || '')}" placeholder="agendado, confirmado, marcado"></div>
+        ${i ? `<label class="chave fx-ag"><input type="checkbox" data-agendamento="${i}" ${e.agendamento ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span>Aqui a pessoa marcou um horário</span></label>` : ''}
+        <div><div class="fx-perg">Quando aparecerem as palavras abaixo na conversa…</div>
+          <div class="fx-evs">${[['mover', 'Mudar sozinho', 'vai pra cá na hora'], ['avisar', 'Só avisar', 'alguém aprova'], ['nada', 'Não fazer nada', 'só você muda']].map(([k, t, d]) => `<button type="button" class="fx-ev" data-modo-pal="${k}" data-i="${i}" aria-pressed="${(e.palavras_modo || 'mover') === k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>
+        <div><label for="et-pal-${i}">Palavras ou frases desta etapa (separadas por vírgula)</label><input id="et-pal-${i}" type="text" data-campo="palavras_txt" data-i="${i}" value="${esc(e.palavras_txt || '')}" placeholder="Ex.: manda o link, quero comprar"></div>
         <div class="fx-teste"><label for="et-teste-${i}">Teste uma mensagem</label><input id="et-teste-${i}" type="text" data-teste="${i}" placeholder="ex.: fechado, pode marcar sábado 10h"><div class="fx-res" id="et-res-${i}"></div></div>
         <div style="display:flex; justify-content:flex-end"><button class="link-bt" data-acao="remover" data-i="${i}" aria-label="Remover etapa ${i + 1}">Apagar etapa</button></div>
       </div>
@@ -6183,7 +6202,9 @@ function desenharFunil() {
   }).join('');
   avisosFunil();
 
-  document.querySelectorAll('#cf-funil .fx-ev').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#cf-funil [data-modo-pal]').forEach((b) => b.addEventListener('click', () => { estado.funilEdit[Number(b.dataset.i)].palavras_modo = b.dataset.modoPal; desenharFunil(); }));
+  document.querySelectorAll('#cf-funil [data-agendamento]').forEach((x) => x.addEventListener('change', () => { const k = Number(x.dataset.agendamento); estado.funilEdit.forEach((e, j) => { e.agendamento = j === k ? x.checked : (x.checked ? false : e.agendamento); }); desenharFunil(); }));
+  document.querySelectorAll('#cf-funil .fx-ev[data-ev]').forEach((b) => b.addEventListener('click', () => {
     const e = estado.funilEdit[Number(b.dataset.i)]; e.evento_meta = b.dataset.ev || null; e._personalizado = false; desenharFunil();
   }));
   document.querySelectorAll('#cf-funil [data-teste]').forEach((inp) => inp.addEventListener('input', () => {
@@ -6191,7 +6212,7 @@ function desenharFunil() {
     if (!t.trim()) { out.textContent = ''; return; }
     let achou = null, palavra = '';
     estado.funilEdit.forEach((e) => String(e.palavras_txt || '').split(',').map((x) => x.trim()).filter(Boolean).forEach((p) => { if (new RegExp(`\\b${semAcentoJs(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(t)) { achou = e; palavra = p; } }));
-    out.innerHTML = achou ? `${icone('ok', 13)} Essa mensagem levaria o contato para <b>${esc(achou.nome)}</b> (achou “${esc(palavra)}”)` : 'Nenhuma palavra-chave encontrada: o contato fica onde está.';
+    out.innerHTML = achou ? `${icone('ok', 13)} ${{ avisar: 'O RADAX avisaria que a pessoa chegou em', nada: 'Reconheceu, mas não faz nada com' }[achou.palavras_modo] || 'Essa mensagem levaria o contato para'} <b>${esc(achou.nome)}</b> (achou “${esc(palavra)}”)` : 'Nenhuma palavra-chave encontrada: o contato fica onde está.';
     out.classList.toggle('ok', !!achou);
   }));
   document.querySelectorAll('#cf-funil [data-campo]').forEach((el) => {
@@ -6315,14 +6336,43 @@ function confirmarRemocao(etapa) {
   return window.confirm(`${qtd} ${qtd === 1 ? 'contato está' : 'contatos estão'} em "${etapa.nome}". Ao salvar, ${qtd === 1 ? 'ele volta' : 'eles voltam'} pra primeira etapa. Remover mesmo assim?`);
 }
 
+// agendamento, modo das palavras e palavras que só avisam
+function extrasFunil(lista) {
+  return lista.map((e, i) => { const modo = e.palavras_modo || 'mover';
+    return { ordem: i + 1, agendamento: !!e.agendamento, palavras_modo: modo, palavras_aviso: modo === 'mover' ? [] : listaPalavras(e.palavras_txt) }; });
+}
+async function salvarExtrasFunil(site, itens) { const { error } = await sb.rpc('salvar_etapas_extra', { p_site: site, p_itens: itens }); return error; }
+// pontos de partida do funil: dá pra trocar tudo depois
+const MODELOS_FUNIL = {
+  hora: { t: 'Com hora marcada', d: 'Barbearia, salão, clínica', etapas: [
+    { nome: 'Iniciou contato', temperatura: 'frio', evento_meta: null },
+    { nome: 'Agendou', temperatura: 'morno', evento_meta: 'Lead', palavras_txt: 'agendado, marcado, confirmado', agendamento: true },
+    { nome: 'Compareceu', temperatura: 'quente', evento_meta: 'Purchase' },
+    { nome: 'Retornou', temperatura: 'quente', evento_meta: 'Purchase', tipo: 'retorno' }] },
+  whats: { t: 'Vende pelo WhatsApp', d: 'Fecha a venda na conversa', etapas: [
+    { nome: 'Iniciou conversa', temperatura: 'frio', evento_meta: null },
+    { nome: 'Pediu o link', temperatura: 'morno', evento_meta: 'AddToCart', palavras_txt: 'manda o link, me passa o link, quero o link, link pra comprar', palavras_modo: 'avisar' },
+    { nome: 'Pediu o Pix', temperatura: 'quente', evento_meta: 'InitiateCheckout', palavras_txt: 'chave pix, manda o pix, me passa o pix, qual o pix', palavras_modo: 'avisar' },
+    { nome: 'Comprou', temperatura: 'quente', evento_meta: 'Purchase' }] },
+  zero: { t: 'Do zero', d: 'Só a primeira etapa', etapas: [{ nome: 'Iniciou conversa', temperatura: 'frio', evento_meta: null }] },
+};
+function etapasDoModelo(k, atuais = []) {
+  const usados = new Set();
+  return MODELOS_FUNIL[k].etapas.map((e) => { const ja = atuais.find((x) => x.id && !usados.has(x.id) && semAcentoJs(x.nome) === semAcentoJs(e.nome)); if (ja) usados.add(ja.id);
+    return { id: ja?.id ?? null, valor_padrao: e.evento_meta === 'Purchase' ? (atuais.find((x) => x.evento_meta === 'Purchase')?.valor_padrao ?? null) : null, palavras_txt: '', palavras_modo: 'mover', agendamento: false, ...e }; });
+}
 async function salvarFunil(op = {}) {
   $('cf-funil-status').textContent = 'Salvando…'; $('cf-funil-status').style.color = 'var(--tx2)';
   const etapas = estado.funilEdit.map((e) => ({
     id: e.id, nome: e.nome, temperatura: e.temperatura, evento_meta: e.evento_meta || null,
-    valor_padrao: e.valor_padrao, tipo: e.tipo === 'retorno' ? 'retorno' : null, palavras_chave: String(e.palavras_txt || '').split(',').map((p) => p.trim()).filter(Boolean),
+    valor_padrao: e.valor_padrao, tipo: e.tipo === 'retorno' ? 'retorno' : null, palavras_chave: (e.palavras_modo || 'mover') === 'mover' ? listaPalavras(e.palavras_txt) : [],
   }));
+  const extras = extrasFunil(estado.funilEdit); // foto do que está na tela agora
   const r = await chamarAdmin({ acao: 'salvar_funil', site_id: estado.site, etapas });
   if (!r.ok) { $('cf-funil-status').textContent = r.erro || 'Erro ao salvar.'; $('cf-funil-status').style.color = 'var(--alerta)'; return false; }
+  const eX = await salvarExtrasFunil(estado.site, extras);
+  if (eX) toast('As etapas salvaram, mas as opções de aviso não: ' + eX.message, true);
+  avisosEst.sinaisEm = 0;
   const { data } = await sb.from('etapas').select('*').eq('site_id', estado.site).order('ordem');
   estado.etapas = data || [];
   if (op.silencioso) {
@@ -6332,7 +6382,7 @@ async function salvarFunil(op = {}) {
     estado.funilEdit.filter((e) => !e.id).forEach((e) => { const s2 = estado.etapas.find((x) => !usados.has(x.id) && x.nome === e.nome.trim()); if (s2) { e.id = s2.id; usados.add(s2.id); } });
     if (op.versao === _funilVersao && !_arrastandoFunil) {
       const chaves = Object.fromEntries(estado.funilEdit.filter((e) => e.id).map((e) => [e.id, e._k]));
-      estado.funilEdit = estado.etapas.map((e) => ({ ...e, _k: chaves[e.id], palavras_txt: (e.palavras_chave || []).join(', ') }));
+      estado.funilEdit = estado.etapas.map((e) => ({ ...e, _k: chaves[e.id], palavras_txt: palavrasDe(e).join(', ') }));
       desenharFunil();
     }
     return true;
@@ -6396,12 +6446,14 @@ async function salvarTudo() {
   const cr = { mensal: $('cr-mensal').value, adicionar: $('cr-add').value || 0, motivo: $('cr-motivo').value };
   const etapas = estado.funilEdit.map((e) => ({
     id: e.id, nome: e.nome, temperatura: e.temperatura, evento_meta: e.evento_meta || null,
-    valor_padrao: e.valor_padrao, tipo: e.tipo === 'retorno' ? 'retorno' : null, palavras_chave: String(e.palavras_txt || '').split(',').map((p) => p.trim()).filter(Boolean),
+    valor_padrao: e.valor_padrao, tipo: e.tipo === 'retorno' ? 'retorno' : null, palavras_chave: (e.palavras_modo || 'mover') === 'mover' ? listaPalavras(e.palavras_txt) : [],
   }));
   const rCr = await chamarAdmin({ acao: 'creditos', site_id: site, ...cr });
   if (!rCr.ok) erros.push('Créditos: ' + (rCr.erro || 'erro'));
+  const extras = extrasFunil(estado.funilEdit);
   const rFu = await chamarAdmin({ acao: 'salvar_funil', site_id: site, etapas });
   if (!rFu.ok) erros.push('Funil: ' + (rFu.erro || 'erro'));
+  else { const eX = await salvarExtrasFunil(site, extras); if (eX) erros.push('Avisos das etapas: ' + eX.message); avisosEst.sinaisEm = 0; }
   const okCliente = await salvarCliente();
   if (!okCliente) erros.push('Dados do cliente: veja a mensagem no bloco 1');
   if ($('sv-lista') && /não salvas/.test($('sv-status').textContent)) { const okSv = await salvarServicos(site); if (!okSv) erros.push('Serviços: confira nome e valor'); }
@@ -6500,6 +6552,7 @@ function abrirNovoCliente() {
       <section class="nc-sec" data-s="0">
         <h3>Dados do cliente</h3>
         <div><label for="nc-nome">Nome do cliente</label><input id="nc-nome" type="text" placeholder="Ex.: Barbearia Avante" autocomplete="off"></div>
+        <div><label for="nc-modelo">Como esse cliente vende</label><select id="nc-modelo">${Object.entries(MODELOS_FUNIL).map(([k, m]) => `<option value="${k}">${m.t} (${m.etapas.map((e) => e.nome).join(' › ')})</option>`).join('')}</select></div>
         <div><label for="nc-id">ID (aparece no código do site)</label><input id="nc-id" type="text" placeholder="barbearia-avante" autocomplete="off"></div>
         <div class="linha"><div style="flex:1 1 200px"><label for="nc-vende">Onde vende</label><select id="nc-vende">${ONDE_VENDE.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
           <div style="flex:1 1 200px"><label for="nc-dom">Site do cliente · opcional</label><input id="nc-dom" type="text" placeholder="barbeariaavante.com.br" autocomplete="off"></div></div>
@@ -6558,6 +6611,14 @@ function abrirNovoCliente() {
     const avisos = [];
     const vende = q('#nc-vende').value;
     if (vende !== 'fisico') { const { error: eV } = await sb.rpc('salvar_onde_vende', { p_site: estado.site, p_valor: vende }); if (eV) avisos.push('"onde vende" não salvou'); else { const st2 = siteAtual(); if (st2) st2.onde_vende = vende; } }
+    const modelo = q('#nc-modelo').value;
+    if (modelo !== 'hora') {
+      const ets = etapasDoModelo(modelo);
+      const rM = await chamarAdmin({ acao: 'salvar_funil', site_id: estado.site, etapas: ets.map((e) => ({ id: null, nome: e.nome, temperatura: e.temperatura, evento_meta: e.evento_meta, valor_padrao: null, tipo: e.tipo || null, palavras_chave: e.palavras_modo === 'mover' ? listaPalavras(e.palavras_txt) : [] })) });
+      const eM = rM.ok ? await salvarExtrasFunil(estado.site, extrasFunil(ets)) : { message: rM.erro || 'erro' };
+      if (eM) avisos.push('etapas do modelo não salvaram (' + eM.message + ')');
+      const { data: etN } = await sb.from('etapas').select('*').eq('site_id', estado.site).order('ordem'); estado.etapas = etN || [];
+    }
     const { error } = await salvarLiberar(estado.site, lib);
     if (error) avisos.push('liberação não salvou (' + error.message + ')');
     if (querLogin) {
@@ -8995,7 +9056,7 @@ async function todosScan(qb) {
 // inclusive quem veio do histórico importado. Base: quem mandou mensagem no período ou agendou nele. Mesma conta do Eco com IA.
 async function agendamentosScan(P) {
   const ets = [...(estado.etapas || [])].sort((a, b) => a.ordem - b.ordem);
-  const etAg = ets.find((e) => e.evento_meta === 'Schedule') || ets.find((e) => e.ordem === 2) || ets[1];
+  const etAg = ets.find((e) => e.agendamento);
   if (!etAg) return null;
   const alvo = ets.filter((e) => e.ordem >= etAg.ordem).map((e) => e.id);
   const fimISO = (P.ate || new Date()).toISOString();
