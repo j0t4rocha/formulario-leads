@@ -1982,7 +1982,7 @@ async function carregar() {
   ]);
   estado.etapas = etapas || [];
   definirContatos(contatos || []);
-  try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; }
+  try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; estado.falou = null; }
   const { data: links } = await sb.from('links').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false });
   estado.links = links || [];
   try { const { data: etq } = await sb.from('etiquetas').select('*').eq('site_id', estado.site).order('nome'); estado.etiquetas = etq || []; } catch (_) { estado.etiquetas = []; }
@@ -1999,20 +1999,20 @@ async function carregar() {
   desenhar();
 }
 
-// dias com conversa de cada contato nos últimos 90 dias (pro gráfico e pro "De onde vieram")
+// dias com mensagem de cada contato nos últimos 90 dias: atividade = qualquer mensagem; falou = só as que a pessoa mandou
 async function carregarAtividade() {
   const desde = new Date(Date.now() - 90 * 864e5); // cobre todos os períodos do painel sem recarregar
-  const mapa = new Map();
+  const mapa = new Map(), falou = new Map();
   for (let pag = 0; pag < 40; pag++) {
-    const { data, error } = await sb.from('mensagens').select('contato_id, criado_em').eq('site_id', estado.site)
+    const { data, error } = await sb.from('mensagens').select('contato_id, criado_em, direcao').eq('site_id', estado.site)
       .gte('criado_em', desde.toISOString()).order('criado_em').range(pag * 1000, pag * 1000 + 999);
     if (error || !data?.length) break;
-    for (const m of data) { if (!m.contato_id) continue; let st = mapa.get(m.contato_id); if (!st) mapa.set(m.contato_id, st = new Set()); st.add(isoDia(new Date(m.criado_em))); }
+    for (const m of data) { if (!m.contato_id) continue; let st = mapa.get(m.contato_id); if (!st) mapa.set(m.contato_id, st = new Set()); const dm = isoDia(new Date(m.criado_em)); st.add(dm); if (m.direcao === 'entrada') (falou.get(m.contato_id) || falou.set(m.contato_id, new Set()).get(m.contato_id)).add(dm); }
     if (data.length < 1000) break;
   }
   // contato sem mensagem no intervalo ainda conta no dia em que chegou
   for (const c of estado.contatos || []) { const dc = isoDia(new Date(c.criado_em)); if (!mapa.has(c.id)) mapa.set(c.id, new Set([dc])); else mapa.get(c.id).add(dc); }
-  estado.atividade = mapa;
+  estado.atividade = mapa; estado.falou = falou;
 }
 
 // texto do custo em créditos (vazio pro negócio sem crédito)
@@ -2053,15 +2053,25 @@ function intervaloPeriodo() {
   }
   return [new Date(Date.now() - Number(v) * 864e5), null];
 }
+const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
 function textoPeriodo() {
   const v = $('sel-periodo').value;
-  if (v !== 'custom') return $('sel-periodo').selectedOptions[0]?.textContent.toLowerCase() || '';
+  if (v !== 'custom') {
+    const nome = $('sel-periodo').selectedOptions[0]?.textContent.toLowerCase() || '';
+    const [de, ate] = intervaloPeriodo(); const a = diaMes(de), b = diaMes(ate || new Date());
+    return `${nome} (${a === b ? a : `${a} a ${b}`})`;
+  }
   const f = (d) => d ? d.split('-').reverse().join('/') : '…';
   return `de ${f(perAplicado.de)} até ${f(perAplicado.ate)}`;
 }
 function periodoAnterior() {
   const [de, ate] = intervaloPeriodo();
   if (!de) return null;
+  // mês: compara com os mesmos dias do mês passado (1º até o dia de hoje)
+  if ($('sel-periodo').value === 'mes') {
+    const h = new Date(); const ultimo = new Date(h.getFullYear(), h.getMonth(), 0).getDate();
+    return [new Date(h.getFullYear(), h.getMonth() - 1, 1), new Date(h.getFullYear(), h.getMonth() - 1, Math.min(h.getDate(), ultimo), 23, 59, 59, 999)];
+  }
   const fim = ate ? ate.getTime() : Date.now();
   const dur = fim - de.getTime();
   if (dur <= 0) return null;
@@ -2070,12 +2080,17 @@ function periodoAnterior() {
 function noIntervalo(lista, de, ate) {
   return lista.filter((c) => { const t = new Date(c.criado_em).getTime(); return t >= de.getTime() && t <= ate.getTime(); });
 }
+// "no período anterior", ou as datas comparadas quando é o mês
+function nomeAnterior() {
+  if ($('sel-periodo').value !== 'mes') return 'no período anterior';
+  const [a, b] = periodoAnterior(); return a.getDate() === b.getDate() ? `em ${diaMes(a)}` : `de ${diaMes(a)} a ${diaMes(b)}`;
+}
 function deltaHTML(agora, antes) {
   if (antes == null) return '';
-  if (!antes) return agora ? '<span class="delta">novo</span> sem dados no período anterior' : '';
+  if (!antes) return agora ? `<span class="delta">novo</span> sem dados ${nomeAnterior()}` : '';
   const d = Math.round(((agora - antes) / antes) * 100);
   const seta = d >= 0 ? '↑' : '↓';
-  return `<span class="delta ${d < 0 ? 'cai' : ''}">${seta} ${Math.abs(d)}%</span> vs ${antes} no período anterior`;
+  return `<span class="delta ${d < 0 ? 'cai' : ''}">${seta} ${Math.abs(d)}%</span> vs ${antes} ${nomeAnterior()}`;
 }
 const COR_GRAF = { anuncio_meta: '#0866FF', google: 'var(--cg-google)', link: '#10B981', site: '#34D399', outras: '#6EE7B7', organico: 'var(--cg-direto)' };
 // gráfico da semana: Conversas (quem conversou em cada dia) ou Conversões (vendas do dia, com valor), por origem
@@ -2099,20 +2114,21 @@ function graficoSemana(base) {
   const vendas = (estado.visitas || []).filter((v) => v.status === 'veio' && porId.has(v.contato_id));
   const dosDias = (de, ate) => vendas.filter((v) => v.data >= de && v.data <= ate);
   const porDia = dias.map((d) => {
-    const dia = isoDia(d);
+    const dia = isoDia(d); const fimDia = new Date(d); fimDia.setHours(23, 59, 59, 999);
     if (modo === 'conversoes') {
       const vs = vendas.filter((v) => v.data === dia);
-      const grupos = GRUPOS.map((g) => { const x = vs.filter((v) => grupoDe(porId.get(v.contato_id)) === g); return { g, n: x.length, valor: x.reduce((a, v) => a + (Number(v.valor) || 0), 0) }; });
+      const grupos = GRUPOS.map((g) => { const x = vs.filter((v) => fonteAte(porId.get(v.contato_id), fimDia) === g); return { g, n: x.length, valor: x.reduce((a, v) => a + (Number(v.valor) || 0), 0) }; });
       return { d, total: vs.length, valor: vs.reduce((a, v) => a + (Number(v.valor) || 0), 0), grupos };
     }
-    const doDia = base.filter((c) => diasAtivos(c).has(dia));
-    return { d, total: doDia.length, grupos: GRUPOS.map((g) => ({ g, n: doDia.filter((c) => grupoDe(c) === g).length })) };
+    const doDia = base.filter((c) => diasConversa(c).has(dia));
+    return { d, total: doDia.length, grupos: GRUPOS.map((g) => ({ g, n: doDia.filter((c) => fonteAte(c, fimDia) === g).length })) };
   });
   const total = porDia.reduce((a, x) => a + x.total, 0);
   const valorTot = porDia.reduce((a, x) => a + (x.valor || 0), 0);
-  const iniAnt = new Date(dias[0]); iniAnt.setDate(iniAnt.getDate() - nDias);
-  const fimAnt = new Date(dias[0]); fimAnt.setDate(fimAnt.getDate() - 1);
-  const antes = modo === 'conversoes' ? dosDias(isoDia(iniAnt), isoDia(fimAnt)).length : base.filter((c) => ativoEntre(c, iniAnt, fimAnt)).length;
+  let iniAnt = new Date(dias[0]); iniAnt.setDate(iniAnt.getDate() - nDias);
+  let fimAnt = new Date(dias[0]); fimAnt.setDate(fimAnt.getDate() - 1);
+  if ($('sel-periodo').value === 'mes') [iniAnt, fimAnt] = periodoAnterior();
+  const antes = modo === 'conversoes' ? dosDias(isoDia(iniAnt), isoDia(fimAnt)).length : base.reduce((n, c) => { const a = isoDia(iniAnt), b = isoDia(fimAnt); for (const x of diasConversa(c)) if (x >= a && x <= b) n++; return n; }, 0); // soma dos dias, igual ao total do gráfico
   const max = Math.max(1, ...porDia.map((x) => x.total));
   const ALT = 170;
   const curto = (v) => 'R$ ' + (v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : Math.round(v).toLocaleString('pt-BR'));
@@ -2139,7 +2155,7 @@ function graficoSemana(base) {
       <div><div class="gs-modo-box"><button type="button" class="gs-modo" id="gs-modo" aria-haspopup="menu" aria-expanded="false"><h2 style="margin:0">${titulo}</h2>${icone('seta_baixo', 16)}</button>
         <div class="gs-menu oculto" id="gs-menu" role="menu">${[['conversas', 'Conversas'], ['conversoes', 'Conversões']].map(([k, n]) => `<button type="button" role="menuitemradio" aria-checked="${modo === k}" data-gs-modo="${k}">${n}</button>`).join('')}</div></div>
         <div style="font-size:13px; color:var(--tx3); margin-top:4px">${sub}</div></div>
-      <div style="text-align:right"><div class="num" style="font-size:26px; font-weight:600">${total}${modo === 'conversoes' ? ` <span style="font-size:15px; color:var(--tx2); font-weight:500">${total === 1 ? 'venda' : 'vendas'} · ${brl(valorTot).replace(',00', '')}</span>` : ''}</div><div style="font-size:12px; color:${d != null && d < 0 ? 'var(--tx2)' : 'var(--verde-claro)'}">${d == null ? (antes === 0 && total ? `sem ${um[1]} na período anterior` : '') : `${d >= 0 ? '+' : ''}${d}% vs período anterior (${antes})`}</div></div>
+      <div style="text-align:right"><div class="num" style="font-size:26px; font-weight:600">${total}${modo === 'conversoes' ? ` <span style="font-size:15px; color:var(--tx2); font-weight:500">${total === 1 ? 'venda' : 'vendas'} · ${brl(valorTot).replace(',00', '')}</span>` : ''}</div><div style="font-size:12px; color:${d != null && d < 0 ? 'var(--tx2)' : 'var(--verde-claro)'}">${d == null ? (antes === 0 && total ? `sem ${um[1]} ${nomeAnterior()}` : '') : `${d >= 0 ? '+' : ''}${d}% vs ${antes} ${nomeAnterior()}`}</div></div>
     </div>
     <div class="gs${denso ? ' denso' : ''}${muitoDenso ? ' muito' : ''}" style="height:${ALT + 60}px">${grade}${barras}<div class="gs-dica oculto" id="gs-dica" role="status"></div></div>
     <div class="legenda gs-leg">${legenda}</div>
@@ -2193,9 +2209,9 @@ function haQuanto(iso) {
 function ultimasConversas(lista, soNovas) {
   const ult = [...lista].sort((a, b) => new Date(b.ultima_msg_em || b.atualizado_em) - new Date(a.ultima_msg_em || a.atualizado_em)).slice(0, 6);
   const linhas = ult.map((c) => {
-    const e = etapaDe(c); const g = grupoDe(c);
+    const e = etapaDe(c);
     return `<tr class="ul-linha" data-abrir-lead="${c.id}" tabindex="0" role="button">
-      <td><div style="display:flex; align-items:center; gap:10px">${logoGrupo(g, 28)}<span style="display:flex; flex-direction:column; min-width:0"><b style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${esc(c.nome || telefoneBonito(c.telefone))}</b><span class="mono" style="font-size:12px; color:var(--tx3)">${esc(telefoneBonito(c.telefone))}</span></span></div></td>
+      <td><div style="display:flex; align-items:center; gap:14px">${iconeFonte(c, 28, 16)}<span style="display:flex; flex-direction:column; min-width:0"><b style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${esc(c.nome || telefoneBonito(c.telefone))}</b><span class="mono" style="font-size:12px; color:var(--tx3)">${esc(telefoneBonito(c.telefone))}</span></span></div></td>
       <td>${e ? `<span class="selo">${esc(e.nome)}</span>` : ''}</td>
       <td style="color:var(--tx2); font-size:13px; white-space:nowrap">${haQuanto(c.ultima_msg_em || c.atualizado_em)}</td>
       <td style="text-align:right">${c.ultima_direcao === 'entrada' ? '<span class="badge-nova">NOVA</span>' : ''}</td></tr>`;
@@ -2211,7 +2227,12 @@ estado.filtro = { origens: [], anuncios: null };
 function comFiltro(lista) {
   const f = estado.filtro; const ors = f.origens || [];
   const sel = f.anuncios && f.anuncios.size ? f.anuncios : null;
-  return lista.filter((c) => (!ors.length || ors.includes(c.origem)) && (!sel || sel.has(folhaAnuncio(c))));
+  // em Resultados › Todas, vale a última fonte até o fim do período; em Só novas e na Retenção, vale a origem
+  const porVolta = estado.tela === 'dashboard' && !telaDashboard._soNovas; const ate = porVolta ? intervaloPeriodo()[1] : null;
+  return lista.filter((c) => {
+    const t = porVolta ? voltaAte(c, ate) : null;
+    return (!ors.length || ors.includes(t ? grupoToque(t).k : c.origem)) && (!sel || sel.has(t ? folhaVolta(t) : folhaAnuncio(c)));
+  });
 }
 // bolinhas de origem (várias marcadas ao mesmo tempo; nenhuma marcada = todas)
 function opcoesOrigem(grupo, opcoes, marcadas) {
@@ -2246,6 +2267,9 @@ function arvoreCampanhas() {
   mn.forEach((x) => { if (x.tipo !== 'anuncio') return; const cj = mn.get(x.pai); if (!cj || !camps.has(cj.pai)) return;
     const cp = camps.get(cj.pai); const conj = cp.conjs.get(cj.id); if (!conj) return;
     if (!conj.ads.has(x.id)) conj.ads.set(x.id, { k: x.id, nome: x.nome, folha: `${cp.k}|${cj.id}|${x.id}`, n: 0 }); conj.ads.get(x.id).status = x.status; });
+  // quem voltou por um anúncio também conta nele
+  (estado.contatos || []).forEach((c) => { const f = folhaVolta(voltaAte(c)); if (!f || f === folhaAnuncio(c)) return;
+    const [a, b, d] = f.split('|'); const ad = camps.get(a)?.conjs.get(b)?.ads.get(d); if (ad) ad.n++; });
   const ord = (m) => [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   return ord(camps).map((cp) => {
     const conjs = ord(cp.conjs).map((cj) => ({ ...cj, ads: ord(cj.ads) }));
@@ -2398,9 +2422,15 @@ const contaNosResultados = () => true;
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
 // dias (AAAA-MM-DD) em que o contato teve conversa; sem dado, vale o dia em que chegou
 function diasAtivos(c) { return estado.atividade?.get(c.id) || new Set([isoDia(new Date(c.criado_em))]); }
+// dias que contam como conversa: o dia em que a pessoa chegou (não importa quem chamou) e os dias em que ELA mandou mensagem.
+// Mensagem só da empresa pra quem já era contato (ex.: aviso automático do sistema de agendamento) não é conversa.
+function diasConversa(c) {
+  if (!estado.falou) return diasAtivos(c);
+  const s = new Set(estado.falou.get(c.id) || []); s.add(isoDia(chegouEm(c))); return s;
+}
 function ativoEntre(c, de, ate) {
   const d0 = de ? isoDia(de) : '0000', d1 = isoDia(ate || new Date());
-  for (const d of diasAtivos(c)) if (d >= d0 && d <= d1) return true;
+  for (const d of diasConversa(c)) if (d >= d0 && d <= d1) return true;
   return false;
 }
 function logoGrupo(g, tam = 34) {
@@ -3131,9 +3161,10 @@ function telaDashboard() {
   const numCard = (n, rot, i) => `<div class="card" style="flex:1 1 150px; padding:16px"><div class="num" style="font-size:30px; font-weight:700; line-height:1.1">${n}</div><div style="font-size:14px; color:var(--tx2)">${esc(rot)}</div><div style="font-size:12px; color:var(--tx3)">${n} de ${total} · ${pct(n, total)}%</div>${chegaramAnt && i != null ? `<div class="obs-delta">${deltaHTML(n, chegaramAnt[i])}</div>` : ''}</div>`;
 
   const [pDe, pAte] = intervaloPeriodo();
-  const ativas = comFiltro(estado.contatos.filter((c) => ativoEntre(c, pDe, pAte)));
+  const ativas = lista; // mesmas pessoas dos cartões e do funil
   const totAtivas = ativas.length;
-  const linhasOrigem = GRUPOS.map((g) => ({ g, n: ativas.filter((c) => grupoDe(c) === g).length }))
+  const fonteP = (c) => soNovas ? grupoDe(c) : fonteAte(c, pAte);
+  const linhasOrigem = GRUPOS.map((g) => ({ g, n: ativas.filter((c) => fonteP(c) === g).length }))
     .filter(({ g, n }) => n > 0 || grupoVisivel(g))
     .map(({ g, n }) => `<div style="display:flex; align-items:center; gap:12px; padding:8px 0">
       ${logoGrupo(g)}
@@ -3156,14 +3187,14 @@ function telaDashboard() {
     ${filtrosResultados(total, doPeriodo.length)}
     <div class="res-quais" role="group" aria-label="Quais conversas contar"><button type="button" data-res-quais="todas" aria-pressed="${!soNovas}">Todas</button><button type="button" data-res-quais="novas" aria-pressed="${soNovas}">Só novas</button></div>
     <div class="kpis">
-      ${kpiCard(soNovas ? 'Conversas novas' : 'Conversas', total, soNovas ? 'falaram pela 1ª vez no período' : `${listaNovas.length} ${listaNovas.length === 1 ? 'nova' : 'novas'} · ${total - listaNovas.length} ${total - listaNovas.length === 1 ? 'antiga' : 'antigas'}`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
+      ${kpiCard(soNovas ? 'Conversas novas' : 'Conversas', total, soNovas ? '1ª conversa foi no período' : `${listaNovas.length} ${listaNovas.length === 1 ? 'nova' : 'novas'} · ${total - listaNovas.length} ${total - listaNovas.length === 1 ? 'antiga' : 'antigas'}`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
       ${iMeio >= 0 && iMeio !== iVenda ? kpiCard(etapas[iMeio].nome, chegaram[iMeio], `${pct(chegaram[iMeio], total)}% das conversas (${chegaram[iMeio]} de ${total})`, chegaramAnt ? deltaHTML(chegaram[iMeio], chegaramAnt[iMeio]) : '') : ''}
       ${iVenda > 0 ? kpiCard(ev.nome, chegaram[iVenda], iMeio >= 0 && iMeio !== iVenda ? `${pct(chegaram[iVenda], chegaram[iMeio])}% de quem ${etapas[iMeio].nome.toLowerCase()} (${chegaram[iVenda]} de ${chegaram[iMeio]})` : `${pct(chegaram[iVenda], total)}% das conversas`, chegaramAnt ? deltaHTML(chegaram[iVenda], chegaramAnt[iVenda]) : '') : ''}
       ${kpiCard('Faturamento', brl(fat.soma).replace(',00', ''), `${fat.n} ${fat.n === 1 ? 'compra registrada' : 'compras registradas'}`, fatAnt ? deltaHTML(Math.round(fat.soma), Math.round(fatAnt.soma)) : '')}
     </div>
     <div class="linha">
       ${graficoSemana(comFiltro(estado.contatos))}
-      <div class="card" style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column"><h2>De onde vieram</h2><div style="font-size:12px; color:var(--tx3); margin:-6px 0 4px">${totAtivas} ${totAtivas === 1 ? 'conversa' : 'conversas'} no período, novas e antigas</div>${linhasOrigem}
+      <div class="card" style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column"><h2>De onde vieram</h2><div style="font-size:12px; color:var(--tx3); margin:-6px 0 4px">${totAtivas} ${totAtivas === 1 ? 'conversa' : 'conversas'} no período${soNovas ? ', só novas, pela origem' : ', pela última fonte'}</div>${linhasOrigem}
         <div class="tm-box">
           <span style="color:var(--verde-claro)">${icone('relogio', 18)}</span>
           <span style="flex:1; font-size:13px; color:var(--tx2)">Tempo médio de resposta</span>
@@ -3173,7 +3204,7 @@ function telaDashboard() {
       </div>
     </div>
     <div class="linha">
-      <div class="card" style="flex:1 1 400px"><h2>Funil</h2>${etapas.length ? funil + '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:10px">Clique numa etapa pra ver as conversas</div>' + (semData ? `<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">${semData} ${semData === 1 ? 'conversa antiga já estava' : 'conversas antigas já estavam'} numa etapa à frente, sem data registrada. ${semData === 1 ? 'Conta' : 'Contam'} só em “${esc(etapas[0].nome)}”.</div>` : '') : '<div class="vazio">Nenhuma etapa configurada.</div>'}</div>
+      <div class="card" style="flex:1 1 400px"><h2>Funil</h2>${etapas.length ? funil + '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:10px">Clique numa etapa pra ver as conversas</div>' + (semData ? `<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">${semData} ${semData === 1 ? 'conversa antiga já estava' : 'conversas antigas já estavam'} numa etapa à frente, sem data registrada. ${semData === 1 ? 'Conta' : 'Contam'} só em “${esc(etapas[0].nome)}”.</div>` : '') + (soNovas ? '' : '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">Cliente antigo só conta se mandou mensagem no período.</div>') : '<div class="vazio">Nenhuma etapa configurada.</div>'}</div>
       ${ultimasConversas(lista, soNovas)}
     </div>
     ${listaEtapa(lista, ordemP)}
@@ -3304,7 +3335,8 @@ function itemConversa(c) {
   const nome = c.nome || '';
   // sem nomenclatura de campanha na lista: só o nome curto da origem (a campanha fica nos detalhes)
   // quem é da base já aparece na linha "Da base · voltou por ..."
-  const origemTxt = ROTULO_LISTA[g.k] || g.nome;
+  const fonte = tb ? grupoToque(tb) : g; // última fonte por onde chegou
+  const origemTxt = ROTULO_LISTA[fonte.k] || fonte.nome;
   let tag = '';
   // contato do histórico: a 1ª resposta foi antes do RADAX (no celular), então não tem como ser "sem primeira resposta"
   if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
@@ -3323,7 +3355,7 @@ function itemConversa(c) {
       <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${chipsEtiquetas(c, 2)}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
       ${c.ia_estado === 'passou' && c.ia_motivo ? `<span class="ci-motivo">${esc(c.ia_motivo)}</span>` : ''}
     </span>
-    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${logoGrupo(g, 18)}<span>${esc(origemTxt)}</span></b></span></span>
+    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${logoGrupo(fonte, 18)}<span>${esc(origemTxt)}</span></b></span></span>
     ${tempo}
   </button>`;
 }
@@ -3852,7 +3884,31 @@ function toqueReativou(t) {
   const ult = Math.max(t.ultima_msg_antes ? new Date(t.ultima_msg_antes).getTime() : 0, t.ultima_ida_antes ? new Date(t.ultima_ida_antes + 'T12:00:00-03:00').getTime() : 0);
   return !!ult && (tt - ult) / 864e5 >= DIAS_REATIVADO;
 }
-function grupoToque(t) { return GRUPOS.find((g) => g.k === (t.tipo === 'anuncio' ? 'anuncio_meta' : t.tipo === 'link' ? 'link' : 'site')) || GRUPOS[0]; }
+function grupoToque(t) { return GRUPOS.find((g) => g.k === (t.tipo === 'anuncio' ? 'anuncio_meta' : ['link', 'google'].includes(t.tipo) ? t.tipo : 'site')) || GRUPOS[0]; }
+// Origem (ícone central) nunca muda. A última volta (bolinha) troca a cada fonte nova.
+// Última volta até uma data; sem volta até ali, vale a origem.
+function voltaAte(c, ate) {
+  const lim = ate ? ate.getTime() : Infinity; let r = null;
+  for (const t of voltasPorContato().get(c.id) || []) { const x = new Date(t.criado_em).getTime(); if (x <= lim && (!r || x > new Date(r.criado_em).getTime())) r = t; }
+  return r;
+}
+let _voltas = { de: null, mapa: new Map() };
+function voltasPorContato() {
+  if (_voltas.de !== estado.toques) {
+    const m = new Map(); (estado.toques || []).forEach((t) => { if (t.da_base) (m.get(t.contato_id) || m.set(t.contato_id, []).get(t.contato_id)).push(t); });
+    _voltas = { de: estado.toques, mapa: m };
+  }
+  return _voltas.mapa;
+}
+function fonteAte(c, ate) { const t = voltaAte(c, ate); return t ? grupoToque(t) : grupoDe(c); }
+// ícone da origem com a bolinha da última fonte por onde a pessoa voltou
+function iconeFonte(c, tam, mini) { const t = voltaAte(c); return `<span class="ci-logo">${logoGrupo(grupoDe(c), tam)}${t ? `<span class="ci-mini" title="Voltou por ${esc(grupoToque(t).nome)}">${logoGrupo(grupoToque(t), mini)}</span>` : ''}</span>`; }
+// anúncio da última volta, na mesma chave da árvore de campanhas
+function folhaVolta(t) {
+  if (!t || t.tipo !== 'anuncio' || !t.anuncio_id) return '';
+  const mn = estado.metaNomes || new Map(); const conj = mn.get(String(t.anuncio_id))?.pai; const camp = conj ? mn.get(String(conj))?.pai : null;
+  return camp ? `${camp}|${conj}|${t.anuncio_id}` : '';
+}
 // link do vídeo de um anúncio: o post do Facebook guardado em algum contato do mesmo anúncio vale mais que o link que veio do WhatsApp
 function videoAnuncio(adId, url) {
   const fb = adId ? (estado.contatos || []).find((x) => x.anuncio_id === adId && /^https:\/\/www\.facebook\.com\//.test(x.anuncio_url || ''))?.anuncio_url : null;
@@ -9426,7 +9482,7 @@ document.querySelectorAll('[data-tela]').forEach((b) => b.addEventListener('clic
 $('sel-site').addEventListener('change', (e) => { estado.site = e.target.value; estado.aberto = null; estado.novoCliente = false; carregar(); });
 $('sel-periodo').addEventListener('change', () => {
   if ($('sel-periodo').value === 'custom' && !perAplicado.de) {
-    const hoje = new Date(); const ini = new Date(Date.now() - 29 * 864e5);
+    const hoje = new Date(); const ini = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     if (!$('per-de').value || !$('per-ate').value || $('per-de').value > $('per-ate').value) { $('per-de').value = iso(ini); $('per-ate').value = iso(hoje); }
     perAplicado.de = $('per-de').value; perAplicado.ate = $('per-ate').value;
