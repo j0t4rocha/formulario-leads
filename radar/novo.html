@@ -1981,7 +1981,6 @@ async function carregar() {
   try { const { data: etq } = await sb.from('etiquetas').select('*').eq('site_id', estado.site).order('nome'); estado.etiquetas = etq || []; } catch (_) { estado.etiquetas = []; }
   try { const { data: mn } = await sb.from('meta_nomes').select('id, tipo, nome, status, pai').eq('site_id', estado.site); estado.metaNomes = new Map((mn || []).map((x) => [x.id, x])); } catch (_) { estado.metaNomes = new Map(); }
   // conta de anúncios do cliente (para os links do Gerenciador abrirem na conta certa); sem ela, o link abre sem conta
-  try { const { data: sc, error: e2 } = await sb.from('sites').select('meta_conta_id').eq('id', estado.site).maybeSingle(); estado.metaConta = e2 ? null : (sc?.meta_conta_id || null); } catch (_) { estado.metaConta = null; }
   const { data: tq } = await sb.from('toques').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false }).limit(5000);
   estado.toques = tq || [];
   const { data: vsT } = await sb.from('visitas').select('id, contato_id, data, valor, status').eq('site_id', estado.site).not('contato_id', 'is', null).limit(10000);
@@ -3654,7 +3653,7 @@ function abrirModalLead(aba = 'origem') {
   const veio = L.vis.filter((v) => v.status === 'veio'); const faltas = L.vis.filter((v) => v.status === 'faltou').length;
   const total = veio.reduce((a, v) => a + (Number(v.valor) || 0), 0);
   const dl = (k, v) => v ? `<div class="dl"><span>${k}</span><span>${v}</span></div>` : '';
-  // campanha › conjunto › anúncio, cada um com link pro Gerenciador de Anúncios (conjunto e campanha saem do meta_nomes pelo id do anúncio)
+  // campanha › conjunto › anúncio em texto (conjunto e campanha saem do meta_nomes pelo id do anúncio); só o anúncio tem link, pro vídeo (anuncio_url)
   const mnL = estado.metaNomes || new Map();
   const adRow = c.anuncio_id ? mnL.get(String(c.anuncio_id)) : null;
   const conjId = c.conjunto_id || adRow?.pai || null;
@@ -3663,8 +3662,8 @@ function abrirModalLead(aba = 'origem') {
   const campNome = c.campanha || (campId ? mnL.get(String(campId))?.nome : '') || '';
   const conjNome = c.conjunto || conjRow?.nome || '';
   const adNome = c.anuncio_nome || adRow?.nome || c.anuncio_titulo || '';
-  const gerente = (nivel, chave, id) => id ? `https://adsmanager.facebook.com/adsmanager/manage/${nivel}?${estado.metaConta ? 'act=' + encodeURIComponent(estado.metaConta) + '&' : ''}selected_${chave}_ids=${encodeURIComponent(id)}` : '';
-  const lk = (txt, url) => !txt ? '' : url ? `<a href="${esc(url)}" target="_blank" rel="noopener" title="Abrir no Gerenciador de Anúncios">${esc(txt)} ↗</a>` : esc(txt);
+  const video = c.anuncio_url && /^https:\/\//.test(c.anuncio_url) ? `<a href="${esc(c.anuncio_url)}" target="_blank" rel="noopener">Ver vídeo ↗</a>` : '';
+  const adTxt = [adNome ? esc(adNome) : '', video].filter(Boolean).join(' · ');
   const abas = [['origem', 'Origem e jornada'], ['idas', 'Idas e valores'], ['editar', 'Editar']];
   dlg.innerHTML = `<div class="ml-topo">${logoGrupo(g, 42)}<div style="flex:1; min-width:0"><h2 id="ml-titulo" class="mono" style="margin:0; font-size:18px">${esc(telefoneBonito(c.telefone))}</h2><span style="font-size:13px; color:var(--tx2)">${esc(c.nome || '')}</span></div>${e ? `<span class="selo">${esc(e.nome)}</span>` : ''}<button class="btn-sec bt-ic" id="ml-fechar" type="button" aria-label="Fechar">✕</button></div>
     <div style="padding:14px 22px 0"><div class="pilulas">${abas.map(([k, t]) => `<button type="button" data-ml-aba="${k}" aria-pressed="${aba === k}">${t}</button>`).join('')}</div></div>
@@ -3672,8 +3671,7 @@ function abrirModalLead(aba = 'origem') {
     ${aba === 'origem' ? `<div class="ml-col">
         <div class="origem-box ${g.k === 'anuncio_meta' ? 'meta' : ''}">${logoGrupo(g, 34)}<span><b>${g.k === 'anuncio_meta' ? 'Veio por anúncio da Meta' : esc(g.nome)}</b><small>${c.lugar ? esc(c.lugar) : 'origem do primeiro contato'}</small></span></div>
         ${tb ? `<div class="origem-box volta">${logoGrupo(grupoToque(tb), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(descToque(tb))} · ${new Date(tb.criado_em).toLocaleDateString('pt-BR')}</small></span></div>` : ''}
-        <div>${dl('Campanha', lk(campNome, gerente('campaigns', 'campaign', campId)))}${dl('Conjunto', lk(conjNome, gerente('adsets', 'adset', conjId)))}${dl('Anúncio', lk(adNome, gerente('ads', 'ad', c.anuncio_id)))}${dl('Lugar', c.lugar ? esc(c.lugar) : '')}${dl('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${dl('Código de rastreio', c.ref_code ? `<span class="mono">${esc(c.ref_code)}</span>` : '')}${dl('ID do anúncio', c.anuncio_id ? `<span class="mono">${esc(c.anuncio_id)}</span>` : '')}</div>
-        ${c.anuncio_url ? `<a class="btn-sec" href="${esc(c.anuncio_url)}" target="_blank" rel="noopener" style="text-align:center; text-decoration:none">Abrir anúncio ↗</a>` : ''}
+        <div>${dl('Campanha', campNome ? esc(campNome) : '')}${dl('Conjunto', conjNome ? esc(conjNome) : '')}${dl('Anúncio', adTxt)}${dl('Lugar', c.lugar ? esc(c.lugar) : '')}${dl('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${dl('Código de rastreio', c.ref_code ? `<span class="mono">${esc(c.ref_code)}</span>` : '')}${dl('ID do anúncio', c.anuncio_id ? `<span class="mono">${esc(c.anuncio_id)}</span>` : '')}</div>
         <div class="ml-nums"><div><small>Faturado</small><b>${brl(total).replace(',00', '')}</b></div><div><small>Compras</small><b>${veio.length}</b></div><div><small>Faltas</small><b>${faltas}</b></div></div>
       </div>
       <div class="ml-col"><h3 style="margin:0 0 12px; font-size:15px">Jornada</h3><div id="ml-jornada">${jornadaHTML(ev, false)}</div></div>`
