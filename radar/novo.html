@@ -3218,12 +3218,15 @@ async function carregarVendas() {
 }
 
 // ================= CONVERSAS =================
+// nome da origem ao lado do número, do jeito que o Jota pediu
+const ROTULO_LISTA = { anuncio_meta: 'Meta Ads', google: 'Google', link: 'Link rastreável', organico: 'Sem rastreio' };
 function itemConversa(c) {
   const g = grupoDe(c); const tb = toqueBase(c);
   const tel = telefoneBonito(c.telefone);
   const nome = c.nome || '';
   // sem nomenclatura de campanha na lista: só o nome curto da origem (a campanha fica nos detalhes)
-  const origemTxt = g.k === 'organico' && tb ? 'cliente da base' : g.nome;
+  // quem é da base já aparece na linha "Da base · voltou por ..."
+  const origemTxt = ROTULO_LISTA[g.k] || g.nome;
   let tag = '';
   // contato do histórico: a 1ª resposta foi antes do RADAX (no celular), então não tem como ser "sem primeira resposta"
   if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
@@ -3242,7 +3245,7 @@ function itemConversa(c) {
       <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${chipsEtiquetas(c, 2)}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
       ${c.ia_estado === 'passou' && c.ia_motivo ? `<span class="ci-motivo">${esc(c.ia_motivo)}</span>` : ''}
     </span>
-    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${logoGrupo(g, 18)}<span>${esc(g.k === 'organico' && tb ? 'Cliente da base' : g.nome)}</span></b></span></span>
+    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${logoGrupo(g, 18)}<span>${esc(origemTxt)}</span></b></span></span>
     ${tempo}
   </button>`;
 }
