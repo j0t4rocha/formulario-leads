@@ -378,6 +378,9 @@
   .gs-dica b { color: var(--tx); } .gs-dica > div { color: var(--tx); font-weight: 600; margin-bottom: 2px; }
   .gs-dica span { display: flex; align-items: center; gap: 6px; } .gs-dica i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
   html[data-tema="claro"] .gs-dica { background: rgba(255,255,255,.92); }
+  .res-quais { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; margin: 0 0 12px; }
+  .res-quais button { background: transparent; border: 0; color: var(--tx2); font: inherit; font-size: 14px; min-height: 40px; padding: 0 18px; border-radius: 9px; cursor: pointer; }
+  .res-quais button[aria-pressed="true"] { background: var(--verde-bg); color: var(--verde-claro); font-weight: 700; }
   .gs-modo-box { position: relative; display: inline-block; }
   .gs-modo { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: var(--tx); font: inherit; cursor: pointer; }
   .gs-modo > svg { color: var(--tx3); transition: transform .2s; } .gs-modo[aria-expanded="true"] > svg { transform: rotate(180deg); color: var(--verde-claro); } .gs-modo:hover > svg { color: var(--verde-claro); }
@@ -1989,6 +1992,7 @@ async function carregar() {
   estado.toques = tq || [];
   const { data: vsT } = await sb.from('visitas').select('id, contato_id, data, valor, status').eq('site_id', estado.site).not('contato_id', 'is', null).limit(10000);
   estado.visitas = vsT || [];
+  await carregarHistEtapas();
   const { data: tAbertas } = await sb.from('tarefas').select('id').eq('site_id', estado.site).eq('status', 'aberta').lte('vence_em', hojeISO()).limit(500);
   estado.tarefasAbertas = (tAbertas || []).length;
   await atualizarCreditos();
@@ -2186,7 +2190,7 @@ function haQuanto(iso) {
   if (min < 1440) return `há ${Math.floor(min / 60)} h`;
   return quando(iso);
 }
-function ultimasConversas(lista) {
+function ultimasConversas(lista, soNovas) {
   const ult = [...lista].sort((a, b) => new Date(b.ultima_msg_em || b.atualizado_em) - new Date(a.ultima_msg_em || a.atualizado_em)).slice(0, 6);
   const linhas = ult.map((c) => {
     const e = etapaDe(c); const g = grupoDe(c);
@@ -2196,7 +2200,7 @@ function ultimasConversas(lista) {
       <td style="color:var(--tx2); font-size:13px; white-space:nowrap">${haQuanto(c.ultima_msg_em || c.atualizado_em)}</td>
       <td style="text-align:right">${c.ultima_direcao === 'entrada' ? '<span class="badge-nova">NOVA</span>' : ''}</td></tr>`;
   }).join('');
-  return `<div class="card" style="flex:1.3 1 460px; min-width:0"><h2>Conversas novas</h2>${ult.length ? `<div style="overflow-x:auto"><table class="tab-ult"><thead><tr><th>Contato</th><th>Etapa</th><th>Última mensagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>` : '<div class="vazio">Ninguém novo neste período.</div>'}</div>`;
+  return `<div class="card" style="flex:1.3 1 460px; min-width:0"><h2>${soNovas ? 'Conversas novas' : 'Últimas conversas'}</h2>${ult.length ? `<div style="overflow-x:auto"><table class="tab-ult"><thead><tr><th>Contato</th><th>Etapa</th><th>Última mensagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>` : `<div class="vazio">${soNovas ? 'Ninguém novo' : 'Nenhuma conversa'} neste período.</div>`}</div>`;
 }
 function noPeriodo(lista) {
   const [de, ate] = intervaloPeriodo();
@@ -3018,13 +3022,70 @@ function dataISOPainel(v) {
   return null;
 }
 
+// ---------- Funil do período (Resultados) ----------
+// mudanças de etapa do cliente, com a data em que aconteceram
+async function carregarHistEtapas() {
+  const site = estado.site; estado.histEm = Date.now();
+  const out = [];
+  for (let pag = 0; pag < 20; pag++) {
+    const { data, error } = await sb.from('historico_etapas').select('id, contato_id, etapa_id, motivo, criado_em, contatos!inner(site_id)').eq('contatos.site_id', site).order('id').range(pag * 1000, pag * 1000 + 999);
+    if (error) { console.warn('historico_etapas', error); break; }
+    out.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  if (estado.site !== site) return false;
+  const mudou = out.length !== (estado.histEtapas || []).length;
+  estado.histEtapas = out;
+  return mudou;
+}
+// dia da 1ª conversa: a data gravada ou, se houver mensagem mais antiga, o dia dela
+// (o histórico importado pode ter gravado uma data mais nova que a da 1ª mensagem)
+function chegouEm(c) {
+  const criado = new Date(c.criado_em); const dia = isoDia(criado);
+  let menor = dia; for (const d of diasAtivos(c)) if (d < menor) menor = d;
+  return menor < dia ? new Date(menor + 'T12:00:00') : criado;
+}
+function novaEntre(c, de, ate) { const t = chegouEm(c).getTime(); return (!de || t >= de.getTime()) && (!ate || t <= ate.getTime()); }
+// até onde cada pessoa chegou DENTRO do período. Devolve Map(id -> { ordem, semData })
+//  - compra: vale a data da compra;
+//  - outras etapas: vale o dia em que a etapa mudou. Registros criados por importação não servem, porque têm a data da importação;
+//  - sem data nenhuma: conta só pra quem é conversa nova no período (pra conversa antiga não dá pra saber quando foi).
+function etapasNoPeriodo(lista, de, ate) {
+  const d0 = de ? isoDia(de) : '0000', d1 = isoDia(ate || new Date());
+  const ini = estado.etapas[0]?.ordem ?? 0, ev = etapaVenda();
+  const temVenda = ev && ev.ordem > ini;
+  const depoisDaVenda = temVenda ? estado.etapas.find((e) => e.ordem > ev.ordem) : null;
+  const ordemDe = new Map(estado.etapas.map((e) => [e.id, e.ordem]));
+  const compras = new Map(), hist = new Map();
+  (estado.visitas || []).forEach((v) => { if (v.status === 'veio') (compras.get(v.contato_id) || compras.set(v.contato_id, []).get(v.contato_id)).push(v.data); });
+  (estado.histEtapas || []).forEach((h) => { if (!/^(comprou|importado)/i.test(h.motivo || '')) (hist.get(h.contato_id) || hist.set(h.contato_id, []).get(h.contato_id)).push({ d: isoDia(new Date(h.criado_em)), o: ordemDe.get(h.etapa_id) ?? ini }); });
+  const out = new Map();
+  for (const c of lista) {
+    const atual = Math.max(etapaDe(c)?.ordem ?? ini, ini);
+    const cs = temVenda ? (compras.get(c.id) || []) : [], hs = hist.get(c.id) || [];
+    let ordem = ini, semData = false;
+    if (cs.some((d) => d >= d0 && d <= d1)) {
+      const comprouDepois = cs.some((d) => d > d1), dias = new Set(cs.filter((d) => d <= d1)).size;
+      ordem = comprouDepois ? (dias >= 2 && depoisDaVenda ? depoisDaVenda.ordem : ev.ordem) : Math.max(atual, ev.ordem);
+    } else if (atual > ini) {
+      const noPer = hs.filter((h) => h.d >= d0 && h.d <= d1);
+      const temData = (cs.length && atual >= ev.ordem) || hs.some((h) => h.o === atual);
+      if (noPer.length) ordem = Math.min(noPer[noPer.length - 1].o, atual);
+      else if (!temData) { if (novaEntre(c, de, ate)) ordem = atual; else semData = true; }
+    }
+    out.set(c.id, { ordem, semData });
+  }
+  return out;
+}
+
 // lista de quem chegou na etapa clicada do funil (Resultados)
-function listaEtapa(lista) {
+function listaEtapa(lista, ordemP) {
   const e = estado.etapas.find((x) => x.id === telaDashboard._etapa); if (!e) return '';
   const so = !!telaDashboard._soAqui;
-  const pessoas = lista.filter((c) => so ? c.etapa_id === e.id : (etapaDe(c)?.ordem ?? 0) >= e.ordem)
+  const chegou = lista.filter((c) => ordemP(c) >= e.ordem);
+  const pessoas = chegou.filter((c) => !so || c.etapa_id === e.id)
     .sort((a, b) => new Date(b.ultima_msg_em || b.atualizado_em) - new Date(a.ultima_msg_em || a.atualizado_em));
-  const paradas = lista.filter((c) => c.etapa_id === e.id).length;
+  const paradas = chegou.filter((c) => c.etapa_id === e.id).length;
   return `<div class="card" id="lista-etapa" style="margin-bottom:16px">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px">
       <h2 style="margin:0">${esc(e.nome)} · ${pessoas.length} ${pessoas.length === 1 ? 'conversa' : 'conversas'}</h2>
@@ -3042,17 +3103,28 @@ function listaEtapa(lista) {
   </div>`;
 }
 function telaDashboard() {
-  const doPeriodo = noPeriodo(estado.contatos.filter(contaNosResultados));
+  // voltou pra tela depois de um tempo: confere se alguém mudou de etapa
+  if (Date.now() - (estado.histEm || 0) > 30000) carregarHistEtapas().then((mudou) => { if (mudou && estado.tela === 'dashboard') telaDashboard(); });
+  const soNovas = !!telaDashboard._soNovas;
+  const [iDe, iAte] = intervaloPeriodo();
+  const base = estado.contatos.filter(contaNosResultados);
+  const novasPer = base.filter((c) => novaEntre(c, iDe, iAte));
+  const doPeriodo = soNovas ? novasPer : base.filter((c) => novaEntre(c, iDe, iAte) || ativoEntre(c, iDe, iAte));
   const lista = comFiltro(doPeriodo);
+  const listaNovas = comFiltro(novasPer);
+  const noPer = etapasNoPeriodo(lista, iDe, iAte);
+  const ordemP = (c) => noPer.get(c.id)?.ordem ?? 0;
+  const semData = lista.filter((c) => noPer.get(c.id)?.semData).length;
   const total = lista.length;
   const etapas = estado.etapas;
   const pAnt = periodoAnterior();
-  const listaAnt = pAnt ? comFiltro(noIntervalo(estado.contatos.filter(contaNosResultados), pAnt[0], pAnt[1])) : null;
-  const chegaramAnt = listaAnt ? estado.etapas.map((e) => listaAnt.filter((c) => (etapaDe(c)?.ordem ?? 0) >= e.ordem).length) : null;
-  const fat = faturamento(lista, intervaloPeriodo());
-  const fatAnt = pAnt && listaAnt ? faturamento(comFiltro(estado.contatos), pAnt) : null;
+  const listaAnt = pAnt ? comFiltro(base.filter((c) => novaEntre(c, pAnt[0], pAnt[1]) || (!soNovas && ativoEntre(c, pAnt[0], pAnt[1])))) : null;
+  const noPerAnt = listaAnt ? etapasNoPeriodo(listaAnt, pAnt[0], pAnt[1]) : null;
+  const chegaramAnt = listaAnt ? estado.etapas.map((e) => listaAnt.filter((c) => noPerAnt.get(c.id).ordem >= e.ordem).length) : null;
+  const fat = faturamento(soNovas ? lista : comFiltro(estado.contatos), intervaloPeriodo());
+  const fatAnt = pAnt && listaAnt ? faturamento(soNovas ? listaAnt : comFiltro(estado.contatos), pAnt) : null;
   const f = estado.filtro;
-  const chegaram = etapas.map((e) => lista.filter((c) => (etapaDe(c)?.ordem ?? 0) >= e.ordem).length);
+  const chegaram = etapas.map((e) => lista.filter((c) => ordemP(c) >= e.ordem).length);
   const ev = etapaVenda();
   const iVenda = ev ? etapas.indexOf(ev) : -1;
   const iMeio = etapas.length > 2 ? 1 : -1;
@@ -3082,8 +3154,9 @@ function telaDashboard() {
 
   $('tela-dashboard').innerHTML = `
     ${filtrosResultados(total, doPeriodo.length)}
+    <div class="res-quais" role="group" aria-label="Quais conversas contar"><button type="button" data-res-quais="todas" aria-pressed="${!soNovas}">Todas</button><button type="button" data-res-quais="novas" aria-pressed="${soNovas}">Só novas</button></div>
     <div class="kpis">
-      ${kpiCard('Conversas novas', total, `${total === 1 ? 'conversa' : 'conversas'} no WhatsApp`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
+      ${kpiCard(soNovas ? 'Conversas novas' : 'Conversas', total, soNovas ? 'falaram pela 1ª vez no período' : `${listaNovas.length} ${listaNovas.length === 1 ? 'nova' : 'novas'} · ${total - listaNovas.length} ${total - listaNovas.length === 1 ? 'antiga' : 'antigas'}`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
       ${iMeio >= 0 && iMeio !== iVenda ? kpiCard(etapas[iMeio].nome, chegaram[iMeio], `${pct(chegaram[iMeio], total)}% das conversas (${chegaram[iMeio]} de ${total})`, chegaramAnt ? deltaHTML(chegaram[iMeio], chegaramAnt[iMeio]) : '') : ''}
       ${iVenda > 0 ? kpiCard(ev.nome, chegaram[iVenda], iMeio >= 0 && iMeio !== iVenda ? `${pct(chegaram[iVenda], chegaram[iMeio])}% de quem ${etapas[iMeio].nome.toLowerCase()} (${chegaram[iVenda]} de ${chegaram[iMeio]})` : `${pct(chegaram[iVenda], total)}% das conversas`, chegaramAnt ? deltaHTML(chegaram[iVenda], chegaramAnt[iVenda]) : '') : ''}
       ${kpiCard('Faturamento', brl(fat.soma).replace(',00', ''), `${fat.n} ${fat.n === 1 ? 'compra registrada' : 'compras registradas'}`, fatAnt ? deltaHTML(Math.round(fat.soma), Math.round(fatAnt.soma)) : '')}
@@ -3100,12 +3173,13 @@ function telaDashboard() {
       </div>
     </div>
     <div class="linha">
-      <div class="card" style="flex:1 1 400px"><h2>Funil</h2>${etapas.length ? funil + '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:10px">Clique numa etapa pra ver as conversas</div>' : '<div class="vazio">Nenhuma etapa configurada.</div>'}</div>
-      ${ultimasConversas(lista)}
+      <div class="card" style="flex:1 1 400px"><h2>Funil</h2>${etapas.length ? funil + '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:10px">Clique numa etapa pra ver as conversas</div>' + (semData ? `<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">${semData} ${semData === 1 ? 'conversa antiga já estava' : 'conversas antigas já estavam'} numa etapa à frente, sem data registrada. ${semData === 1 ? 'Conta' : 'Contam'} só em “${esc(etapas[0].nome)}”.</div>` : '') : '<div class="vazio">Nenhuma etapa configurada.</div>'}</div>
+      ${ultimasConversas(lista, soNovas)}
     </div>
-    ${listaEtapa(lista)}
+    ${listaEtapa(lista, ordemP)}
 `;
   ligarFiltros(telaDashboard);
+  document.querySelectorAll('[data-res-quais]').forEach((b) => b.addEventListener('click', () => { telaDashboard._soNovas = b.dataset.resQuais === 'novas'; telaDashboard(); document.querySelector(`[data-res-quais="${b.dataset.resQuais}"]`)?.focus(); }));
   document.querySelectorAll('[data-etapa-res]').forEach((b) => b.addEventListener('click', () => {
     const id = Number(b.dataset.etapaRes); telaDashboard._etapa = telaDashboard._etapa === id ? null : id;
     telaDashboard._soAqui = false; telaDashboard();
@@ -3114,9 +3188,9 @@ function telaDashboard() {
   if ($('le-fechar')) $('le-fechar').addEventListener('click', () => { telaDashboard._etapa = null; telaDashboard(); });
   if ($('le-so')) $('le-so').addEventListener('change', (ev) => { telaDashboard._soAqui = ev.target.checked; telaDashboard(); $('lista-etapa')?.scrollIntoView({ block: 'nearest' }); });
   document.querySelectorAll('[data-abrir-lead]').forEach((tr) => { const ir = () => { estado.aberto = Number(tr.dataset.abrirLead); estado.tela = 'conversas'; marcarMenu(); desenhar(); }; tr.addEventListener('click', ir); tr.addEventListener('keydown', (k) => { if (k.key === 'Enter') ir(); }); });
-  $('tm-segunda').addEventListener('change', (ev2) => { telaDashboard._segunda = ev2.target.checked; tempoResposta(lista); });
+  $('tm-segunda').addEventListener('change', (ev2) => { telaDashboard._segunda = ev2.target.checked; tempoResposta(listaNovas); });
   ligarGraficoSemana();
-  tempoResposta(lista);
+  tempoResposta(listaNovas);
 }
 
 // filtros de origem/campanha/lugar (Resultados e Clientes usam os mesmos)
