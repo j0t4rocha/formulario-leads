@@ -421,6 +421,10 @@
   .ccard { padding: 13px; gap: 8px; }
   .meta-bloco { display: flex; flex-direction: column; gap: 14px; }
   .meta-cab { display: flex; align-items: center; gap: 12px; }
+  .meta-sub { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+  .meta-sub-cab { display: flex; flex-direction: column; gap: 2px; }
+  .meta-sub-cab b { font-size: 15px; color: var(--tx); }
+  .meta-sub-cab span { font-size: 12px; color: var(--tx3); }
   .meta-logo { width: 36px; height: 36px; border-radius: 10px; background: #0866FF; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .meta-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--solido-2); font-size: 13px; color: var(--tx2); }
   .meta-status.ok { border-color: var(--verde-bd); background: var(--verde-bg); color: var(--tx); }
@@ -5704,16 +5708,21 @@ async function telaConfig() {
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><button class="btn-sec" id="sv-add" type="button">+ Adicionar serviço</button><button class="btn" id="sv-salvar" type="button">Salvar serviços</button><span id="sv-status" style="font-size:13px; color:var(--tx2)"></span></div>
     </section>
     <section class="card vidro meta-bloco" data-aba="cliente">
-      <div class="meta-cab"><span class="meta-logo">${icone('meta', 20)}</span><div style="flex:1"><h2 style="margin:0">Meta · Pixel, API de Conversões e Anúncios</h2><div style="font-size:12px; color:var(--tx3)">Pra onde vão os eventos de lead e venda, e de onde vêm os nomes dos anúncios deste cliente</div></div></div>
-      <div class="linha">
-        <div style="flex:1 1 260px"><label for="cf-pixel">ID do pixel</label><div class="campo-copia"><input id="cf-pixel" type="text" inputmode="numeric" value="${esc(site.pixel_id)}" placeholder="Gerenciador de Eventos › pixel › Configurações"><button class="btn-sec bt-copiar" type="button" id="cf-copiar-pixel" aria-label="Copiar ID do pixel">${icone('copiar', 16)}</button></div></div>
-        <div style="flex:1 1 260px"><label for="cf-token">Token da API de Conversões</label><input id="cf-token" type="password" autocomplete="off" placeholder="Deixe vazio pra manter o atual"></div>
+      <div class="meta-cab"><span class="meta-logo">${icone('meta', 20)}</span><div style="flex:1"><h2 style="margin:0">Meta</h2><div style="font-size:12px; color:var(--tx3)">Anúncios, pixel e API de Conversões deste cliente</div></div></div>
+      <div class="meta-sub">
+        <div class="meta-sub-cab"><b>Conta de anúncios</b><span>Puxa sozinho o nome da campanha, do conjunto e do anúncio, e o vídeo do anúncio</span></div>
+        <div id="cf-metaads" style="display:flex; flex-direction:column; gap:12px"><div class="meta-status"><span class="luz"></span><span>Carregando…</span></div></div>
       </div>
-      <div class="meta-status" id="cf-meta-status"><span class="luz"></span><span id="cf-meta-txt" style="flex:1">Clique em testar pra conferir a conexão.</span><button class="btn-sec" id="cf-testar" type="button">Testar conexão</button></div>
-      <div><b style="display:block; margin-bottom:4px; font-size:14px">Últimos eventos enviados</b><div class="ev-lista" id="cf-eventos"><div style="display:block; color:var(--tx3)">Carregando…</div></div></div>
-      <div style="font-size:12px; color:var(--tx3)">Pra salvar um pixel ou token novo, use o botão "Salvar dados" acima.</div>
-      <div style="border-top:1px solid var(--line); padding-top:14px"><b style="display:block; font-size:14px">Conta de anúncios (Meta Ads)</b><div style="font-size:12px; color:var(--tx3)">Puxa sozinho o nome da campanha, do conjunto e do anúncio, e o vídeo do anúncio</div></div>
-      <div id="cf-metaads" style="display:flex; flex-direction:column; gap:12px"><div class="meta-status"><span class="luz"></span><span>Carregando…</span></div></div>
+      <div class="meta-sub">
+        <div class="meta-sub-cab"><b>Pixel e API de Conversões</b><span>Pra onde vão os eventos de lead e venda</span></div>
+        <div class="linha">
+          <div style="flex:1 1 260px"><label for="cf-pixel">ID do pixel</label><div class="campo-copia"><input id="cf-pixel" type="text" inputmode="numeric" value="${esc(site.pixel_id)}" placeholder="Gerenciador de Eventos › pixel › Configurações"><button class="btn-sec bt-copiar" type="button" id="cf-copiar-pixel" aria-label="Copiar ID do pixel">${icone('copiar', 16)}</button></div></div>
+          <div style="flex:1 1 260px"><label for="cf-token">Token da API de Conversões</label><input id="cf-token" type="password" autocomplete="off" placeholder="Deixe vazio pra manter o atual"></div>
+        </div>
+        <div class="meta-status" id="cf-meta-status"><span class="luz"></span><span id="cf-meta-txt" style="flex:1">Clique em testar pra conferir a conexão.</span><button class="btn-sec" id="cf-testar" type="button">Testar conexão</button></div>
+        <div><b style="display:block; margin-bottom:4px; font-size:14px">Últimos eventos enviados</b><div class="ev-lista" id="cf-eventos"><div style="display:block; color:var(--tx3)">Carregando…</div></div></div>
+        <div style="font-size:12px; color:var(--tx3)">Pra salvar um pixel ou token novo, use o botão "Salvar dados" acima.</div>
+      </div>
     </section>
     <section class="card vidro meta-bloco" data-aba="cliente">
       <div class="meta-cab"><span class="meta-logo g-logo">${icone('google', 20)}</span><div style="flex:1"><h2 style="margin:0">Conectar Google Ads</h2><div style="font-size:12px; color:var(--tx3)">Manda pro Google as compras de quem chegou por anúncio do Google</div></div></div>
