@@ -172,7 +172,7 @@
   .detalhe { flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; gap: 16px; }
   .dl { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--line2); }
   .dl span:first-child { color: var(--tx3); } .dl span:last-child { text-align: right; word-break: break-word; }
-  .dl a { color: var(--verde-claro); text-decoration: none; font-weight: 600; } .dl a:hover { text-decoration: underline; }
+  .dl a, a.lk-video { color: var(--verde-claro); text-decoration: none; font-weight: 600; } .dl a:hover, a.lk-video:hover { text-decoration: underline; }
   .etapas-bt { display: flex; flex-wrap: wrap; gap: 8px; }
   .etapas-bt button { border: 1px solid; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
   .hist { font-size: 12px; color: var(--tx2); display: flex; flex-direction: column; gap: 6px; }
@@ -3662,7 +3662,9 @@ function abrirModalLead(aba = 'origem') {
   const campNome = c.campanha || (campId ? mnL.get(String(campId))?.nome : '') || '';
   const conjNome = c.conjunto || conjRow?.nome || '';
   const adNome = c.anuncio_nome || adRow?.nome || c.anuncio_titulo || '';
-  const video = c.anuncio_url && /^https:\/\//.test(c.anuncio_url) ? `<a href="${esc(c.anuncio_url)}" target="_blank" rel="noopener">Ver vídeo ↗</a>` : '';
+  const linkVideo = (u) => u ? `<a class="lk-video" href="${esc(u)}" target="_blank" rel="noopener">Ver vídeo ↗</a>` : '';
+  const video = linkVideo(videoAnuncio(c.anuncio_id, c.anuncio_url));
+  const videoVolta = tb && tb.tipo === 'anuncio' ? linkVideo(videoAnuncio(tb.anuncio_id, tb.anuncio_url)) : '';
   const adTxt = [adNome ? esc(adNome) : '', video].filter(Boolean).join(' · ');
   const abas = [['origem', 'Origem e jornada'], ['idas', 'Idas e valores'], ['editar', 'Editar']];
   dlg.innerHTML = `<div class="ml-topo">${logoGrupo(g, 42)}<div style="flex:1; min-width:0"><h2 id="ml-titulo" class="mono" style="margin:0; font-size:18px">${esc(telefoneBonito(c.telefone))}</h2><span style="font-size:13px; color:var(--tx2)">${esc(c.nome || '')}</span></div>${e ? `<span class="selo">${esc(e.nome)}</span>` : ''}<button class="btn-sec bt-ic" id="ml-fechar" type="button" aria-label="Fechar">✕</button></div>
@@ -3670,7 +3672,7 @@ function abrirModalLead(aba = 'origem') {
     <div class="ml-corpo">
     ${aba === 'origem' ? `<div class="ml-col">
         <div class="origem-box ${g.k === 'anuncio_meta' ? 'meta' : ''}">${logoGrupo(g, 34)}<span><b>${g.k === 'anuncio_meta' ? 'Veio por anúncio da Meta' : esc(g.nome)}</b><small>${c.lugar ? esc(c.lugar) : 'origem do primeiro contato'}</small></span></div>
-        ${tb ? `<div class="origem-box volta">${logoGrupo(grupoToque(tb), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(descToque(tb))} · ${new Date(tb.criado_em).toLocaleDateString('pt-BR')}</small></span></div>` : ''}
+        ${tb ? `<div class="origem-box volta">${logoGrupo(grupoToque(tb), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(descToque(tb))} · ${new Date(tb.criado_em).toLocaleDateString('pt-BR')}${videoVolta ? ' · ' + videoVolta : ''}</small></span></div>` : ''}
         <div>${dl('Campanha', campNome ? esc(campNome) : '')}${dl('Conjunto', conjNome ? esc(conjNome) : '')}${dl('Anúncio', adTxt)}${dl('Lugar', c.lugar ? esc(c.lugar) : '')}${dl('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${dl('Código de rastreio', c.ref_code ? `<span class="mono">${esc(c.ref_code)}</span>` : '')}${dl('ID do anúncio', c.anuncio_id ? `<span class="mono">${esc(c.anuncio_id)}</span>` : '')}</div>
         <div class="ml-nums"><div><small>Faturado</small><b>${brl(total).replace(',00', '')}</b></div><div><small>Compras</small><b>${veio.length}</b></div><div><small>Faltas</small><b>${faltas}</b></div></div>
       </div>
@@ -3770,6 +3772,12 @@ function toqueReativou(t) {
   return !!ult && (tt - ult) / 864e5 >= DIAS_REATIVADO;
 }
 function grupoToque(t) { return GRUPOS.find((g) => g.k === (t.tipo === 'anuncio' ? 'anuncio_meta' : t.tipo === 'link' ? 'link' : 'site')) || GRUPOS[0]; }
+// link do vídeo de um anúncio: o post do Facebook guardado em algum contato do mesmo anúncio vale mais que o link que veio do WhatsApp
+function videoAnuncio(adId, url) {
+  const fb = adId ? (estado.contatos || []).find((x) => x.anuncio_id === adId && /^https:\/\/www\.facebook\.com\//.test(x.anuncio_url || ''))?.anuncio_url : null;
+  const u = fb || url || '';
+  return /^https:\/\//.test(u) ? u : '';
+}
 function descToque(t) {
   if (t.tipo === 'anuncio') return t.anuncio_titulo ? `anúncio “${t.anuncio_titulo}”` : 'anúncio da Meta';
   if (t.tipo === 'link') return `link ${(estado.links || []).find((l) => l.id === t.link_id)?.nome ? '“' + (estado.links || []).find((l) => l.id === t.link_id).nome + '”' : 'rastreável'}`;
