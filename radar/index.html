@@ -421,6 +421,10 @@
   .ccard { padding: 13px; gap: 8px; }
   .meta-bloco { display: flex; flex-direction: column; gap: 14px; }
   .meta-cab { display: flex; align-items: center; gap: 12px; }
+  .meta-sub { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+  .meta-sub-cab { display: flex; flex-direction: column; gap: 2px; }
+  .meta-sub-cab b { font-size: 15px; color: var(--tx); }
+  .meta-sub-cab span { font-size: 12px; color: var(--tx3); }
   .meta-logo { width: 36px; height: 36px; border-radius: 10px; background: #0866FF; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .meta-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--solido-2); font-size: 13px; color: var(--tx2); }
   .meta-status.ok { border-color: var(--verde-bd); background: var(--verde-bg); color: var(--tx); }
@@ -5704,14 +5708,21 @@ async function telaConfig() {
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><button class="btn-sec" id="sv-add" type="button">+ Adicionar serviço</button><button class="btn" id="sv-salvar" type="button">Salvar serviços</button><span id="sv-status" style="font-size:13px; color:var(--tx2)"></span></div>
     </section>
     <section class="card vidro meta-bloco" data-aba="cliente">
-      <div class="meta-cab"><span class="meta-logo">${icone('meta', 20)}</span><div style="flex:1"><h2 style="margin:0">Meta · Pixel e API de Conversões</h2><div style="font-size:12px; color:var(--tx3)">Pra onde vão os eventos de lead e venda deste cliente</div></div></div>
-      <div class="linha">
-        <div style="flex:1 1 260px"><label for="cf-pixel">ID do pixel</label><div class="campo-copia"><input id="cf-pixel" type="text" inputmode="numeric" value="${esc(site.pixel_id)}" placeholder="Gerenciador de Eventos › pixel › Configurações"><button class="btn-sec bt-copiar" type="button" id="cf-copiar-pixel" aria-label="Copiar ID do pixel">${icone('copiar', 16)}</button></div></div>
-        <div style="flex:1 1 260px"><label for="cf-token">Token da API de Conversões</label><input id="cf-token" type="password" autocomplete="off" placeholder="Deixe vazio pra manter o atual"></div>
+      <div class="meta-cab"><span class="meta-logo">${icone('meta', 20)}</span><div style="flex:1"><h2 style="margin:0">Meta</h2><div style="font-size:12px; color:var(--tx3)">Anúncios, pixel e API de Conversões deste cliente</div></div></div>
+      <div class="meta-sub">
+        <div class="meta-sub-cab"><b>Conta de anúncios</b><span>Puxa sozinho o nome da campanha, do conjunto e do anúncio, e o vídeo do anúncio</span></div>
+        <div id="cf-metaads" style="display:flex; flex-direction:column; gap:12px"><div class="meta-status"><span class="luz"></span><span>Carregando…</span></div></div>
       </div>
-      <div class="meta-status" id="cf-meta-status"><span class="luz"></span><span id="cf-meta-txt" style="flex:1">Clique em testar pra conferir a conexão.</span><button class="btn-sec" id="cf-testar" type="button">Testar conexão</button></div>
-      <div><b style="display:block; margin-bottom:4px; font-size:14px">Últimos eventos enviados</b><div class="ev-lista" id="cf-eventos"><div style="display:block; color:var(--tx3)">Carregando…</div></div></div>
-      <div style="font-size:12px; color:var(--tx3)">Pra salvar um pixel ou token novo, use o botão "Salvar dados" acima.</div>
+      <div class="meta-sub">
+        <div class="meta-sub-cab"><b>Pixel e API de Conversões</b><span>Pra onde vão os eventos de lead e venda</span></div>
+        <div class="linha">
+          <div style="flex:1 1 260px"><label for="cf-pixel">ID do pixel</label><div class="campo-copia"><input id="cf-pixel" type="text" inputmode="numeric" value="${esc(site.pixel_id)}" placeholder="Gerenciador de Eventos › pixel › Configurações"><button class="btn-sec bt-copiar" type="button" id="cf-copiar-pixel" aria-label="Copiar ID do pixel">${icone('copiar', 16)}</button></div></div>
+          <div style="flex:1 1 260px"><label for="cf-token">Token da API de Conversões</label><input id="cf-token" type="password" autocomplete="off" placeholder="Deixe vazio pra manter o atual"></div>
+        </div>
+        <div class="meta-status" id="cf-meta-status"><span class="luz"></span><span id="cf-meta-txt" style="flex:1">Clique em testar pra conferir a conexão.</span><button class="btn-sec" id="cf-testar" type="button">Testar conexão</button></div>
+        <div><b style="display:block; margin-bottom:4px; font-size:14px">Últimos eventos enviados</b><div class="ev-lista" id="cf-eventos"><div style="display:block; color:var(--tx3)">Carregando…</div></div></div>
+        <div style="font-size:12px; color:var(--tx3)">Pra salvar um pixel ou token novo, use o botão "Salvar dados" acima.</div>
+      </div>
     </section>
     <section class="card vidro meta-bloco" data-aba="cliente">
       <div class="meta-cab"><span class="meta-logo g-logo">${icone('google', 20)}</span><div style="flex:1"><h2 style="margin:0">Conectar Google Ads</h2><div style="font-size:12px; color:var(--tx3)">Manda pro Google as compras de quem chegou por anúncio do Google</div></div></div>
@@ -5862,6 +5873,7 @@ async function telaConfig() {
   if ($('cf-logo-tirar')) $('cf-logo-tirar').addEventListener('click', async () => { const { error } = await sb.rpc('salvar_foto', { p_tipo: 'site', p_site: site.id, p_path: null }); if (!error) { trocarLogo(null); toast('Logo removida'); } });
   carregarEventosMeta(site.id);
   desenharGoogle(site);
+  desenharMetaAds(site);
   if ($('wa-hist-bt')) $('wa-hist-bt').addEventListener('click', async () => {
     $('wa-hist-bt').disabled = true; $('wa-hist-txt').textContent = 'Pedindo pra Meta…';
     const r = await pedirHistorico(site.id);
@@ -7934,6 +7946,102 @@ function ligarSairGoogle(site) {
     const r = await chamarGoogle({ acao: 'desconectar', site_id: site.id });
     if (r.erro) { toast(r.erro); return; }
     desenharGoogle._trocar = false; toast('Google desconectado'); desenharGoogle(site, r);
+  });
+}
+// ================= META ADS (ler nomes das campanhas e o vídeo do anúncio) =================
+// Se a Meta pedir uma configuração de login própria pra ler anúncios, o ID entra aqui.
+const META_ADS_CONFIG_ID = '';
+async function chamarMetaAds(corpo) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.reload(); return { erro: 'Faça login de novo.' }; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/meta-ads-conectar`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY }, body: JSON.stringify(corpo) });
+    return await res.json().catch(() => ({ erro: 'Resposta inválida do servidor.' }));
+  } catch (_) { return { erro: 'Sem conexão. Tente de novo.' }; }
+}
+async function loginMetaAds() {
+  await carregarSdkMeta();
+  return new Promise((ok) => {
+    const opcoes = META_ADS_CONFIG_ID
+      ? { config_id: META_ADS_CONFIG_ID, response_type: 'code', override_default_response_type: true }
+      : { scope: 'ads_read', return_scopes: true, auth_type: 'rerequest' };
+    FB.login((resp) => ok(resp && resp.authResponse ? { code: resp.authResponse.code, access_token: resp.authResponse.accessToken } : null), opcoes);
+  });
+}
+async function desenharMetaAds(site, st) {
+  const box = $('cf-metaads'); if (!box) return;
+  if (!st) st = await chamarMetaAds({ acao: 'status', site_id: site.id });
+  if ($('cf-metaads') !== box) return; // trocou de tela enquanto carregava
+  const linha = (cls, txt) => `<div class="meta-status ${cls}"><span class="luz"></span><span style="flex:1">${txt}</span></div>`;
+  if (st.erro) { box.innerHTML = linha('aviso', esc(st.erro)); return; }
+  const stTxt = (t, erro) => { const e = $('ma-st'); if (e) { e.textContent = t || ''; e.style.color = erro ? '#F87171' : 'var(--tx2)'; } };
+  if (!st.conectado) {
+    box.innerHTML = linha('', 'Nenhuma conta de anúncios ligada.') +
+      '<p class="ajuda" style="margin:0">Entre com o Facebook que tem acesso à conta de anúncios deste cliente (pode ser o seu, de gestor). Depois é só escolher a conta. O RADAX só lê: não mexe nos anúncios.</p>' +
+      `<div class="g-acoes"><button class="btn" id="ma-conectar" type="button">${icone('meta', 16)} Conectar Meta Ads</button><span id="ma-st" style="font-size:13px; color:var(--tx2)"></span></div>`;
+    $('ma-conectar').addEventListener('click', async () => {
+      const bt = $('ma-conectar'); bt.disabled = true; stTxt('Abrindo a janela da Meta…');
+      let login = null;
+      try { login = await loginMetaAds(); } catch (_) { bt.disabled = false; stTxt('Não consegui abrir o login da Meta. Desative bloqueadores e tente de novo.', true); return; }
+      if (!login || (!login.code && !login.access_token)) { bt.disabled = false; stTxt('Conexão cancelada.'); return; }
+      stTxt('Conferindo o acesso…');
+      const r = await chamarMetaAds({ acao: 'conectar', site_id: site.id, ...login });
+      if (r.erro) { bt.disabled = false; stTxt(r.erro, true); return; }
+      desenharMetaAds._contas = r.contas || null;
+      toast('Meta conectada · agora escolha a conta de anúncios do cliente');
+      desenharMetaAds(site, r);
+    });
+    return;
+  }
+  const quem = st.usuario_nome ? `Conectado como <b>${esc(st.usuario_nome)}</b>.` : 'Meta conectada.';
+  if (!st.ativo || desenharMetaAds._trocar) {
+    box.innerHTML = linha('aviso', `${quem} Falta escolher a conta de anúncios do cliente.`) +
+      `<div class="linha"><div style="flex:1 1 280px"><label for="ma-conta">Conta de anúncios</label><select id="ma-conta" disabled><option>Carregando contas…</option></select></div></div>
+      <div class="g-acoes"><button class="btn" id="ma-usar" type="button" disabled>Usar essa conta</button>${st.ativo ? '<button class="btn-sec" id="ma-cancelar" type="button">Cancelar</button>' : ''}<button class="link-bt" id="ma-sair" type="button">Desconectar</button><span id="ma-st" style="font-size:13px; color:var(--tx2)"></span></div>`;
+    ligarSairMetaAds(site);
+    if ($('ma-cancelar')) $('ma-cancelar').addEventListener('click', () => { desenharMetaAds._trocar = false; desenharMetaAds(site, st); });
+    let contas = desenharMetaAds._contas; desenharMetaAds._contas = null;
+    if (!contas) {
+      const r = await chamarMetaAds({ acao: 'contas', site_id: site.id });
+      if (r.erro) { const sel0 = $('ma-conta'); if (sel0) sel0.innerHTML = '<option>—</option>'; stTxt(r.erro, true); return; }
+      contas = r.contas || [];
+    }
+    const sel = $('ma-conta'); if (!sel) return;
+    if (!contas.length) { sel.innerHTML = '<option>Nenhuma conta de anúncios encontrada</option>'; stTxt('Esse Facebook não enxerga nenhuma conta de anúncios.'); return; }
+    sel.innerHTML = contas.map((c) => `<option value="${esc(c.id)}" ${c.id === st.conta_id ? 'selected' : ''}>${esc(c.nome)}${c.portfolio ? ' · ' + esc(c.portfolio) : ''}${c.ativa ? '' : ' (desativada)'}</option>`).join('');
+    sel.disabled = false; $('ma-usar').disabled = false;
+    $('ma-usar').addEventListener('click', async () => {
+      const bt = $('ma-usar'); bt.disabled = true; stTxt('Ligando a conta e puxando os anúncios…');
+      const r2 = await chamarMetaAds({ acao: 'escolher', site_id: site.id, conta_id: sel.value });
+      if (r2.erro) { bt.disabled = false; stTxt(r2.erro, true); return; }
+      desenharMetaAds._trocar = false;
+      toast(r2.sinc?.erro ? 'Conta ligada, mas a Meta não deixou puxar agora' : `Conta ligada · ${Number(r2.sinc?.anuncios || 0)} anúncios puxados`);
+      desenharMetaAds(site, r2);
+    });
+    return;
+  }
+  const ult = st.sincronizado_em ? new Date(st.sincronizado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  const vence = st.expira_em ? new Date(st.expira_em).toLocaleDateString('pt-BR') : null;
+  box.innerHTML = linha(st.ultimo_erro ? 'aviso' : 'ok', `Lendo a conta <b>${esc(st.conta_nome || 'de anúncios')}</b> · ${esc(st.conta_id)}`) +
+    `<div class="g-infos"><span>Anúncios <b>${Number(st.anuncios || 0)}</b></span><span>Última leitura <b>${ult}</b></span><span>Login <b>${esc(st.usuario_nome || '—')}</b></span>${vence ? `<span>Acesso vale até <b>${vence}</b></span>` : ''}</div>` +
+    (st.ultimo_erro ? `<p class="ajuda" style="margin:0; color:#F87171">${esc(st.ultimo_erro)}</p>` : '') +
+    `<div class="g-acoes"><button class="btn-sec" id="ma-agora" type="button">Atualizar agora</button><button class="btn-sec" id="ma-trocar" type="button">Trocar conta</button><button class="link-bt" id="ma-sair" type="button">Desconectar</button><span id="ma-st" style="font-size:13px; color:var(--tx2)"></span></div>` +
+    '<p class="ajuda" style="margin:0">O RADAX lê a conta de hora em hora: nomes de campanha, conjunto e anúncio, e o link do vídeo de quem chegou por cada anúncio.</p>';
+  $('ma-agora').addEventListener('click', async () => {
+    const bt = $('ma-agora'); bt.disabled = true; stTxt('Puxando da Meta…');
+    const r = await chamarMetaAds({ acao: 'sincronizar', site_id: site.id });
+    if (r.erro) { bt.disabled = false; stTxt(r.erro, true); return; }
+    toast(`Atualizado · ${Number(r.sinc?.anuncios || 0)} anúncios`); desenharMetaAds(site, r);
+  });
+  $('ma-trocar').addEventListener('click', () => { desenharMetaAds._trocar = true; desenharMetaAds(site, st); });
+  ligarSairMetaAds(site);
+}
+function ligarSairMetaAds(site) {
+  $('ma-sair')?.addEventListener('click', async () => {
+    if (!confirm('Desconectar a Meta Ads deste cliente? O RADAX para de puxar os nomes e os vídeos dos anúncios. O que já foi puxado continua.')) return;
+    const r = await chamarMetaAds({ acao: 'desconectar', site_id: site.id });
+    if (r.erro) { toast(r.erro); return; }
+    desenharMetaAds._trocar = false; toast('Meta Ads desconectada'); desenharMetaAds(site, r);
   });
 }
 async function chamarEquipe(corpo) {
