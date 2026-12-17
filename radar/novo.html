@@ -378,6 +378,9 @@
   .gs-dica b { color: var(--tx); } .gs-dica > div { color: var(--tx); font-weight: 600; margin-bottom: 2px; }
   .gs-dica span { display: flex; align-items: center; gap: 6px; } .gs-dica i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
   html[data-tema="claro"] .gs-dica { background: rgba(255,255,255,.92); }
+  .ev-fonte { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .ev-fonte p { margin: 8px 0 0; font-size: 13px; color: var(--tx2); max-width: 70ch; }
+  .ev-fonte input:focus-visible + .trilho { outline: 2px solid var(--verde-claro); outline-offset: 2px; }
   .res-quais { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; margin: 0 0 12px; }
   .res-quais button { background: transparent; border: 0; color: var(--tx2); font: inherit; font-size: 14px; min-height: 40px; padding: 0 18px; border-radius: 9px; cursor: pointer; }
   .res-quais button[aria-pressed="true"] { background: var(--verde-bg); color: var(--verde-claro); font-weight: 700; }
@@ -1912,7 +1915,7 @@ async function iniciar() {
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
 
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   const sel = $('sel-site');
   sel.innerHTML = (sites || []).map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
@@ -3931,7 +3934,7 @@ function nomeLink(l, plat) { return l?.local && LOCAIS_LINK[l.local] ? `Link ${L
 function nomeToque(t) { return t.tipo === 'link' ? nomeLink(linkPorId(t.link_id), platToque(t)) : grupoToque(t).nome; }
 // nome da última fonte (coluna "De onde veio")
 function nomeFonte(c) { const t = voltaAte(c); if (t) return t.tipo === 'link' ? nomeToque(t) : (ROTULO_LISTA[grupoToque(t).k] || grupoToque(t).nome);
-  return c.origem === 'link' ? nomeLink(linkPorId(c.link_id), platOrigem(c)) : (ROTULO_LISTA[grupoDe(c).k] || grupoDe(c).nome); }
+  return c.origem === 'link' ? (!linkPorId(c.link_id) && ['Instagram', 'Facebook'].includes(c.lugar) ? `Link ${c.lugar}` : nomeLink(linkPorId(c.link_id), platOrigem(c))) : (ROTULO_LISTA[grupoDe(c).k] || grupoDe(c).nome); }
 // ícone da origem com a bolinha da última fonte por onde a pessoa voltou
 function iconeFonte(c, tam, mini) {
   const t = voltaAte(c); const po = !t && veioDeLink(c, null) ? platOrigem(c) : null; // chegou por link com plataforma: bolinha da plataforma
@@ -5379,7 +5382,7 @@ async function conectarWhatsapp(siteId) {
     if (!r.ok) { st.textContent = r.erro || 'Erro ao conectar.'; st.style.color = 'var(--alerta)'; return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     if (estado.tela === 'ajustes') telaAjustes(); else telaConfig();
   })(); }, {
@@ -5400,7 +5403,7 @@ async function desconectarWhatsapp(siteId) {
   const r = await chamarAdmin({ acao: 'desconectar_whatsapp', site_id: siteId });
   if (!r.ok) { if (st) { st.style.color = 'var(--alerta)'; st.textContent = r.erro || 'Não desconectou.'; } return; }
   toast('WhatsApp desconectado');
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   if (estado.tela === 'ajustes') telaAjustes(); else telaConfig();
 }
@@ -5434,7 +5437,7 @@ async function abrirPortfolio(siteId) {
     if (!c.ok) { bt.disabled = false; bt.textContent = 'Conectar este número'; toast(c.erro || 'Erro ao conectar.'); return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   }));
@@ -5962,6 +5965,10 @@ async function telaConfig() {
     <section class="card" data-aba="funil" style="display:flex; flex-direction:column; gap:12px">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap"><h2 style="margin:0">Etapas do funil</h2><button class="btn-sec" id="cf-funil-padrao" type="button">Usar funil padrão</button></div>
       <p style="margin:0; color:var(--tx2)">Clique numa etapa pra editar. Arraste pelos pontinhos pra mudar a ordem.</p>
+      ${novo ? '' : `<div class="ev-fonte">
+        <label class="chave"><input type="checkbox" id="cf-ev-sem" ${site.eventos_sem_fonte ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span>Enviar eventos de conversas não rastreadas</span></label>
+        <p id="cf-ev-ajuda">${ajudaEventos(site.eventos_sem_fonte)}</p>
+      </div>`}
       <div id="cf-funil-avisos"></div>
       <div class="fx-grade"><div id="cf-funil" style="display:flex; flex-direction:column; gap:10px"></div><aside class="card vidro fx-previa" id="cf-funil-previa"></aside></div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
@@ -5991,6 +5998,14 @@ async function telaConfig() {
 
   if (novo) $('cf-nome').addEventListener('input', () => { $('cf-id').value = slug($('cf-nome').value); });
   $('cf-salvar').addEventListener('click', novo ? criarClienteCompleto : () => salvarCliente());
+  $('cf-ev-sem')?.addEventListener('change', async (ev) => {
+    const cx = ev.target, v = cx.checked; cx.disabled = true;
+    const { error } = await sb.rpc('salvar_eventos_sem_fonte', { p_site: site.id, p_ligado: v });
+    cx.disabled = false;
+    if (error) { cx.checked = !v; toast('Não salvou: ' + error.message, true); return; }
+    site.eventos_sem_fonte = v; $('cf-ev-ajuda').textContent = ajudaEventos(v);
+    toast(v ? 'Ligado: não rastreadas também avisam a Meta.' : 'Desligado: só quem veio de uma fonte envia evento.');
+  });
   $('cf-vende')?.addEventListener('change', async (ev) => {
     const v = ev.target.value; const aj = $('cf-vende-ajuda'); aj.textContent = 'Salvando…';
     const { error } = await sb.rpc('salvar_onde_vende', { p_site: site.id, p_valor: v });
@@ -6080,6 +6095,10 @@ async function telaConfig() {
   listarUsuarios(site.id);
 }
 
+function ajudaEventos(ligado) {
+  return ligado ? 'Quem só mandou mensagem, sem vir de nenhuma fonte, também avisa a Meta. O Google continua recebendo só quem clicou num anúncio dele.'
+    : 'Só envia evento quem veio de anúncio ou de link do Instagram, Facebook ou site com origem conhecida, mesmo que já tivesse conversa antes. As outras pessoas aparecem nas etapas, sem avisar ninguém.';
+}
 function desenharFunil() {
   const codigos = new Set(estado.eventos.map((e) => e.codigo));
   const opcoesEvento = (atual) => {
@@ -6299,7 +6318,7 @@ async function salvarCliente(silencioso, dados) {
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
   if (!r.ok) { stEl.textContent = r.erro || 'Erro ao salvar.'; stEl.style.color = 'var(--alerta)'; return false; }
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   estado.site = r.id; $('sel-site').value = r.id; estado.novoCliente = false;
