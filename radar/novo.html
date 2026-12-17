@@ -1982,7 +1982,7 @@ async function carregar() {
   ]);
   estado.etapas = etapas || [];
   definirContatos(contatos || []);
-  try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; }
+  try { await carregarAtividade(); } catch (e) { console.warn('atividade', e); estado.atividade = null; estado.falou = null; }
   const { data: links } = await sb.from('links').select('*').eq('site_id', estado.site).order('criado_em', { ascending: false });
   estado.links = links || [];
   try { const { data: etq } = await sb.from('etiquetas').select('*').eq('site_id', estado.site).order('nome'); estado.etiquetas = etq || []; } catch (_) { estado.etiquetas = []; }
@@ -1999,20 +1999,20 @@ async function carregar() {
   desenhar();
 }
 
-// dias com conversa de cada contato nos últimos 90 dias (pro gráfico e pro "De onde vieram")
+// dias com mensagem de cada contato nos últimos 90 dias: atividade = qualquer mensagem; falou = só as que a pessoa mandou
 async function carregarAtividade() {
   const desde = new Date(Date.now() - 90 * 864e5); // cobre todos os períodos do painel sem recarregar
-  const mapa = new Map();
+  const mapa = new Map(), falou = new Map();
   for (let pag = 0; pag < 40; pag++) {
-    const { data, error } = await sb.from('mensagens').select('contato_id, criado_em').eq('site_id', estado.site)
+    const { data, error } = await sb.from('mensagens').select('contato_id, criado_em, direcao').eq('site_id', estado.site)
       .gte('criado_em', desde.toISOString()).order('criado_em').range(pag * 1000, pag * 1000 + 999);
     if (error || !data?.length) break;
-    for (const m of data) { if (!m.contato_id) continue; let st = mapa.get(m.contato_id); if (!st) mapa.set(m.contato_id, st = new Set()); st.add(isoDia(new Date(m.criado_em))); }
+    for (const m of data) { if (!m.contato_id) continue; let st = mapa.get(m.contato_id); if (!st) mapa.set(m.contato_id, st = new Set()); const dm = isoDia(new Date(m.criado_em)); st.add(dm); if (m.direcao === 'entrada') (falou.get(m.contato_id) || falou.set(m.contato_id, new Set()).get(m.contato_id)).add(dm); }
     if (data.length < 1000) break;
   }
   // contato sem mensagem no intervalo ainda conta no dia em que chegou
   for (const c of estado.contatos || []) { const dc = isoDia(new Date(c.criado_em)); if (!mapa.has(c.id)) mapa.set(c.id, new Set([dc])); else mapa.get(c.id).add(dc); }
-  estado.atividade = mapa;
+  estado.atividade = mapa; estado.falou = falou;
 }
 
 // texto do custo em créditos (vazio pro negócio sem crédito)
@@ -2105,7 +2105,7 @@ function graficoSemana(base) {
       const grupos = GRUPOS.map((g) => { const x = vs.filter((v) => grupoDe(porId.get(v.contato_id)) === g); return { g, n: x.length, valor: x.reduce((a, v) => a + (Number(v.valor) || 0), 0) }; });
       return { d, total: vs.length, valor: vs.reduce((a, v) => a + (Number(v.valor) || 0), 0), grupos };
     }
-    const doDia = base.filter((c) => diasAtivos(c).has(dia));
+    const doDia = base.filter((c) => diasConversa(c).has(dia));
     return { d, total: doDia.length, grupos: GRUPOS.map((g) => ({ g, n: doDia.filter((c) => grupoDe(c) === g).length })) };
   });
   const total = porDia.reduce((a, x) => a + x.total, 0);
@@ -2398,9 +2398,15 @@ const contaNosResultados = () => true;
 const grupoDe = (c) => GRUPOS.find((g) => g.origens.includes(c.origem)) || GRUPOS[GRUPOS.length - 1];
 // dias (AAAA-MM-DD) em que o contato teve conversa; sem dado, vale o dia em que chegou
 function diasAtivos(c) { return estado.atividade?.get(c.id) || new Set([isoDia(new Date(c.criado_em))]); }
+// dias que contam como conversa: o dia em que a pessoa chegou (não importa quem chamou) e os dias em que ELA mandou mensagem.
+// Mensagem só da empresa pra quem já era contato (ex.: aviso automático do sistema de agendamento) não é conversa.
+function diasConversa(c) {
+  if (!estado.falou) return diasAtivos(c);
+  const s = new Set(estado.falou.get(c.id) || []); s.add(isoDia(chegouEm(c))); return s;
+}
 function ativoEntre(c, de, ate) {
   const d0 = de ? isoDia(de) : '0000', d1 = isoDia(ate || new Date());
-  for (const d of diasAtivos(c)) if (d >= d0 && d <= d1) return true;
+  for (const d of diasConversa(c)) if (d >= d0 && d <= d1) return true;
   return false;
 }
 function logoGrupo(g, tam = 34) {
@@ -3156,7 +3162,7 @@ function telaDashboard() {
     ${filtrosResultados(total, doPeriodo.length)}
     <div class="res-quais" role="group" aria-label="Quais conversas contar"><button type="button" data-res-quais="todas" aria-pressed="${!soNovas}">Todas</button><button type="button" data-res-quais="novas" aria-pressed="${soNovas}">Só novas</button></div>
     <div class="kpis">
-      ${kpiCard(soNovas ? 'Conversas novas' : 'Conversas', total, soNovas ? 'falaram pela 1ª vez no período' : `${listaNovas.length} ${listaNovas.length === 1 ? 'nova' : 'novas'} · ${total - listaNovas.length} ${total - listaNovas.length === 1 ? 'antiga' : 'antigas'}`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
+      ${kpiCard(soNovas ? 'Conversas novas' : 'Conversas', total, soNovas ? '1ª conversa foi no período' : `${listaNovas.length} ${listaNovas.length === 1 ? 'nova' : 'novas'} · ${total - listaNovas.length} ${total - listaNovas.length === 1 ? 'antiga' : 'antigas'}`, listaAnt ? deltaHTML(total, listaAnt.length) : '')}
       ${iMeio >= 0 && iMeio !== iVenda ? kpiCard(etapas[iMeio].nome, chegaram[iMeio], `${pct(chegaram[iMeio], total)}% das conversas (${chegaram[iMeio]} de ${total})`, chegaramAnt ? deltaHTML(chegaram[iMeio], chegaramAnt[iMeio]) : '') : ''}
       ${iVenda > 0 ? kpiCard(ev.nome, chegaram[iVenda], iMeio >= 0 && iMeio !== iVenda ? `${pct(chegaram[iVenda], chegaram[iMeio])}% de quem ${etapas[iMeio].nome.toLowerCase()} (${chegaram[iVenda]} de ${chegaram[iMeio]})` : `${pct(chegaram[iVenda], total)}% das conversas`, chegaramAnt ? deltaHTML(chegaram[iVenda], chegaramAnt[iVenda]) : '') : ''}
       ${kpiCard('Faturamento', brl(fat.soma).replace(',00', ''), `${fat.n} ${fat.n === 1 ? 'compra registrada' : 'compras registradas'}`, fatAnt ? deltaHTML(Math.round(fat.soma), Math.round(fatAnt.soma)) : '')}
@@ -3173,7 +3179,7 @@ function telaDashboard() {
       </div>
     </div>
     <div class="linha">
-      <div class="card" style="flex:1 1 400px"><h2>Funil</h2>${etapas.length ? funil + '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:10px">Clique numa etapa pra ver as conversas</div>' + (semData ? `<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">${semData} ${semData === 1 ? 'conversa antiga já estava' : 'conversas antigas já estavam'} numa etapa à frente, sem data registrada. ${semData === 1 ? 'Conta' : 'Contam'} só em “${esc(etapas[0].nome)}”.</div>` : '') : '<div class="vazio">Nenhuma etapa configurada.</div>'}</div>
+      <div class="card" style="flex:1 1 400px"><h2>Funil</h2>${etapas.length ? funil + '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:10px">Clique numa etapa pra ver as conversas</div>' + (semData ? `<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">${semData} ${semData === 1 ? 'conversa antiga já estava' : 'conversas antigas já estavam'} numa etapa à frente, sem data registrada. ${semData === 1 ? 'Conta' : 'Contam'} só em “${esc(etapas[0].nome)}”.</div>` : '') + (soNovas ? '' : '<div style="font-size:12px; color:var(--tx3); text-align:center; margin-top:4px">Cliente antigo só conta se mandou mensagem no período.</div>') : '<div class="vazio">Nenhuma etapa configurada.</div>'}</div>
       ${ultimasConversas(lista, soNovas)}
     </div>
     ${listaEtapa(lista, ordemP)}
