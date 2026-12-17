@@ -378,6 +378,10 @@
   .gs-dica b { color: var(--tx); } .gs-dica > div { color: var(--tx); font-weight: 600; margin-bottom: 2px; }
   .gs-dica span { display: flex; align-items: center; gap: 6px; } .gs-dica i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
   html[data-tema="claro"] .gs-dica { background: rgba(255,255,255,.92); }
+  .pt-cor { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .ev-fonte { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .ev-fonte p { margin: 8px 0 0; font-size: 13px; color: var(--tx2); max-width: 70ch; }
+  .ev-fonte input:focus-visible + .trilho { outline: 2px solid var(--verde-claro); outline-offset: 2px; }
   .res-quais { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; margin: 0 0 12px; }
   .res-quais button { background: transparent; border: 0; color: var(--tx2); font: inherit; font-size: 14px; min-height: 40px; padding: 0 18px; border-radius: 9px; cursor: pointer; }
   .res-quais button[aria-pressed="true"] { background: var(--verde-bg); color: var(--verde-claro); font-weight: 700; }
@@ -1912,7 +1916,7 @@ async function iniciar() {
   $('quem-nome').textContent = perfil.nome || '';
   $('quem-av').innerHTML = fotoHTML(perfil.foto_path, perfil.nome, 34) + '<span class="eu-cam" aria-hidden="true">' + icone('camera', 10) + '</span>';
 
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   const sel = $('sel-site');
   sel.innerHTML = (sites || []).map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
@@ -2117,11 +2121,11 @@ function graficoSemana(base) {
     const dia = isoDia(d); const fimDia = new Date(d); fimDia.setHours(23, 59, 59, 999);
     if (modo === 'conversoes') {
       const vs = vendas.filter((v) => v.data === dia);
-      const grupos = GRUPOS.map((g) => { const x = vs.filter((v) => fonteAte(porId.get(v.contato_id), fimDia) === g); return { g, n: x.length, valor: x.reduce((a, v) => a + (Number(v.valor) || 0), 0) }; });
+      const grupos = GRUPOS.map((g) => { const x = vs.filter((v) => fonteCor(porId.get(v.contato_id), fimDia) === g); return { g, n: x.length, valor: x.reduce((a, v) => a + (Number(v.valor) || 0), 0) }; });
       return { d, total: vs.length, valor: vs.reduce((a, v) => a + (Number(v.valor) || 0), 0), grupos };
     }
     const doDia = base.filter((c) => diasConversa(c).has(dia));
-    return { d, total: doDia.length, grupos: GRUPOS.map((g) => ({ g, n: doDia.filter((c) => fonteAte(c, fimDia) === g).length })) };
+    return { d, total: doDia.length, grupos: GRUPOS.map((g) => ({ g, n: doDia.filter((c) => fonteCor(c, fimDia) === g).length })) };
   });
   const total = porDia.reduce((a, x) => a + x.total, 0);
   const valorTot = porDia.reduce((a, x) => a + (x.valor || 0), 0);
@@ -2231,7 +2235,9 @@ function comFiltro(lista) {
   const porVolta = estado.tela === 'dashboard' && !telaDashboard._soNovas; const ate = porVolta ? intervaloPeriodo()[1] : null;
   return lista.filter((c) => {
     const t = porVolta ? voltaAte(c, ate) : null;
-    return (!ors.length || ors.includes(t ? grupoToque(t).k : c.origem)) && (!sel || sel.has(t ? folhaVolta(t) : folhaAnuncio(c)));
+    const po = t ? platToque(t) : platOrigem(c);
+    const ks = [po === 'meta' ? 'anuncio_meta' : po === 'google' ? 'google' : t ? grupoToque(t).k : c.origem, t ? grupoToque(t).k : c.origem];
+    return (!ors.length || ks.some((k) => ors.includes(k))) && (!sel || sel.has(t ? folhaVolta(t) : folhaAnuncio(c)));
   });
 }
 // bolinhas de origem (várias marcadas ao mesmo tempo; nenhuma marcada = todas)
@@ -2402,7 +2408,7 @@ function desenhar() {
 // origens no Resultados: logo na cor da marca (só a logo é colorida)
 const GRUPOS = [
   { k: 'anuncio_meta', nome: 'Meta Ads', ic: 'meta', fundo: '#0866FF', cor: '#fff', barra: '#0866FF', origens: ['anuncio_meta'], sempre: true },
-  { k: 'google', nome: 'Google Ads', ic: 'google', fundo: '#fff', cor: '#4285F4', barra: 'var(--cg-google)', borda: true, origens: ['google'], sempre: true },
+  { k: 'google', nome: 'Google', ic: 'google', fundo: '#fff', cor: '#4285F4', barra: 'var(--cg-google)', borda: true, origens: ['google'], sempre: true },
   { k: 'link', nome: 'Link rastreável', ic: 'link', fundo: '#10B981', cor: '#fff', barra: '#10B981', origens: ['link'], sempre: true },
   { k: 'site', nome: 'Site', ic: 'site', fundo: '#34D399', cor: '#04130C', barra: '#34D399', origens: ['site'] },
   { k: 'outras', nome: 'Indicação e outras', ic: 'indicacao', fundo: '#6EE7B7', cor: '#04130C', barra: '#6EE7B7', origens: ['indicacao', 'outro'] },
@@ -3163,14 +3169,16 @@ function telaDashboard() {
   const [pDe, pAte] = intervaloPeriodo();
   const ativas = lista; // mesmas pessoas dos cartões e do funil
   const totAtivas = ativas.length;
-  const fonteP = (c) => soNovas ? grupoDe(c) : fonteAte(c, pAte);
-  const linhasOrigem = GRUPOS.map((g) => ({ g, n: ativas.filter((c) => fonteP(c) === g).length }))
-    .filter(({ g, n }) => n > 0 || grupoVisivel(g))
-    .map(({ g, n }) => `<div style="display:flex; align-items:center; gap:12px; padding:8px 0">
+  const fonteP = (c) => soNovas ? contaOrigem(c) : fonteAte(c, pAte);
+  const porLinkP = (c) => veioDeLink(c, soNovas ? null : voltaAte(c, pAte));
+  const linhasOrigem = GRUPOS.map((g) => { const da = ativas.filter((c) => fonteP(c) === g); return { g, n: da.length, lk: ['anuncio_meta', 'google'].includes(g.k) ? da.filter(porLinkP).length : 0 }; })
+    .filter(({ g, n }, _i, todos) => n > 0 || (grupoVisivel(g) && !(g.k === 'link' && todos.some((x) => x.lk)))) // links já aparecem em verde dentro da Meta/Google
+    .map(({ g, n, lk }) => `<div style="display:flex; align-items:center; gap:12px; padding:8px 0">
       ${logoGrupo(g)}
       <div style="flex:1; min-width:0">
         <div style="display:flex; justify-content:space-between; gap:8px; font-size:15px"><span>${g.nome}</span><span><b style="font-size:17px">${n}</b> <span style="color:var(--tx3); font-size:12px">${pct(n, totAtivas)}%</span></span></div>
-        <div style="height:7px; border-radius:4px; background:var(--line2); margin-top:6px"><div style="width:${pct(n, totAtivas)}%; height:7px; border-radius:4px; background:${g.barra}"></div></div>
+        <div style="height:7px; border-radius:4px; background:var(--line2); margin-top:6px"><div style="width:${pct(n, totAtivas)}%; height:7px; border-radius:4px; overflow:hidden; display:flex; background:${g.barra}">${lk ? `<i style="margin-left:auto; width:${(lk / n) * 100}%; background:${COR_GRAF.link}"></i>` : ''}</div></div>
+        ${lk ? `<div style="font-size:12px; color:var(--tx2); margin-top:6px; display:flex; gap:4px 12px; flex-wrap:wrap">${n - lk ? `<span><i class="pt-cor" style="background:${g.barra}"></i>${n - lk} do anúncio</span>` : ''}<span><i class="pt-cor" style="background:${COR_GRAF.link}"></i>${lk} do link rastreável</span></div>` : ''}
       </div></div>`).join('');
 
   const tons = ['#10B981', '#34D399', '#6EE7B7', '#A7F3D0', '#D1FAE5'];
@@ -3335,8 +3343,7 @@ function itemConversa(c) {
   const nome = c.nome || '';
   // sem nomenclatura de campanha na lista: só o nome curto da origem (a campanha fica nos detalhes)
   // quem é da base já aparece na linha "Da base · voltou por ..."
-  const fonte = tb ? grupoToque(tb) : g; // última fonte por onde chegou
-  const origemTxt = ROTULO_LISTA[fonte.k] || fonte.nome;
+  const origemTxt = nomeFonte(c); // última fonte por onde chegou
   let tag = '';
   // contato do histórico: a 1ª resposta foi antes do RADAX (no celular), então não tem como ser "sem primeira resposta"
   if (esperando(c)) tag = (c.primeira_resposta_em || c.importado) ? '<span class="tag-st contorno">Sem resposta</span>' : '<span class="tag-st cheia">Sem primeira resposta</span>';
@@ -3347,15 +3354,15 @@ function itemConversa(c) {
     ? `<span class="ci-espera${min >= 60 ? ' forte' : ''}"><small>esperando</small><b>${duracaoCurta(Date.now() - new Date(desde))}</b></span>`
     : `<span class="ci-hora">${quando(c.ultima_msg_em || c.atualizado_em)}</span>`;
   return `<button class="conv-item ${estado.aberto === c.id ? 'ativo' : ''}${c.ia_estado === 'passou' ? ' ia-passou' : ''}${naoLida(c) ? ' nao-lida' : ''}" data-contato="${c.id}">
-    <span class="ci-logo">${logoGrupo(g, 40)}${tb ? `<span class="ci-mini">${logoGrupo(grupoToque(tb), 20)}</span>` : ''}</span>
+    ${iconeFonte(c, 40, 20)}
     <span class="meio">
       ${nome ? `<b class="ci-tel ci-nome">${esc(nome)}</b>` : `<b class="ci-tel">${esc(tel)}</b>`}
       <span class="ci-sub">${nome ? `<span class="mono">${esc(tel)}</span> · ` : ''}<span>${esc(origemTxt)}</span></span>
-      ${tb ? `<span class="ci-base"><span class="eti-base">${toqueReativou(tb) ? 'Reativado' : 'Da base'}</span><span class="volta">voltou por ${esc(grupoToque(tb).nome)}</span></span>` : ''}
+      ${tb ? `<span class="ci-base"><span class="eti-base">${toqueReativou(tb) ? 'Reativado' : 'Da base'}</span><span class="volta">voltou por ${esc(nomeToque(tb))}</span></span>` : ''}
       <span class="ci-linha">${etapaDe(c) ? `<span class="ci-etapa">${esc(etapaDe(c).nome)}</span>` : ''}${chipsEtiquetas(c, 2)}${tag}${c.ia_estado === 'passou' ? `<span class="tag-ia">${icone('m_ia', 10)} IA passou</span>` : c.ia_estado === 'atendendo' ? `<span class="tag-ia contorno">${icone('m_ia', 10)} IA atendendo</span>` : ''}</span>
       ${c.ia_estado === 'passou' && c.ia_motivo ? `<span class="ci-motivo">${esc(c.ia_motivo)}</span>` : ''}
     </span>
-    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${logoGrupo(fonte, 18)}<span>${esc(origemTxt)}</span></b></span></span>
+    <span class="ci-cols"><span class="ci-col"><small>Etapa</small><b class="ci-etapa-bt" data-etapa-de="${c.id}" role="button" tabindex="0" title="Mudar a etapa" aria-label="Etapa: ${esc(etapaDe(c)?.nome || 'sem etapa')}. Mudar a etapa" aria-haspopup="menu">${esc(etapaDe(c)?.nome || '—')}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></b></span><span class="ci-col largo"><small>De onde veio</small><b class="ci-origem">${tb ? logoToque(tb, 18) : logoGrupo(g, 18)}<span>${esc(origemTxt)}</span></b></span></span>
     ${tempo}
   </button>`;
 }
@@ -3411,7 +3418,7 @@ function listaConversas(base) {
     if (busca && !((c.nome || '').toLowerCase().includes(busca) || c.telefone.includes(busca.replace(/\D/g, '') || busca))) return false;
     if (!noPeriodoConv(c, f)) return false;
     const tqs = toquesDe(c);
-    if (f.origens.length && !f.origens.includes(grupoDe(c).k) && !tqs.some((t) => f.origens.includes(grupoToque(t).k))) return false;
+    if (f.origens.length && ![grupoDe(c).k, contaOrigem(c).k, ...tqs.flatMap((t) => [grupoToque(t).k, contaPor(platToque(t), grupoToque(t)).k])].some((k) => f.origens.includes(k))) return false;
     if (f.link && c.link_id !== Number(f.link) && !tqs.some((t) => t.link_id === Number(f.link))) return false;
     if (f.camp && (c.campanha || '') !== f.camp) return false;
     if (f.criativo && (c.anuncio_titulo || '') !== f.criativo && !tqs.some((t) => (t.anuncio_titulo || '') === f.criativo)) return false;
@@ -3486,7 +3493,7 @@ const POR_PAGINA = 50;
 function comMarcadores(msgs, c) {
   const tqs = toquesDe(c).slice().reverse().filter((t) => Math.abs(new Date(t.criado_em) - new Date(c.criado_em)) >= 120000);
   let i = 0; let out = '';
-  const marca = (t) => `<div class="marcador-toque">${logoGrupo(grupoToque(t), 18)}<span>${new Date(t.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${t.da_base ? 'cliente da base voltou' : 'voltou'} por <b>${esc(descToque(t))}</b></span></div>`;
+  const marca = (t) => `<div class="marcador-toque">${logoToque(t, 18)}<span>${new Date(t.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${t.da_base ? 'cliente da base voltou' : 'voltou'} por <b>${esc(descToque(t))}</b></span></div>`;
   const aviso = c.ia_passou_em ? `<div class="aviso-ia">${icone('m_ia', 13)} A IA passou a conversa pra você${c.ia_motivo ? ' · ' + esc(c.ia_motivo) : ''} <span>· só você vê isso</span></div>` : '';
   let avisou = !aviso;
   for (const m of msgs) {
@@ -3583,8 +3590,8 @@ async function abrirConversa(id, semMarcar) {
     : c.ia_estado === 'atendendo' ? `<button class="btn-sec" type="button" id="bt-assumir" title="A IA para de responder e a conversa fica com você">${icone('m_ia', 13)} Assumir conversa</button>` : '') + rotaIA;
   $('chat').innerHTML = `<div class="chat-topo">
       <button class="btn-sec bt-voltar-conv" type="button" id="bt-recolher-conv" aria-label="Recolher a conversa" title="Recolher a conversa">${icone('voltar', 16)}</button>
-      <span class="ci-logo">${logoGrupo(gC, 38)}${tbC ? `<span class="ci-mini">${logoGrupo(grupoToque(tbC), 20)}</span>` : ''}</span>
-      <div style="min-width:0">${c.nome ? `<b class="ci-tel ci-nome" style="font-size:15px">${esc(c.nome)}</b>` : `<b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b>`}<div style="font-size:12px; color:var(--tx3)">${c.nome ? `<span class="mono">${esc(telefoneBonito(c.telefone))}</span> · ` : ''}${tbC ? 'cliente da base · voltou por ' + esc(grupoToque(tbC).nome) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(gC.nome)}</div></div>
+      ${iconeFonte(c, 38, 20)}
+      <div style="min-width:0">${c.nome ? `<b class="ci-tel ci-nome" style="font-size:15px">${esc(c.nome)}</b>` : `<b class="ci-tel" style="font-size:15px">${esc(telefoneBonito(c.telefone))}</b>`}<div style="font-size:12px; color:var(--tx3)">${c.nome ? `<span class="mono">${esc(telefoneBonito(c.telefone))}</span> · ` : ''}${tbC ? 'cliente da base · voltou por ' + esc(nomeToque(tbC)) : gC.k === 'organico' ? 'conversa não rastreada' : 'veio por ' + esc(nomeFonte(c))}</div></div>
       ${esperaC}
       ${caixaResp}
       ${estado.etapas.length ? `<span class="ct-etapa-box" style="display:contents; --et:${tomEtapa(etapaDe(c) || estado.etapas[0]).hex}"><label class="oculto" for="ct-etapa">Etapa do contato</label><select id="ct-etapa" class="ct-etapa" title="Mudar a etapa" style="width:auto">${estado.etapas.map((x) => `<option value="${x.id}" ${x.id === c.etapa_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></span>` : ''}
@@ -3638,7 +3645,7 @@ async function abrirConversa(id, semMarcar) {
   $('detalhe').innerHTML = `
     <div class="dt-topo"><span class="dt-rot">De onde veio</span><button class="btn-sec" type="button" id="dt-fechar" aria-label="Fechar detalhes" title="Fechar detalhes">${icone('fechar_x', 14)}</button></div>
     ${tbC ? `<div class="origem-box">${logoGrupo(gC, 34)}<span><b>${gC.k === 'organico' ? 'Cliente da base' : esc(gC.nome)}</b><small>${primeiraIda && primeiraIda.data < String(c.criado_em).slice(0, 10) ? 'cliente desde ' + primeiraIda.data.split('-').reverse().slice(1).join('/') : 'primeiro contato ' + fmtD(c.criado_em)}</small></span></div>
-      <div class="origem-box volta">${logoGrupo(grupoToque(tbC), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(grupoToque(tbC).nome)} · ${fmtD(tbC.criado_em)}</small></span></div>`
+      <div class="origem-box volta">${logoToque(tbC, 30)}<span><b>Voltou pelo tráfego</b><small>${esc(nomeToque(tbC))} · ${fmtD(tbC.criado_em)}</small></span></div>`
     : `<div class="origem-box ${gC.k === 'anuncio_meta' ? 'meta' : ''}">${logoGrupo(gC, 34)}<span><b>${esc(gC.nome)}</b><small>${c.lugar ? esc(c.lugar) : 'origem do primeiro contato'}</small></span></div>`}
     <div>${linha('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${linha('Chegou em', `<span class="mono">${fmtD(c.criado_em)}</span>`)}</div>
     ${c.ia_resumo ? `<div class="resumo-ia"><b>${icone('m_ia', 12)} Resumo da IA</b><p>${esc(c.ia_resumo)}</p></div>` : ''}
@@ -3785,7 +3792,7 @@ function abrirModalLead(aba = 'origem') {
     <div class="ml-corpo">
     ${aba === 'origem' ? `<div class="ml-col">
         <div class="origem-box ${g.k === 'anuncio_meta' ? 'meta' : ''}">${logoGrupo(g, 34)}<span><b>${g.k === 'anuncio_meta' ? 'Veio por anúncio da Meta' : esc(g.nome)}</b><small>${c.lugar ? esc(c.lugar) : 'origem do primeiro contato'}</small></span></div>
-        ${tb ? `<div class="origem-box volta">${logoGrupo(grupoToque(tb), 30)}<span><b>Voltou pelo tráfego</b><small>${esc(descToque(tb))} · ${new Date(tb.criado_em).toLocaleDateString('pt-BR')}${videoVolta ? ' · ' + videoVolta : ''}</small></span></div>` : ''}
+        ${tb ? `<div class="origem-box volta">${logoToque(tb, 30)}<span><b>Voltou pelo tráfego</b><small>${esc(descToque(tb))} · ${new Date(tb.criado_em).toLocaleDateString('pt-BR')}${videoVolta ? ' · ' + videoVolta : ''}</small></span></div>` : ''}
         <div>${dl('Campanha', campNome ? esc(campNome) : '')}${dl('Conjunto', conjNome ? esc(conjNome) : '')}${dl('Anúncio', adTxt)}${dl('Lugar', c.lugar ? esc(c.lugar) : '')}${dl('Link', c.link_id ? esc((estado.links || []).find((l) => l.id === c.link_id)?.nome ?? 'Link rastreável') : '')}${dl('Código de rastreio', c.ref_code ? `<span class="mono">${esc(c.ref_code)}</span>` : '')}${dl('ID do anúncio', c.anuncio_id ? `<span class="mono">${esc(c.anuncio_id)}</span>` : '')}</div>
         <div class="ml-nums"><div><small>Faturado</small><b>${brl(total).replace(',00', '')}</b></div><div><small>Compras</small><b>${veio.length}</b></div><div><small>Faltas</small><b>${faltas}</b></div></div>
       </div>
@@ -3892,17 +3899,51 @@ function voltaAte(c, ate) {
   for (const t of voltasPorContato().get(c.id) || []) { const x = new Date(t.criado_em).getTime(); if (x <= lim && (!r || x > new Date(r.criado_em).getTime())) r = t; }
   return r;
 }
-let _voltas = { de: null, mapa: new Map() };
+let _voltas = { de: null, mapa: new Map(), chegada: new Map() };
 function voltasPorContato() {
   if (_voltas.de !== estado.toques) {
-    const m = new Map(); (estado.toques || []).forEach((t) => { if (t.da_base) (m.get(t.contato_id) || m.set(t.contato_id, []).get(t.contato_id)).push(t); });
-    _voltas = { de: estado.toques, mapa: m };
+    const m = new Map(), ch = new Map();
+    (estado.toques || []).forEach((t) => { if (t.da_base) (m.get(t.contato_id) || m.set(t.contato_id, []).get(t.contato_id)).push(t); else ch.set(t.contato_id, t); });
+    _voltas = { de: estado.toques, mapa: m, chegada: ch };
   }
   return _voltas.mapa;
 }
-function fonteAte(c, ate) { const t = voltaAte(c, ate); return t ? grupoToque(t) : grupoDe(c); }
+// ---- plataforma (Meta ou Google) de cada fonte: anúncio direto, local marcado no link ou UTM/clique do botão do site
+const LOCAIS_LINK = { instagram: { n: 'Instagram', p: 'meta' }, facebook: { n: 'Facebook', p: 'meta' }, google_negocio: { n: 'Google Meu Negócio', p: 'google' }, site: { n: 'Site', p: null }, outro: { n: 'Outro lugar', p: null } };
+const linkPorId = (id) => id ? (estado.links || []).find((l) => l.id === id) : null;
+function platLink(l) { return !l ? null : l.tipo === 'google' ? 'google' : (LOCAIS_LINK[l.local]?.p || null); }
+function platToque(t) { return t.tipo === 'anuncio' ? 'meta' : t.tipo === 'google' ? 'google' : (platLink(linkPorId(t.link_id)) || t.plataforma || null); }
+function platOrigem(c) {
+  if (c.origem === 'anuncio_meta') return 'meta'; if (c.origem === 'google') return 'google';
+  if (!['link', 'site'].includes(c.origem)) return null;
+  voltasPorContato(); // garante o mapa
+  return platLink(linkPorId(c.link_id)) || _voltas.chegada.get(c.id)?.plataforma || (['Instagram', 'Facebook'].includes(c.lugar) ? 'meta' : c.lugar === 'Google' ? 'google' : null);
+}
+const grupoK = (k) => GRUPOS.find((g) => g.k === k);
+// grupo em que a pessoa CONTA: a plataforma manda; sem plataforma, vale o tipo (link, site, não rastreada…)
+function contaPor(plat, g) { return plat === 'meta' ? grupoK('anuncio_meta') : plat === 'google' ? grupoK('google') : g; }
+function contaOrigem(c) { return contaPor(platOrigem(c), grupoDe(c)); }
+function fonteAte(c, ate) { const t = voltaAte(c, ate); return t ? contaPor(platToque(t), grupoToque(t)) : contaOrigem(c); }
+// cor no gráfico de Resultados: link rastreável sempre no verde dele, mesmo quando conta na Meta ou no Google
+function fonteCor(c, ate) { const t = voltaAte(c, ate); return veioDeLink(c, t) ? (t ? grupoToque(t) : grupoDe(c)) : fonteAte(c, ate); }
+function veioDeLink(c, t) { return t ? ['link', 'site'].includes(t.tipo) : ['link', 'site'].includes(c.origem); }
+// bolinha: anúncio = logo da plataforma; link = ícone de link na cor da plataforma (azul Meta, amarelo Google, verde sem plataforma)
+function grupoBolinha(t) {
+  const g = grupoToque(t); if (!['link', 'site'].includes(t.tipo)) return g;
+  const p = platToque(t); return p === 'meta' ? { ...g, fundo: '#0866FF', cor: '#fff' } : p === 'google' ? { ...g, fundo: 'var(--cg-google)', cor: '#3B2A00' } : g;
+}
+function logoToque(t, tam) { return logoGrupo(grupoBolinha(t), tam); }
+function nomeLink(l, plat) { return l?.local && LOCAIS_LINK[l.local] ? `Link ${LOCAIS_LINK[l.local].n}` : plat === 'meta' ? 'Link Meta' : plat === 'google' ? 'Link Google' : 'Link rastreável'; }
+function nomeToque(t) { return t.tipo === 'link' ? nomeLink(linkPorId(t.link_id), platToque(t)) : grupoToque(t).nome; }
+// nome da última fonte (coluna "De onde veio")
+function nomeFonte(c) { const t = voltaAte(c); if (t) return t.tipo === 'link' ? nomeToque(t) : (ROTULO_LISTA[grupoToque(t).k] || grupoToque(t).nome);
+  return c.origem === 'link' ? (!linkPorId(c.link_id) && ['Instagram', 'Facebook'].includes(c.lugar) ? `Link ${c.lugar}` : nomeLink(linkPorId(c.link_id), platOrigem(c))) : (ROTULO_LISTA[grupoDe(c).k] || grupoDe(c).nome); }
 // ícone da origem com a bolinha da última fonte por onde a pessoa voltou
-function iconeFonte(c, tam, mini) { const t = voltaAte(c); return `<span class="ci-logo">${logoGrupo(grupoDe(c), tam)}${t ? `<span class="ci-mini" title="Voltou por ${esc(grupoToque(t).nome)}">${logoGrupo(grupoToque(t), mini)}</span>` : ''}</span>`; }
+function iconeFonte(c, tam, mini) {
+  const t = voltaAte(c); const po = !t && veioDeLink(c, null) ? platOrigem(c) : null; // chegou por link com plataforma: bolinha da plataforma
+  const bol = t ? `<span class="ci-mini" title="Voltou por ${esc(nomeToque(t))}">${logoToque(t, mini)}</span>` : po ? `<span class="ci-mini" title="${esc(nomeFonte(c))}">${logoGrupo(contaPor(po, null), mini)}</span>` : '';
+  return `<span class="ci-logo">${logoGrupo(grupoDe(c), tam)}${bol}</span>`;
+}
 // anúncio da última volta, na mesma chave da árvore de campanhas
 function folhaVolta(t) {
   if (!t || t.tipo !== 'anuncio' || !t.anuncio_id) return '';
@@ -5344,7 +5385,7 @@ async function conectarWhatsapp(siteId) {
     if (!r.ok) { st.textContent = r.erro || 'Erro ao conectar.'; st.style.color = 'var(--alerta)'; return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     if (estado.tela === 'ajustes') telaAjustes(); else telaConfig();
   })(); }, {
@@ -5365,7 +5406,7 @@ async function desconectarWhatsapp(siteId) {
   const r = await chamarAdmin({ acao: 'desconectar_whatsapp', site_id: siteId });
   if (!r.ok) { if (st) { st.style.color = 'var(--alerta)'; st.textContent = r.erro || 'Não desconectou.'; } return; }
   toast('WhatsApp desconectado');
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   if (estado.tela === 'ajustes') telaAjustes(); else telaConfig();
 }
@@ -5399,7 +5440,7 @@ async function abrirPortfolio(siteId) {
     if (!c.ok) { bt.disabled = false; bt.textContent = 'Conectar este número'; toast(c.erro || 'Erro ao conectar.'); return; }
     toast('WhatsApp conectado! Puxando as conversas dos últimos 3 meses…');
     pedirHistorico(siteId).then((h) => { if (!h.ok) toast('Conectado, mas o histórico não veio: ' + (h.erro || h.history?.erro || 'a Meta recusou')); });
-    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+    const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
     estado.sites = sites || [];
     telaConfig();
   }));
@@ -5457,7 +5498,7 @@ async function telaLinks() {
     const tipoNome = ehSite ? 'Botão do site' : ehGoogle ? 'Anúncio do Google' : 'Link padrão';
     const avancou = pessoas.filter((cid) => (etapaDe(estado.contatos.find((c) => c.id === cid) || {})?.ordem ?? 0) >= 2).length;
     return `<tr style="border-top:1px solid var(--line2); ${l.ativo ? '' : 'opacity:.55'}">
-      <td style="padding:12px 6px"><b>${esc(ehGoogle ? (l.anuncio_nome || l.nome) : l.nome)}</b>${tipoNome !== l.nome ? ` <span class="selo leve">${tipoNome}</span>` : ''}${ehGoogle ? `<div style="font-size:12px; color:var(--tx2)">${esc([l.campanha, l.conjunto].filter(Boolean).join(' › '))}</div>` : ''}<div style="font-size:12px; color:var(--tx3); word-break:break-all">${ehSite ? 'Botão de WhatsApp no seu site · leva campanha e anúncio de quem veio' : esc(urlDoLink(l))}</div></td>
+      <td style="padding:12px 6px"><b>${esc(ehGoogle ? (l.anuncio_nome || l.nome) : l.nome)}</b>${tipoNome !== l.nome ? ` <span class="selo leve">${tipoNome}</span>` : ''}${ehGoogle ? `<div style="font-size:12px; color:var(--tx2)">${esc([l.campanha, l.conjunto].filter(Boolean).join(' › '))}</div>` : ''}<div style="font-size:12px; color:var(--tx3); word-break:break-all">${ehSite ? 'Botão de WhatsApp no seu site · leva campanha e anúncio de quem veio' : esc(urlDoLink(l))}</div>${ehSite || ehGoogle ? '' : `<div style="margin-top:8px; max-width:230px"><label class="oculto" for="lk-loc-${l.id}">Local do link ${esc(l.nome)}</label><select id="lk-loc-${l.id}" data-local="${l.id}"><option value="">Local não marcado</option>${Object.entries(LOCAIS_LINK).map(([k, x]) => `<option value="${k}" ${l.local === k ? 'selected' : ''}>${x.n}</option>`).join('')}</select></div>`}</td>
       <td style="padding:12px 6px">${ehSite ? (cliquesSite ?? '—') : l.cliques}</td>
       <td style="padding:12px 6px">${pessoas.length}</td>
       <td style="padding:12px 6px">${avancou}</td>
@@ -5486,6 +5527,8 @@ async function telaLinks() {
         <div style="flex:1 1 200px"><label for="lk-nome">Nome do link</label><input id="lk-nome" type="text" placeholder="Ex.: Bio do Instagram" value="${telaLinks._tipo === 'site' ? 'Botão do site' : ''}"></div>
         <div style="flex:1 1 200px"><label for="lk-num">WhatsApp do cliente (DDD + número; outro país: comece com +)</label><input id="lk-num" type="text" inputmode="numeric" placeholder="21 99999-9999" value="${esc(telaLinks._ultimoNumero || '')}"></div>
       </div>
+      <div id="lk-local-box" class="${telaLinks._tipo === 'site' ? 'oculto' : ''}"><label for="lk-local">Onde esse link vai ficar?</label><select id="lk-local"><option value="">Escolha…</option>${Object.entries(LOCAIS_LINK).map(([k, x]) => `<option value="${k}">${x.n}</option>`).join('')}</select>
+        <div style="font-size:12px; color:var(--tx3); margin-top:4px">Instagram e Facebook contam como Meta e avisam a Meta. Google Meu Negócio conta como Google. Site e outro lugar não avisam ninguém.</div></div>
       <div><label for="lk-msg">Mensagem que já vem escrita</label><input id="lk-msg" type="text" value="Olá! Quero agendar um horário"></div>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><button class="btn" id="lk-criar">Criar link</button><span id="lk-status" style="font-size:13px; color:var(--tx2)"></span></div>
     </section>
@@ -5504,6 +5547,12 @@ async function telaLinks() {
     <section class="card oculto" id="lk-msgs"></section>
   </div>`;
 
+  document.querySelectorAll('select[data-local]').forEach((x) => x.addEventListener('change', async () => {
+    const l = estado.links.find((y) => y.id === Number(x.dataset.local)); if (!l) return;
+    const { error } = await sb.rpc('salvar_local_link', { p_codigo: l.codigo, p_local: x.value });
+    if (error) { toast('Não salvou: ' + error.message, true); telaLinks(); return; }
+    l.local = x.value || null; toast('Local do link salvo.');
+  }));
   document.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => verMensagensDoLink(Number(b.dataset.ver))));
   document.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', async () => {
     const l = estado.links.find((x) => x.id === Number(b.dataset.copiar));
@@ -5543,6 +5592,7 @@ async function telaLinks() {
   }));
   document.querySelectorAll('[name="lk-tipo"]').forEach((r) => r.addEventListener('change', () => {
     telaLinks._tipo = r.value;
+    $('lk-local-box').classList.toggle('oculto', r.value === 'site');
     if (r.value === 'site' && !$('lk-nome').value) $('lk-nome').value = 'Botão do site';
     if (r.value === 'padrao' && $('lk-nome').value === 'Botão do site') $('lk-nome').value = '';
   }));
@@ -5550,8 +5600,11 @@ async function telaLinks() {
     $('lk-status').textContent = 'Criando…'; $('lk-status').style.color = 'var(--tx2)';
     telaLinks._ultimoNumero = $('lk-num').value;
     const tipo = document.querySelector('[name="lk-tipo"]:checked')?.value || 'padrao';
+    const local = tipo === 'site' ? '' : $('lk-local').value;
+    if (tipo !== 'site' && !local) { $('lk-status').textContent = 'Escolha onde o link vai ficar.'; $('lk-status').style.color = 'var(--alerta)'; return; }
     const r = await chamarAdmin({ acao: 'criar_link', site_id: estado.site, nome: $('lk-nome').value, numero: $('lk-num').value, mensagem: $('lk-msg').value, tipo });
     if (!r.ok) { $('lk-status').textContent = r.erro || 'Erro.'; $('lk-status').style.color = 'var(--alerta)'; return; }
+    if (local) { const { error } = await sb.rpc('salvar_local_link', { p_codigo: r.codigo, p_local: local }); if (error) toast('Link criado, mas o local não salvou: ' + error.message, true); }
     toast(tipo === 'site' ? 'Botão criado. Clique no ícone </> pra copiar o código e cole no site.' : 'Link criado. Clique no ícone de copiar pra usar.');
     await carregar();
   });
@@ -5915,6 +5968,10 @@ async function telaConfig() {
     <section class="card" data-aba="funil" style="display:flex; flex-direction:column; gap:12px">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap"><h2 style="margin:0">Etapas do funil</h2><button class="btn-sec" id="cf-funil-padrao" type="button">Usar funil padrão</button></div>
       <p style="margin:0; color:var(--tx2)">Clique numa etapa pra editar. Arraste pelos pontinhos pra mudar a ordem.</p>
+      ${novo ? '' : `<div class="ev-fonte">
+        <label class="chave"><input type="checkbox" id="cf-ev-sem" ${site.eventos_sem_fonte ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span>Enviar eventos de conversas não rastreadas</span></label>
+        <p id="cf-ev-ajuda">${ajudaEventos(site.eventos_sem_fonte)}</p>
+      </div>`}
       <div id="cf-funil-avisos"></div>
       <div class="fx-grade"><div id="cf-funil" style="display:flex; flex-direction:column; gap:10px"></div><aside class="card vidro fx-previa" id="cf-funil-previa"></aside></div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
@@ -5944,6 +6001,14 @@ async function telaConfig() {
 
   if (novo) $('cf-nome').addEventListener('input', () => { $('cf-id').value = slug($('cf-nome').value); });
   $('cf-salvar').addEventListener('click', novo ? criarClienteCompleto : () => salvarCliente());
+  $('cf-ev-sem')?.addEventListener('change', async (ev) => {
+    const cx = ev.target, v = cx.checked; cx.disabled = true;
+    const { error } = await sb.rpc('salvar_eventos_sem_fonte', { p_site: site.id, p_ligado: v });
+    cx.disabled = false;
+    if (error) { cx.checked = !v; toast('Não salvou: ' + error.message, true); return; }
+    site.eventos_sem_fonte = v; $('cf-ev-ajuda').textContent = ajudaEventos(v);
+    toast(v ? 'Ligado: não rastreadas também avisam a Meta.' : 'Desligado: só quem veio de uma fonte envia evento.');
+  });
   $('cf-vende')?.addEventListener('change', async (ev) => {
     const v = ev.target.value; const aj = $('cf-vende-ajuda'); aj.textContent = 'Salvando…';
     const { error } = await sb.rpc('salvar_onde_vende', { p_site: site.id, p_valor: v });
@@ -6033,6 +6098,10 @@ async function telaConfig() {
   listarUsuarios(site.id);
 }
 
+function ajudaEventos(ligado) {
+  return ligado ? 'Quem só mandou mensagem, sem vir de nenhuma fonte, também avisa a Meta. O Google continua recebendo só quem clicou num anúncio dele.'
+    : 'Só envia evento quem veio de anúncio ou de link do Instagram, Facebook ou site com origem conhecida, mesmo que já tivesse conversa antes. As outras pessoas aparecem nas etapas, sem avisar ninguém.';
+}
 function desenharFunil() {
   const codigos = new Set(estado.eventos.map((e) => e.codigo));
   const opcoesEvento = (atual) => {
@@ -6252,7 +6321,7 @@ async function salvarCliente(silencioso, dados) {
     wa_token: $('cf-watoken') ? $('cf-watoken').value.trim() : '',
   });
   if (!r.ok) { stEl.textContent = r.erro || 'Erro ao salvar.'; stEl.style.color = 'var(--alerta)'; return false; }
-  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende').eq('ativo', true).order('nome');
+  const { data: sites } = await sb.from('sites').select('id, nome, logo_path, pixel_id, allowed_origins, whatsapp_phone_number_id, whatsapp_waba_id, whatsapp_conectado_em, wa_pagamento_ok, wa_pagamento_checado_em, wa_pagamento_erro_em, wa_pagamento_informado_em, creditos_mensal, rotina_followup_dias, rotina_reativacao_dias, auto_lembrete, lembrete_horas, lembrete_modelo, auto_followup, followup_modelo, auto_reativacao, reativacao_modelo, automacoes, historico_status, historico_progresso, historico_msgs, historico_pedido_em, historico_erro, ia_ligada, acessos, onde_vende, eventos_sem_fonte').eq('ativo', true).order('nome');
   estado.sites = sites || [];
   $('sel-site').innerHTML = estado.sites.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join('');
   estado.site = r.id; $('sel-site').value = r.id; estado.novoCliente = false;
